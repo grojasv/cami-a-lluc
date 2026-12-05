@@ -108,8 +108,15 @@ let chromium;
 try { ({ chromium } = await import('playwright-core')); } catch { console.error('playwright-core is missing: run `npm install` first'); process.exit(1); }
 const ID = readFileSync(join(ROOT, 'app.js'), 'utf8').match(/const ID = '([^']+)'/)[1];
 const lines = JSON.parse(readFileSync(join(ROOT, 'data/lines.json'), 'utf8'));
-const POKE = lines.poke.es; // what the mascot says when tapped
-const clips = Object.fromEntries(POKE.flatMap(Speech.sentences).map((t) => [Speech.key(t), `es/${Speech.key(t)}-abc123.wav`]));
+const POKE = lines.poke.es;
+// What Petja may say when tapped on a first open (walk.js moment()): the mood's pool (no walk yet: ready), a poke, or the night walk.
+const TAP = [...new Set(['ready', 'poke', 'night'].flatMap((p) => lines[p].es))];
+const real = JSON.parse(readFileSync(join(ROOT, 'speech/manifest.json'), 'utf8')).clips.es || {};
+const clips = Object.fromEntries(TAP.flatMap(Speech.sentences).map((t) => [Speech.key(t), `es/${Speech.key(t)}-abc123.wav`]));
+test('every line a tap on Petja can say has a real recording', () => {
+  const missing = TAP.flatMap(Speech.sentences).filter((t) => !real[Speech.key(t)]);
+  assert.deepEqual(missing, [], 'sentences with no clip in speech/manifest.json');
+});
 function wav(seconds = 0.15) { // silent, 8-bit mono
   const n = Math.round(8000 * seconds), b = Buffer.alloc(44 + n, 128);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
@@ -151,9 +158,9 @@ await browserTest('a recorded line plays its clip, the mascot talks, the clip is
   const page = await page_(ctx);
   assert.equal(await page.evaluate((t) => Kit.speech.has(t, 'es'), POKE[0]), true);
   await page.locator('#heroMascot').click();
-  await page.waitForFunction(() => window.__played.length >= 1);
+  await page.waitForFunction(() => window.__played.length >= 1, null, { timeout: 5000 });
   const said = await page.locator('#bubble').textContent();
-  assert.ok(POKE.includes(said), 'the bubble shows the line that is spoken');
+  assert.ok(TAP.includes(said), `the bubble shows the line that is spoken (${said})`);
   await page.waitForFunction(() => !document.body.classList.contains('talking') && !Kit.speech.talking, null, { timeout: 5000 });
   assert.equal(await page.evaluate(() => window.__played.length), Speech.sentences(said).length, 'one clip per sentence, in a row');
   assert.deepEqual(await page.evaluate(() => window.__said), [], 'the phone\'s voice stays quiet');

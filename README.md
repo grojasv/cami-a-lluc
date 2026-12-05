@@ -21,7 +21,7 @@ to the Santuari de Lluc, in August 2027. Each one trains alone; the app makes th
 
 - **The real route, town by town:** your longest single walk is how far Petja has got. Walk 13 km anywhere and Petja is in
   Santa Maria del Camí, because that is how far it is from Palma.
-- **Stamps and gear:** every town reached inks a stamp in the Pasagüell and gives Petja a piece of gear (laces, socks, a head lamp…).
+- **Stamps:** every town reached inks a stamp in the Pasagüell, the only reward: no points, no gear.
 - **A week that fills up:** every walk, even a short one, adds to a weekly bar; weeks won keep a streak. No numbers to chase, no red, never "late".
 - **Share cards:** each walk and each town makes a good-looking card for the group chat, with the app's address and no names.
 - **The night itself:** on the march night, a big button stamps each real stop with the time, all the way to sunrise at Lluc.

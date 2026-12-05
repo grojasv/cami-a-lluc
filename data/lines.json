@@ -30,9 +30,9 @@
     "en": ["I can smell the next town! It is just around the bend.", "One little push and we get a new stamp.", "I can see the bell tower from here. So close!", "My laces are trembling. The next town is right there!"]
   },
   "logged": {
-    "es": ["¡Apuntado! Mis suelas lo celebran.", "¡Hecho! Otro paseo en la mochila.", "¡Toma ya! Este paseo ya es nuestro.", "Guardado. Cada paso nos acerca a Lluc.", "¡Bien caminado! Me quito el sombrero. Bueno, la gorra.", "¡Paseo al saco! Y los cordones, de fiesta."],
-    "ca": ["Apuntat! Les meves soles ho celebren.", "Fet! Una altra caminada a la motxilla.", "Ja ho tenim! Aquesta caminada ja és nostra.", "Desat. Cada passa ens acosta a Lluc.", "Ben caminat! Em trec el barret. Bé, la gorra.", "Caminada al sac! I els cordons, de festa."],
-    "en": ["Logged! My soles are celebrating.", "Done! Another walk in the backpack.", "Yes! This walk is ours now.", "Saved. Every step brings us closer to Lluc.", "Nicely walked! Hats off. Well, caps off.", "Walk in the bag! And my laces are partying."]
+    "es": ["¡Apuntado! Mis suelas lo celebran.", "¡Hecho! Otro paseo que llevo en las suelas.", "¡Toma ya! Este paseo ya es nuestro.", "Guardado. Cada paso nos acerca a Lluc.", "¡Bien caminado! Te aplaudo con los cordones.", "¡Paseo al saco! Y los cordones, de fiesta."],
+    "ca": ["Apuntat! Les meves soles ho celebren.", "Fet! Una altra caminada que duc a les soles.", "Ja ho tenim! Aquesta caminada ja és nostra.", "Desat. Cada passa ens acosta a Lluc.", "Ben caminat! T'aplaudeixo amb els cordons.", "Caminada al sac! I els cordons, de festa."],
+    "en": ["Logged! My soles are celebrating.", "Done! Another walk in my soles.", "Yes! This walk is ours now.", "Saved. Every step brings us closer to Lluc.", "Nicely walked! I am clapping with my laces.", "Walk in the bag! And my laces are partying."]
   },
   "short": {
     "es": ["Corto, pero cuenta. La semana lo nota.", "Cada paso suma, también los pequeñitos.", "Paseo corto, semana más llena. ¡Me vale!", "Hoy no hay pueblo nuevo, pero la barra sube.", "Pasito a pasito se llena la semana."],
@@ -45,9 +45,9 @@
     "en": ["Week won! My laces are dancing on their own.", "Bar full! I am on tiptoe with joy.", "Week done! You are a walking machine.", "A perfect week! Lluc gets closer and closer.", "You did it again! Week in the pocket."]
   },
   "town": {
-    "es": ["¡Llegamos a {name}! Sello en el pasaporte.", "¡{name} a la vista y a nuestros pies!", "¡Hola, {name}! Venimos andando desde Palma.", "¡{name}! Me pongo el equipo nuevo ahora mismo.", "Hemos llegado a {name}. ¡Mis suelas aplauden!", "¡{name} en el bote! Y sin ampollas, de momento."],
-    "ca": ["Hem arribat a {name}! Segell al passaport.", "{name} a la vista i als nostres peus!", "Hola, {name}! Venim caminant des de Palma.", "{name}! Em poso l'equip nou ara mateix.", "Som a {name}. Les meves soles aplaudeixen!", "{name} al sac! I sense butllofes, de moment."],
-    "en": ["We made it to {name}! Stamp in the passport.", "{name} in sight and right under our feet!", "Hello, {name}! We walked here all the way from Palma.", "{name}! I am putting my new gear on right now.", "We are in {name}. My soles are clapping!", "{name} in the bag! And no blisters, so far."]
+    "es": ["¡Llegamos a {name}! Sello en el pasaporte.", "¡{name} a la vista y a nuestros pies!", "¡Hola, {name}! Venimos andando desde Palma.", "¡{name}! Otro sello más para nuestro pasaporte.", "Hemos llegado a {name}. ¡Mis suelas aplauden!", "¡{name} en el bote! Y sin ampollas, de momento."],
+    "ca": ["Hem arribat a {name}! Segell al passaport.", "{name} a la vista i als nostres peus!", "Hola, {name}! Venim caminant des de Palma.", "{name}! Un altre segell per al nostre passaport.", "Som a {name}. Les meves soles aplaudeixen!", "{name} al sac! I sense butllofes, de moment."],
+    "en": ["We made it to {name}! Stamp in the passport.", "{name} in sight and right under our feet!", "Hello, {name}! We walked here all the way from Palma.", "{name}! Another stamp for our passport.", "We are in {name}. My soles are clapping!", "{name} in the bag! And no blisters, so far."]
   },
   "streak": {
     "es": ["Semanas seguidas caminando. ¡Esto ya es costumbre!", "¡Racha en marcha! Mis cordones no se lo creen.", "Una semana tras otra. Así se llega a Lluc.", "¡Qué racha! Ya nadie nos para."],
@@ -65,9 +65,9 @@
     "en": ["This is the night! One foot, then the other.", "Look up: the stars are heading to Lluc too.", "Slowly does it. The night is long and lovely.", "What a buzz! We are a river of head lamps.", "Every town we pass is a party. Onwards!", "You walk, I cheer. Lluc is waiting at dawn!"]
   },
   "lluc": {
-    "es": ["¡Lluc! Lo hemos conseguido. Mira qué amanecer.", "De Palma a Lluc, paso a paso. ¡Qué orgullo de suelas!", "Sale el sol y nosotros llegamos. ¡Medalla al cuello!", "Toda la noche caminando y aquí estamos. ¡Me descalzo de alegría!"],
-    "ca": ["Lluc! Ho hem aconseguit. Mira quina sortida de sol.", "De Palma a Lluc, passa a passa. Quin orgull de soles!", "Surt el sol i nosaltres arribam. Medalla al coll!", "Tota la nit caminant i aquí som. Em descalço d'alegria!"],
-    "en": ["Lluc! We made it. Look at that sunrise.", "Palma to Lluc, step by step. My soles are so proud!", "The sun comes up and so do we. Medal on!", "All night on our feet, and here we are. Pure joy!"]
+    "es": ["¡Lluc! Lo hemos conseguido. Mira qué amanecer.", "De Palma a Lluc, paso a paso. ¡Qué orgullo de suelas!", "Sale el sol y nosotros llegamos. ¡Qué maravilla!", "Toda la noche caminando y aquí estamos. ¡Me descalzo de alegría!"],
+    "ca": ["Lluc! Ho hem aconseguit. Mira quina sortida de sol.", "De Palma a Lluc, passa a passa. Quin orgull de soles!", "Surt el sol i nosaltres arribam. Quina meravella!", "Tota la nit caminant i aquí som. Em descalço d'alegria!"],
+    "en": ["Lluc! We made it. Look at that sunrise.", "Palma to Lluc, step by step. My soles are so proud!", "The sun comes up and so do we. How wonderful!", "All night on our feet, and here we are. Pure joy!"]
   },
   "secret": {
     "es": ["¡Me has encontrado el cordón secreto!", "¡Para, para, que me mareo y me desato!", "Chist, en esta bota caben más secretos."],

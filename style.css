@@ -174,7 +174,8 @@ button { font: inherit; color: inherit; }
 .star.tw { animation: twinkle-star 3s ease-in-out infinite; animation-delay: var(--d); box-shadow: 0 0 4px var(--star); }
 .moon { position: absolute; width: 16px; height: 16px; border-radius: 50%; box-shadow: 5px -3px 0 0 #ffe9a8; transform: rotate(-20deg); filter: drop-shadow(0 0 6px rgb(255 233 168 / 60%)); }
 .dawn { position: absolute; right: -18%; bottom: -30%; width: 70%; height: 90%; background: radial-gradient(closest-side, rgb(255 154 77 / 45%), rgb(255 154 77 / 0%)); }
-.count-pill { position: absolute; left: 10px; top: 10px; z-index: 3; font-weight: 900; font-size: 0.8rem; padding: 4px 11px; border-radius: 999px;
+/* the pill sits under the climb to the Coll, bottom right of the chart: Petja walks on the line above it and never covers it */
+.count-pill { position: absolute; right: 8px; bottom: 6px; z-index: 3; white-space: nowrap; font-weight: 900; font-size: 0.8rem; padding: 4px 11px; border-radius: 999px;
   background: var(--pill-bg); color: var(--sky-ink); border: 1px solid rgb(255 255 255 / 22%); backdrop-filter: blur(4px); }
 .chart { position: relative; height: clamp(126px, 25dvh, 200px); }
 .chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -249,30 +250,17 @@ button { font: inherit; color: inherit; }
 .dl-ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; background: rgb(255 255 255 / 14%); }
 .pending { opacity: 0; transform: translateY(8px); }
 .new-stamps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr)); gap: 10px; margin-top: 12px; }
-.new-stamps.n1 { grid-template-columns: minmax(0, 150px) 1fr; align-items: center; }
+.new-stamps.n1 { grid-template-columns: minmax(0, 150px); justify-content: center; }
 .new-stamp { margin: 0; text-align: center; transition: opacity 0.3s; }
-.new-stamps.n1 .new-stamp { display: contents; }
 .stamp-ink { max-width: 120px; margin: 0 auto; transform: rotate(-6deg); }
 .stamp-ink svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgb(255 215 94 / 25%)); }
-.new-stamp figcaption { margin-top: 4px; font-weight: 800; font-size: 0.85rem; line-height: 1.25; opacity: 0; transform: translateY(6px); transition: opacity 0.35s, transform 0.35s; }
-.new-stamps.n1 figcaption { text-align: left; font-size: 1rem; }
-.new-stamp.worn figcaption { opacity: 1; transform: none; }
 .new-stamp.thump .stamp-ink { animation: thump 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .done-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 14px; }
 .done-actions .go-btn { min-height: 54px; font-size: 1.1rem; }
 .done-actions .ghost { min-height: 54px; border-radius: 20px; padding-inline: 22px; }
 
 /* ---------- the Pasagüell ---------- */
-.pass-hint { margin: 0 0 12px; }
-.pass-petja { display: grid; grid-template-columns: minmax(96px, 36%) minmax(0, 1fr); gap: 14px; align-items: center; background: var(--sky); color: var(--sky-ink); }
-.pass-mascot { cursor: default; }
-.gear-list .sec { margin: 0 0 6px; }
-.gear { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-weight: 800; font-size: 0.92rem; }
-.gear.todo { display: flex; flex-wrap: wrap; gap: 5px; font-weight: 700; color: var(--sky-muted); font-size: 0.76rem; }
-.gear.todo li { border: 1.5px dashed currentColor; border-radius: 999px; padding: 1px 8px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.gear small { font-weight: 600; opacity: 0.85; }
-.gear-todo { grid-column: 1 / -1; }
-.gear-todo-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 6px; color: var(--sky-muted); }
+.pass-hint { margin: 0 0 10px; }
 .pass-stamps { list-style: none; margin: 0; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(30%, 108px), 1fr)); gap: 12px 10px;
   border-radius: 20px; background: var(--card); border: 1px solid var(--edge);
   background-image: repeating-linear-gradient(0deg, transparent 0 23px, rgb(127 143 224 / 9%) 23px 24px); }
@@ -297,6 +285,58 @@ button { font: inherit; color: inherit; }
 .walk-ask-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .walk-row.asking { border-color: var(--orange); }
 .no-walks { margin: 0; }
+
+/* ---------- skipping a show (the result, a stamp on the night): a pill above the nav, out of the layout ---------- */
+.skip-btn { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 25; min-height: 48px; padding: 10px 22px;
+  border-radius: 999px; border: 1px solid var(--edge); background: var(--card-solid); color: var(--ink); font-weight: 900; font-size: 1rem; cursor: pointer; box-shadow: var(--shadow); }
+
+/* ---------- march mode: the night itself. Big targets, strong contrast, one hand ---------- */
+.route-card.march { padding-top: clamp(52px, 8dvh, 66px); } /* room above the line: Petja stands high at the Coll and at Lluc */
+.march-btn { margin-top: 12px; min-height: 76px; font-size: 1.32rem; line-height: 1.2; border-radius: 24px; padding: 10px 18px; }
+.march-btn > span:last-child { text-wrap: balance; }
+.march-btn[disabled] { opacity: 0.55; }
+.march-hint { margin: 6px 0 0; text-align: center; font-size: 0.82rem; font-weight: 700; }
+.undo-btn { display: flex; width: 100%; margin-top: 14px; min-height: 52px; border-radius: 18px; font-size: 1rem; border-width: 2px; }
+.march-now { margin-top: 12px; background: var(--where-bg); border-color: var(--where-edge); }
+.mn-word { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--lamp-ink); }
+.mn-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.mn-nums p { margin: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--edge); border-radius: 14px; padding: 7px 11px; }
+.mn-nums b { font-size: 1.55rem; font-weight: 900; line-height: 1.1; }
+.mn-nums span { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+.mn-next { margin: 0; font-weight: 700; }
+.mn-next b { color: var(--lamp-ink); }
+.march-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.march-log li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px 10px; background: var(--card); border: 1px solid var(--edge);
+  border-radius: 16px; padding: 5px 5px 5px 14px; }
+.march-log time { font-weight: 900; font-size: 1.15rem; color: var(--lamp-ink); font-variant-numeric: tabular-nums; }
+.ml-town { font-weight: 800; overflow-wrap: anywhere; line-height: 1.25; }
+.ml-km { font-weight: 700; color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.ml-share { width: 48px; height: 48px; box-shadow: none; }
+.march-none { margin: 0; }
+.keep-line { margin: 12px 0 0; font-weight: 700; background: var(--where-bg); border-color: var(--where-edge); }
+.keep-line b { color: var(--lamp-ink); }
+.lluc-card { margin-top: 12px; text-align: center; display: grid; justify-items: center; gap: 6px; padding: 16px 14px;
+  background: linear-gradient(160deg, rgb(255 154 77 / 28%), rgb(255 215 94 / 16%)); border-color: rgb(255 154 77 / 55%); transition: opacity 0.5s, transform 0.5s; }
+.lluc-card .medal { width: 78px; }
+.lluc-card .medal svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 12px rgb(255 215 94 / 60%)); }
+.lluc-card:not(.pending) .medal { animation: medal-in 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.lluc-title { font-size: 1.55rem; font-weight: 900; color: var(--sun-ink); }
+.lluc-time { margin: 0; display: flex; flex-direction: column; }
+.lluc-time b { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+.lluc-time span, .keep-text { font-weight: 700; }
+.lluc-time span { color: var(--muted); }
+.keep-text { margin: 0; max-width: 32ch; }
+.lluc-card .go-btn { margin-top: 6px; }
+/* the sunrise over the card at Lluc: the night fades out over the dawn (at once with reduced motion) */
+.route-card.sunrise { background: linear-gradient(180deg, #1f2466 0%, #5e3c8c 45%, #b8577c 78%, #e0704c 100%); --sky-ink: #fff; --sky-muted: #ffe2cc; --lamp-ink: #ffe9a8;
+  --pill-bg: rgb(0 0 0 / 22%); --todo: rgb(255 255 255 / 55%); --dot-bg: #5e3c8c; --hill-a: rgb(255 210 160 / 45%); --hill-b: rgb(255 210 160 / 0%); --on-glow: 0 1px 2px rgb(0 0 0 / 55%); }
+.route-card.sunrise .rl { text-shadow: 0 1px 2px rgb(0 0 0 / 55%); }
+.route-card.sunrise .sky::before { content: ""; position: absolute; inset: 0; background: var(--sky); opacity: 0; animation: night-out 2.6s ease-in both; z-index: 1; }
+.route-card.sunrise .star { opacity: 0.35; }
+.route-card.sunrise .moon { display: none; }
+.route-card.sunrise .dawn { right: -25%; bottom: -45%; width: 110%; height: 130%; background: radial-gradient(closest-side, rgb(255 214 130 / 80%), rgb(255 154 77 / 0%)); }
+.sun { position: absolute; right: 7%; bottom: 36%; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle, #fff6d2, #ffd27a 60%, #ffb35a);
+  box-shadow: 0 0 40px 14px rgb(255 200 110 / 55%); animation: sun-up 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 
 /* ---------- What's new ---------- */
 .news { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
@@ -359,19 +399,20 @@ button { font: inherit; color: inherit; }
 /* ---------- short screens: the floor is 360 × 640 (and an installed app loses no bar, a browser tab does) ---------- */
 @media (max-height: 700px) {
   .top { padding-bottom: 6px; }
-  .bubble { padding: 7px 12px; font-size: 0.9rem; margin-bottom: 10px; }
-  .chart { height: clamp(112px, 20dvh, 150px); }
-  .route-labels { margin-top: 2px; }
-  .where { margin-top: 8px; padding: 8px 12px 9px; }
+  .bubble { padding: 7px 12px; font-size: 0.9rem; line-height: 1.25; margin-bottom: 9px; }
+  .chart { height: clamp(104px, 18dvh, 150px); }
+  .route-labels { margin-top: 0; }
+  .where { margin-top: 7px; padding: 8px 12px 9px; }
   .where-title { font-size: 1rem; }
   .where-next { font-size: 0.86rem; margin-top: 3px; }
-  .week { margin-top: 8px; padding: 8px 12px 10px; }
+  .week { margin-top: 7px; padding: 8px 12px 10px; }
   .bar { margin-top: 6px; height: 12px; }
   #logBtn { margin-top: 10px; min-height: 52px; font-size: 1.12rem; }
   .title { font-size: 1.4rem; }
   .sec { margin: 16px 0 8px; }
   .foot { padding-top: 16px; }
 }
+@media (min-height: 701px) { .route-card { padding-top: 12px; } } /* a little sky over Petja's head (and a hat) on taller phones */
 /* landscape phones: the route on the left, the rest on the right */
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) {
   body[data-route="home"] main { max-width: 920px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
@@ -398,6 +439,9 @@ button { font: inherit; color: inherit; }
 @keyframes letter-in { from { transform: scale(0) rotate(-14deg); opacity: 0; } }
 @keyframes rise-up { 0% { transform: translateY(0) rotate(45deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-70dvh) rotate(225deg); opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
+@keyframes night-out { from { opacity: 1; } }
+@keyframes sun-up { from { transform: translateY(70px); opacity: 0.2; } }
+@keyframes medal-in { 0% { transform: scale(0.2) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes fade-out { to { opacity: 0; transform: scale(1.03); } }
 @keyframes hub-in { from { opacity: 0; transform: translateY(18px); } }
 

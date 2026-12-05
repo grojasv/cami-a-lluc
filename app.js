@@ -5,7 +5,6 @@
 //   App.acts[name] = (el, event) => …         a tap on any element with data-act="name"
 //   App.tabs.push({ id, hash, icon, label })  a button in the bottom nav (shown from 2 tabs)
 //   App.homeCards.push(() => html)            a card on the hub, under its main action
-//   App.wear(() => [gear ids])                what Petja wears in every drawing (App.mascot, the toast)
 //   App.need('file', fallback)                a data/file.json to load before the first render
 //   Object.assign(App.T, { key: { es, ca, en } })  strings
 window.App = (() => {
@@ -43,10 +42,7 @@ window.App = (() => {
   let news = Kit.news.create({ items: [], store }); // What's new: filled once data/news.json is in
 
   // ---------- the mascot: lines, bubble, toast, voice ----------
-  let wearing = () => [];
-  const wear = (fn) => { wearing = fn; };
-  const gear = () => { try { return wearing() || []; } catch { return []; } };
-  const mascot = (pose, opts) => (window.Mascot ? window.Mascot.svg(pose, { gear: gear(), ...opts }) : '');
+  const mascot = (pose, opts) => (window.Mascot ? window.Mascot.svg(pose, opts) : '');
   const lastLine = {};
   // A random line from data/lines.json, never the same one twice in a row. Falls back to T[key].
   function line(key, vars) {
@@ -59,7 +55,7 @@ window.App = (() => {
   }
   let toastTimer = 0;
   function toast(text, { pose = 'cheer', ms = 4200 } = {}) {
-    toastEl.innerHTML = `<span class="toast-head">${window.Mascot ? window.Mascot.head(pose, { gear: gear() }) : ''}</span><span>${esc(text)}</span>`;
+    toastEl.innerHTML = `<span class="toast-head">${window.Mascot ? window.Mascot.head(pose) : ''}</span><span>${esc(text)}</span>`;
     toastEl.hidden = false;
     toastEl.classList.remove('show'); void toastEl.offsetWidth; toastEl.classList.add('show');
     clearTimeout(toastTimer);
@@ -171,7 +167,7 @@ window.App = (() => {
   });
 
   return {
-    VERSION, ID, STORE, NAME, LANGS, T, t, esc, $, view, store, data, need, mascot, wear, line, say, show, toast, calm, newsCard,
+    VERSION, ID, STORE, NAME, LANGS, T, t, esc, $, view, store, data, need, mascot, line, say, show, toast, calm, newsCard,
     routes, acts, tabs, homeCards, go, route, dateFmt, busy: (on, who) => Kit.update.busy(on, who),
     get lang() { return L.lang; },
   };

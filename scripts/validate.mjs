@@ -1,6 +1,6 @@
 // Checks the data, the strings, the version and the shell: node scripts/validate.mjs
 // - data/*.json: every user-facing text has ES, CA and EN; news are well formed
-// - data/route.json: stops in order with Saturdays, gear and goals; the profile has every stop
+// - data/route.json: stops in order with Saturdays and goals (no gear: stamps are the only rewards); the profile has every stop
 // - data/lines.json: spoken lines are short (12 words at most), with no emoji or symbols, same pools in every language
 // - every { es, ca, en } string in the app's scripts has all three languages
 // - one version in app.js, CHANGELOG.md and the service worker's cache name; one id for storage, intro and cache
@@ -50,14 +50,13 @@ for (const [key, pool] of Object.entries(lines)) {
 // ---------- the route (data/route.json) ----------
 {
   const route = json('data/route.json'), stops = route.stops || [], profile = route.profile || [];
-  const GEAR = ['laces', 'socks', 'lamp', 'cap', 'pack', 'scarf', 'bottle', 'star', 'flag', 'medal'];
   // Built from its parts: new Date('YYYY-MM-DD') is UTC.
   const dayNum = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : NaN; };
   const saturday = (s) => Number.isFinite(dayNum(s)) && new Date(dayNum(s) * 86400000).getUTCDay() === 6;
   if (!saturday(route.march)) err(`route: march ${route.march} must be a Saturday (YYYY-MM-DD)`);
   if (!/^\d{2}:\d{2}$/.test(route.start || '')) err('route: start must be HH:MM');
   if (!(route.total > 0)) err('route: total must be a positive number of km');
-  const ids = new Set(), gear = new Set();
+  const ids = new Set();
   let lastDate = '', training = true;
   stops.forEach((s, i) => {
     const w = `route stop ${s.id}`;
@@ -70,10 +69,7 @@ for (const [key, pool] of Object.entries(lines)) {
     if (i === 0 && s.km !== 0) err(`${w}: the first stop is the start, km 0`);
     if (s.march) training = false;
     else if (!training) err(`${w}: a training stop after a march stop`);
-    if (s.gear !== undefined) {
-      if (!GEAR.includes(s.gear) || gear.has(s.gear)) err(`${w}: gear ${s.gear} repeated or not one of ${GEAR.join(', ')}`);
-      gear.add(s.gear);
-    } else if (i) err(`${w}: no gear`);
+    if ('gear' in s) err(`${w}: no gear (the stamps are the only rewards)`);
     if (!s.march) {
       if (!Number.isInteger(s.goal) || s.goal <= 0) err(`${w}: goal must be a positive whole number of km`);
       else if (i && s.goal < stops[i - 1].goal) err(`${w}: goal must not go down`);

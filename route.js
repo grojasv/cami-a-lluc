@@ -59,11 +59,6 @@
     const a = reached(route, before).n, b = reached(route, after).n;
     return training(route).filter((s) => s.n > a && s.n <= b);
   }
-  // The gear ids earned, in route order: training stops reached by a walk, and any stop stamped on the night.
-  function gear(route, walks, marchLog) {
-    const far = reached(route, walks).n, log = marchLog || {};
-    return route.stops.filter((s) => s.gear && ((!s.march && s.n <= far) || log[s.id])).map((s) => s.gear);
-  }
   // The day each training stop was first reached ({ id: 'YYYY-MM-DD' }), keeping the days already in prev:
   // a stamp stays when the walk that earned it is deleted.
   function stamps(route, walks, prev) {
@@ -199,7 +194,7 @@
   const totalKm = (walks) => round1(list(walks).reduce((t, w) => t + (Number(w.km) || 0), 0));
 
   const Route = {
-    longest, reached, next, fresh, gear, stamps, progress, near,
+    longest, reached, next, fresh, stamps, progress, near,
     weekKm, weekGoal, week, weekWord, streak, weekStart,
     daysLeft, targetDate, mood, phase, marchState,
     parseKm, add, remove, totalKm,

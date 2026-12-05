@@ -1,7 +1,7 @@
 // The app in a real browser (Google Chrome through playwright-core): node scripts/test-browser.mjs
 // Needs `npm install` once (dev tooling only: the app itself has no dependencies) and Google Chrome.
 // Covers: the intro (plays, never flashes the hub, a tap skips it, no replay, ?intro, reduced motion), the language
-// switch, the screens (home with the route, the log sheet, the result, share cards, the Pasagüell), persistence, the footer,
+// switch, the screens (home with the route, the log sheet, the result and its skip, share cards, the Pasagüell, march mode), persistence, the footer,
 // What's new, mute and install help, the kit (costumes, backup, secrets, sound, share), the update flow and offline, and the
 // smallest supported screen (docs/CONVENTIONS.md § 10): nothing cut off at 360×640, 390×844, 412×915 and in landscape
 // 640×360 and 844×390, light and dark; the main action on screen without scrolling at 360×640; text at 130 % on 360×640
@@ -123,14 +123,14 @@ async function everyScreen(page) { // home, the log sheet, the result with new t
   await page.locator('#saveBtn').click();
   await page.locator('.result').waitFor();
   await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
-  await fits(page, [...SHELL, '.bubble', '.route-card', '.dl', '.new-stamp', '.new-stamp figcaption', '#shareBtn', '#doneBtn'], 'result');
+  await fits(page, [...SHELL, '.bubble', '.route-card', '.dl', '.new-stamp', '#shareBtn', '#doneBtn'], 'result');
   await clearOfNav(page, 'result');
   await page.locator('#doneBtn').click();
   await page.locator('.where').waitFor();
   await fits(page, [...SHELL, '.where-title', '.week', '.streak', '#logBtn'], 'home with a town and a streak');
   await page.locator('.nav a[href="#/pass"]').click();
   await page.locator('.pass-stamps').waitFor();
-  await fits(page, [...SHELL, '.pass-petja', '.gear li', '.gear-todo li', '.pass-stamp', '.totals li', '.walk-row', '.walk-del'], 'Pasagüell');
+  await fits(page, [...SHELL, '.pass-stamp', '.totals li', '.walk-row', '.walk-del'], 'Pasagüell');
   await page.locator('.walk-del').first().click();
   await fits(page, ['.walk-ask', '[data-act=delYes]', '[data-act=delNo]'], 'Pasagüell, asking before a delete');
   await clearOfNav(page, 'Pasagüell');
@@ -205,7 +205,7 @@ await test('reduced motion: no intro even with ?intro; the result is there at on
   assert.ok(!(await playing(page)) && !(await page.locator('#intro').count()), 'no intro with reduced motion');
   await logWalk(page, 14, { wait: false });
   assert.equal(await page.locator('.pending').count(), 0, 'nothing waits to appear');
-  assert.equal(await page.locator('.new-stamp.worn').count(), 3, 'every stamp and its gear at once');
+  assert.equal(await page.locator('.new-stamp.inked').count(), 3, 'every stamp at once');
   assert.ok(await page.locator('#walker svg.pose-cheer').count(), 'Petja has arrived');
   await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 3000 });
   assert.equal(await page.locator('.fx-bubble, .fx-star').count(), 0, 'no burst with reduced motion');
@@ -235,7 +235,7 @@ await test('languages: ES from the phone, EN and CA by tap, remembered', {}, asy
   assert.equal(await stored(page, 'lang'), 'ca');
   await logWalk(page, 14);
   assert.match(await page.locator('.dl-route').innerText(), /Has arribat a Santa Maria del Camí! 3 segells de cop\./, 'the result in Catalan, the town untranslated');
-  assert.match(await page.locator('.new-stamps').innerText(), /En Petja estrena una llanterna frontal/);
+  assert.equal(await page.locator('.new-stamp.inked').count(), 3);
 });
 
 // ---------- home ----------
@@ -250,15 +250,14 @@ await test('home: a first open is Petja in Palma, the countdown, the week not st
   const [x, start] = await page.evaluate(() => [document.querySelector('#heroMascot').style.getPropertyValue('--x'), App.walk.at(0).x]);
   assert.equal(parseFloat(x), start, 'Petja stands at the start');
   assert.ok(await page.locator('#heroMascot svg.pose-stretch').count(), 'ready for a first walk: stretching');
-  assert.equal(await page.locator('#heroMascot .mascot-gear').count(), 0, 'no gear yet');
+  assert.equal(await page.locator('#heroMascot .mascot-gear').count(), 0, 'no gear: the stamps are the only rewards');
   assert.equal(await page.locator('.rl.on').innerText(), 'Palma');
   assert.equal(await stored(page, 'since'), DAY, 'the first open is remembered (Petja gets sleepy a week after it)');
 });
-await test('home: Petja stands on the line, wears its gear, and its pose follows the mood (sleepy after days with no walk)', { setup: MID }, async (page) => {
+await test('home: Petja stands on the line, wears no gear, and its pose follows the mood (sleepy after days with no walk)', { setup: MID }, async (page) => {
   await hub(page, on('2027-02-27'));
   assert.ok(await page.locator('#heroMascot svg.pose-sleepy').count(), 'twelve days with no walk: sleepy');
-  assert.deepEqual(await page.locator('#heroMascot .mascot-gear').evaluateAll((els) => [...new Set(els.flatMap((e) => [...e.classList].filter((c) => /^mascot-gear-/.test(c))))].sort()),
-    ['mascot-gear-lamp', 'mascot-gear-socks'], 'the gear of three towns (the bright laces are the laces themselves)');
+  assert.equal(await page.locator('#heroMascot .mascot-gear').count(), 0, 'three towns, still no gear: the stamps are the rewards');
   // the feet on the line: the sole's bottom is within a few pixels of the line under Petja's middle
   const gap = await page.evaluate(() => {
     const w = document.getElementById('heroMascot'), chart = document.querySelector('.chart').getBoundingClientRect(), b = w.querySelector('svg').getBoundingClientRect();
@@ -283,7 +282,7 @@ await test('home: before the first walk Petja talks when tapped, with a line for
   assert.ok(after.length > 3 && !/^(near|ready|poke|night|streak)$/.test(after), `a real line, not a pool name (${after})`);
 });
 await test('home: the march night does not break it; after Caimari the last stretch is the real night', { setup: { walks: W(['2027-07-01', 36]), walkId: 1 } }, async (page) => {
-  await hub(page, on('2027-08-07'));
+  await hub(page, on('2027-08-07T12:00')); // the morning of the march day: still training (march mode starts at 18:00)
   assert.match(await page.locator('.count-pill').innerText(), /¡La marcha es hoy!/);
   assert.match(await page.locator('.where-next').innerText(), /solo queda la noche de verdad/);
   await hub(page, on('2027-08-20'));
@@ -305,7 +304,7 @@ await test('log: 3 km on a first open: the week moves, the town does not; the li
   await page.waitForFunction(() => document.querySelector('.week .bar i').getBoundingClientRect().width > 10, null, { timeout: 3000 }); // the bar fills
   assert.match(await page.locator('.where-title').innerText(), /Estás en Palma/, 'the town has not');
 });
-await test('log: a first walk of 14 km gives three stamps at once, the gear in words, Santa Maria del Camí; a later 5 km moves only the week', {}, async (page) => {
+await test('log: a first walk of 14 km gives three stamps at once, Santa Maria del Camí; a later 5 km moves only the week', {}, async (page) => {
   await hub(page, on());
   await page.locator('#logBtn').click();
   await page.locator('#kmIn').fill('14');
@@ -317,17 +316,16 @@ await test('log: a first walk of 14 km gives three stamps at once, the gear in w
   assert.ok(await page.locator('#walker svg.pose-cheer').count(), 'and arrives');
   assert.match(await page.locator('.dl-route').innerText(), /¡Has llegado a Santa Maria del Camí! 3 sellos de golpe\./);
   assert.match(await page.locator('.dl-week').innerText(), /¡Semana ganada! Racha de 1\./);
-  assert.equal(await page.locator('.new-stamp.worn').count(), 3, 'three stamps, each with its gear');
-  const gear = await page.locator('.new-stamp figcaption').allInnerTexts();
-  assert.deepEqual(gear.map((g) => g.replace(/^\S+\s/, '')), ['Petja estrena unos cordones de colores.', 'Petja estrena unos calcetines de rayas.', 'Petja estrena una linterna frontal.']);
-  assert.ok(await page.locator('#walker .mascot-gear-lamp').count(), 'Petja wears the lamp at the end');
+  assert.equal(await page.locator('.new-stamp.inked').count(), 3, 'three stamps');
+  assert.deepEqual(await page.locator('.new-stamp').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))),
+    ['Pont d\'Inca: sellado el sábado, 5 de diciembre', 'Es Figueral: sellado el sábado, 5 de diciembre', 'Santa Maria del Camí: sellado el sábado, 5 de diciembre']);
+  assert.equal(await page.locator('.new-stamps figcaption').count(), 0, 'only the stamps thump in: no gear lines');
   assert.deepEqual(await stored(page, 'stamps'), { pontdinca: DAY, figueral: DAY, santamaria: DAY });
   assert.ok((await page.locator('#bubble').innerText()).length > 3, 'Petja says a line');
   await page.locator('#doneBtn').click();
   await page.locator('.where').waitFor();
   assert.match(await page.locator('.where-title').innerText(), /Has llegado a Santa Maria del Camí/);
   assert.match(await page.locator('.streak').innerText(), /🔥 1 semana/);
-  assert.ok(await page.locator('#heroMascot .mascot-gear-lamp').count(), 'home: Petja wears it too');
   await logWalk(page, 5, { day: '2026-12-04' });
   assert.match(await page.locator('.dl-route').innerText(), /Sigues en Santa Maria del Camí\. Para Consell hace falta una de 17 km\./);
   assert.match(await page.locator('.dl-week').innerText(), /Suma a tu semana\./);
@@ -419,24 +417,24 @@ await test('share: after a walk the card opens; no name, where Petja is, the day
   await page.locator('.kit-sh-img').waitFor();
   await page.locator('.kit-sh-save').click();
   await page.waitForFunction(() => window.__copied.length === 2, null, { timeout: 3000 });
-  assert.match((await page.evaluate(() => window.__copied))[1], /^He llegado a Es Figueral: 8 km\nPetja estrena unos calcetines de rayas\./, 'a town reached: its own card');
+  assert.match((await page.evaluate(() => window.__copied))[1], /^He llegado a Es Figueral: 8 km desde Palma\nFaltan 245 días para la marcha\./, 'a town reached: its own card');
 });
-await test('share: the card is drawn with Petja\'s gear and a stamp, in the night colours', {}, async (page) => {
+await test('share: the card is drawn with Petja and a stamp, in the night colours', {}, async (page) => {
   await hub(page, on());
   const r = await page.evaluate(async () => {
-    const s = App.walk.scene({ k: 13, gear: ['laces', 'socks', 'lamp'], stamp: { stop: App.data.route.stops[3], day: '2026-12-05' } });
+    const s = App.walk.scene({ k: 13, stamp: { stop: App.data.route.stops[3], day: '2026-12-05' } });
     const c = await Kit.share.card({ title: 'x', value: '13 km', mascot: s, theme: 'light', colors: { bg: '#0b1437', ink: '#f3f5ff', accent: '#ffd75e' } });
     const bmp = await createImageBitmap(c.blob), cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
     cv.getContext('2d').drawImage(bmp, 0, 0);
     return { svg: s, bg: Array.from(cv.getContext('2d').getImageData(4, 600, 1, 1).data.slice(0, 3)).join(), mascot: !!c.layout.mascot };
   });
-  assert.ok(r.svg.includes('mascot-gear-lamp') && r.svg.includes('Santa Maria'), 'Petja wears the lamp, the stamp names the town');
+  assert.ok(r.svg.includes('mascot-svg') && r.svg.includes('Santa Maria') && !r.svg.includes('mascot-gear'), 'Petja, no gear, the stamp names the town');
   assert.equal(r.bg, '11,20,55', 'night blue');
   assert.ok(r.mascot, 'the picture is on the card');
 });
 
 // ---------- the Pasagüell ----------
-await test('pass: stamps inked with their day, the others dashed with km, the night ones marked; gear in words; totals; delete asks, keeps the stamps', { setup: MID }, async (page) => {
+await test('pass: stamps inked with their day, the others dashed with km, the night ones marked; totals; delete asks, keeps the stamps', { setup: MID }, async (page) => {
   await page.goto(on('2027-02-17', '#/pass'));
   await page.locator('.pass-stamps').waitFor();
   assert.equal(await page.locator('.pass-stamp').count(), 11, 'eleven stamps');
@@ -445,9 +443,7 @@ await test('pass: stamps inked with their day, the others dashed with km, the ni
   assert.equal(await page.locator('.pass-stamp.night').count(), 3, 'Palma, Coll and Lluc: the night of the walk');
   assert.match(await page.locator('.pass-stamp.night').last().innerText(), /la noche de\s*la marcha/);
   assert.match(await page.locator('.pass-stamp.off').first().innerText(), /Consell[\s\S]*17 km/);
-  assert.match(await page.locator('.gear.on').innerText(), /Cordones de colores[\s\S]*Calcetines de rayas[\s\S]*Linterna frontal/);
-  assert.match(await page.locator('.gear.todo').innerText(), /Gorra en Consell/);
-  assert.ok(await page.locator('.pass-mascot .mascot-gear-lamp').count(), 'Petja wears everything earned');
+  assert.equal(await page.locator('.gear, .pass-petja').count(), 0, 'no gear lists: the stamps, then totals and walks');
   assert.deepEqual(await page.locator('.totals b').allInnerTexts(), ['4', '32', '14 km', '0']);
   assert.deepEqual(await page.locator('.walk-km').allInnerTexts(), ['7 km', '6 km', '14 km', '5 km'], 'newest first');
   await page.locator('.walk-row[data-id="2"] .walk-del').click();
@@ -469,6 +465,16 @@ await test('pass: stamps inked with their day, the others dashed with km, the ni
   await logWalk(page, 3);
   assert.equal(await stored(page, 'walkId'), 5, 'a deleted id is never given again');
 });
+for (const dark of [false, true]) await test('pass: at the floor the stamps are the first thing, on screen without scrolling', { width: 360, height: 640, dark, setup: MID }, async (page) => {
+  await page.goto(on('2027-02-17', '#/pass'));
+  await page.locator('.pass-stamps').waitFor();
+  const r = await page.evaluate(() => {
+    const first = document.querySelectorAll('.pass-stamp')[3].getBoundingClientRect(), totals = document.querySelector('.totals').getBoundingClientRect();
+    return { bottom: first.bottom, nav: document.getElementById('nav').getBoundingClientRect().top, petja: totals.top, stamps: document.querySelector('.pass-stamps').getBoundingClientRect().top };
+  });
+  assert.ok(r.bottom <= r.nav, `the first row of stamps and the next one start on screen (${Math.round(r.bottom)} > ${Math.round(r.nav)})`);
+  assert.ok(r.stamps < r.petja, 'the stamps come before the totals and the walks');
+});
 await test('pass: an empty passport invites the first walk; an inked stamp opens its card', {}, async (page) => {
   await page.goto(on(DAY, '#/pass'));
   await page.locator('.no-walks').waitFor();
@@ -478,6 +484,191 @@ await test('pass: an empty passport invites the first walk; an inked stamp opens
   await page.goto(on(DAY, '#/pass'));
   await page.locator('.stamp-btn').click();
   await page.locator('.kit-sh-img').waitFor();
+});
+
+// ---------- skipping the result ----------
+await test('result: a long celebration is skipped by a tap (or Saltar), with the same end state', {}, async (page) => {
+  await hub(page, on());
+  await logWalk(page, 14, { wait: false });
+  await page.locator('#skipBtn').waitFor();
+  assert.ok(await page.evaluate(() => Kit.update.isBusy()), 'the show is on');
+  await page.locator('#skipBtn').click();
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 1500 }); // at once, not 7 s later
+  assert.equal(await page.locator('.pending').count(), 0, 'every line shows');
+  assert.equal(await page.locator('.new-stamp.inked').count(), 3, 'every stamp');
+  assert.ok(await page.locator('#walker svg.pose-cheer').count(), 'Petja has arrived');
+  assert.equal(await page.locator('#skipBtn').count(), 0, 'the control goes once the show is over');
+  await page.locator('#doneBtn').click();
+  await logWalk(page, 20, { wait: false });
+  await page.mouse.click(30, 300); // a tap anywhere that is not a button
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 1500 });
+  assert.equal(await page.locator('.new-stamp.inked').count(), 2);
+});
+
+// ---------- every line fits at the floor ----------
+await test('one screen at the floor: no line of Petja\'s, in any language, pushes the button off home', { width: 360, height: 640, setup: MID }, async (page) => {
+  await hub(page, on('2027-02-17'));
+  const lines = JSON.parse(readFileSync(join(ROOT, 'data/lines.json'), 'utf8'));
+  const bad = [];
+  for (const lang of ['es', 'ca', 'en']) {
+    await page.locator(`.langs [data-lang=${lang}]`).click();
+    await page.locator('#logBtn').waitFor();
+    const all = Object.values(lines).flatMap((p) => (p[lang] || []).map((l) => l.replace('{name}', 'Santa Maria del Camí')));
+    bad.push(...await page.evaluate((all) => all.filter((l) => {
+      document.getElementById('bubble').textContent = l;
+      return document.getElementById('logBtn').getBoundingClientRect().bottom > document.getElementById('nav').getBoundingClientRect().top;
+    }), all));
+  }
+  assert.deepEqual(bad, [], 'lines that push the button under the nav');
+});
+await test('home: the countdown follows the real date (no ?today)', {}, async (page) => {
+  await hub(page);
+  const [pill, expected] = await page.evaluate(() => {
+    const d = new Date(), n = Math.round((Date.UTC(2027, 7, 7) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return [document.querySelector('.count-pill').textContent, n];
+  });
+  if (expected > 1) assert.match(pill, new RegExp(`Faltan ${expected} días`));
+});
+
+// ---------- march mode: the night itself ----------
+const NIGHT = (hash = '', at = '2027-08-07T23:00') => `${URL_}?march&today=${at}${hash}`;
+const FULL = { marchLog: { palma: '2027-08-07T23:04', pontdinca: '2027-08-07T23:52', figueral: '2027-08-08T00:41', santamaria: '2027-08-08T01:39', consell: '2027-08-08T02:30',
+  binissalem: '2027-08-08T03:08', lloseta: '2027-08-08T04:20', selva: '2027-08-08T05:31', caimari: '2027-08-08T06:09', coll: '2027-08-08T07:52', lluc: '2027-08-08T08:44' } };
+const stamp = async (page) => { await page.locator('#marchBtn:not([disabled])').click(); await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 }); };
+await test('march: home becomes the night; the first tap stamps Palma with the time; undo takes it back; a double tap stamps once', { motion: 'reduce' }, async (page) => {
+  await hub(page, NIGHT());
+  assert.match(await page.locator('#marchBtn').innerText(), /Estoy en la Plaça Güell/);
+  assert.equal(await page.locator('#logBtn, .week').count(), 0, 'no training on the night');
+  assert.match(await page.locator('.count-pill').innerText(), /La noche de la marcha/);
+  assert.match(await page.locator('.march-now').innerText(), /A punto de salir[\s\S]*0 km[\s\S]*45 km/);
+  await stamp(page);
+  assert.deepEqual(await stored(page, 'marchLog'), { palma: '2027-08-07T23:00' }, 'the start, stamped with the time');
+  assert.match(await page.locator('#marchBtn').innerText(), /Estoy en Pont d'Inca/);
+  assert.match(await page.locator('.march-log').innerText(), /23:00\s*Palma/);
+  assert.match(await page.locator('.mn-next').innerText(), /Siguiente: Pont d'Inca, a 4 km\./);
+  assert.equal(await page.locator('.rl.on').first().innerText(), 'Palma');
+  await page.locator('#undoBtn').click();
+  assert.deepEqual(await stored(page, 'marchLog'), {}, 'undone');
+  assert.match(await page.locator('#toast').innerText(), /Palma vuelve a estar sin sellar/);
+  assert.match(await page.locator('#marchBtn').innerText(), /Plaça Güell/);
+  assert.equal(await page.locator('#undoBtn').count(), 0);
+  await page.evaluate(() => { const b = document.getElementById('marchBtn'); b.click(); b.click(); document.getElementById('marchBtn').click(); }); // big thumbs
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 5000 });
+  assert.deepEqual(Object.keys(await stored(page, 'marchLog')), ['palma'], 'three quick taps stamp one stop');
+  assert.ok(await page.locator('#marchBtn[disabled]').count(), 'the button rests a moment after a stamp');
+  await page.locator('#marchBtn:not([disabled])').waitFor({ timeout: 3000 });
+});
+await test('march: tapping through to Lluc: Petja walks, the finale with the medal, the sunrise and the win', { setup: { mute: false } }, async (page) => {
+  await page.addInitScript(() => { window.__played = []; window.addEventListener('DOMContentLoaded', () => { const p = window.Sound.play; window.Sound.play = (n, o) => { window.__played.push(n); return p(n, o); }; }); });
+  await hub(page, NIGHT());
+  await page.locator('#marchBtn').click(); // Palma
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 5000 });
+  await page.locator('#marchBtn:not([disabled])').click(); // Pont d'Inca: Petja walks the stretch
+  assert.ok(await page.locator('.walker svg.pose-walk').count(), 'Petja walks');
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 8000 });
+  assert.ok(await page.locator('#heroMascot svg.pose-cheer').count(), 'and arrives, tappable again');
+  for (let i = 0; i < 3; i++) await stamp(page); // Es Figueral, Santa Maria, Consell
+  assert.equal(await page.locator('.mascot-gear').count(), 0, 'no gear on the night either');
+  assert.match(await page.locator('.march-now').innerText(), /17 km[\s\S]*28 km/);
+  assert.ok((await page.locator('#bubble').innerText()).length > 3, 'Petja says a line');
+  const before = await page.evaluate(() => window.__played.length);
+  for (let i = 0; i < 6; i++) await stamp(page); // to Lluc
+  assert.equal(await page.locator('#marchBtn').count(), 0, 'nothing left to stamp');
+  await page.locator('#llucCard:not(.pending)').waitFor();
+  assert.match(await page.locator('#llucCard').innerText(), /¡He llegado a Lluc![\s\S]*min[\s\S]*de Palma a Lluc/);
+  assert.ok(await page.locator('.route-card.sunrise .sun').count(), 'the sunrise over the card');
+  assert.ok(await page.locator('#llucCard .medal svg').count(), 'the medal');
+  assert.ok((await page.evaluate(() => window.__played)).slice(before).includes('win'), 'the win sound at Lluc');
+  assert.equal(Object.keys(await stored(page, 'marchLog')).length, 11, 'all eleven stops');
+});
+await test('march: skipping a stamp\'s walk, the Pasagüell shows the night, share cards per stop and at Lluc', { setup: FULL }, async (page) => {
+  await page.addInitScript(() => {
+    delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    window.__copied = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
+  });
+  await hub(page, NIGHT('', '2027-08-08T09:00'));
+  assert.match(await page.locator('.lluc-time').innerText(), /9 h 40 min/, 'total time from the Palma stamp');
+  assert.deepEqual(await page.locator('.march-log time').allInnerTexts(), ['08:44', '07:52', '06:09', '05:31', '04:20', '03:08', '02:30', '01:39', '00:41', '23:52', '23:04'], 'newest first');
+  await page.locator('.ml-share[data-id=consell]').click();
+  await page.locator('.kit-sh-img').waitFor();
+  await page.locator('.kit-sh-save').click();
+  await page.waitForFunction(() => window.__copied.length === 1, null, { timeout: 3000 });
+  assert.match((await page.evaluate(() => window.__copied))[0], /^Ya estoy en Consell: 17 km caminados\nA las 02:30, de noche y a pie\.\nFaltan 28 km para Lluc\.\nEntrena tú también con Petja: /);
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
+  await page.locator('#llucShare').click();
+  await page.locator('.kit-sh-img').waitFor();
+  await page.locator('.kit-sh-save').click();
+  await page.waitForFunction(() => window.__copied.length === 2, null, { timeout: 3000 });
+  const lluc = (await page.evaluate(() => window.__copied))[1];
+  assert.match(lluc, /^¡He llegado a Lluc!: 9 h 40 min de Palma a Lluc\n45 km a pie, toda la noche\./);
+  assert.ok(!/\{/.test(lluc), 'no placeholder left');
+  await page.keyboard.press('Escape');
+  await page.locator('.nav a[href="#/pass"]').click();
+  await page.locator('.pass-stamps').waitFor();
+  assert.equal(await page.locator('.pass-stamp.on').count(), 11, 'every stop inked by the night');
+  assert.match(await page.locator('.pass-stamp.on').last().locator('[aria-label]').getAttribute('aria-label'), /Santuari de Lluc: sellado el domingo, 8 de agosto/);
+  assert.equal(await page.locator('.march-log li').count(), 11, 'the night\'s stamps with their times');
+  await page.locator('.stamp-btn[data-id=coll]').click();
+  await page.locator('.kit-sh-img').waitFor();
+});
+await test('march: a stamp\'s walk is skipped by a tap', { setup: { marchLog: { palma: '2027-08-07T23:04' } } }, async (page) => {
+  await hub(page, NIGHT());
+  await page.locator('#marchBtn').click();
+  await page.locator('#skipBtn').click();
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 1500 });
+  assert.ok(await page.locator('#heroMascot svg.pose-cheer').count(), 'arrived at once');
+});
+await test('march: it starts by itself at 18:00 on the march date, with no ?march', {}, async (page) => {
+  await hub(page, on('2027-08-07T19:00'));
+  await page.locator('#marchBtn').waitFor();
+  await hub(page, on('2027-08-07T17:30'));
+  await page.locator('#logBtn').waitFor();
+});
+await test('march: after the night, Home keeps the finished route with the medal and a keepsake line', { setup: FULL }, async (page) => {
+  await hub(page, on('2027-08-09T10:00'));
+  assert.match(await page.locator('.lluc-card.keep').innerText(), /¡Llegaste a Lluc![\s\S]*El sábado, 7 de agosto fuiste a pie de Palma a Lluc en 9 h 40 min\./);
+  assert.ok(await page.locator('.route-card.sunrise').count());
+  assert.equal(await page.locator('#marchBtn').count(), 0);
+  assert.match(await page.locator('.count-pill').innerText(), /¡Hasta la próxima marcha!/);
+  await page.locator('#logBtn').click(); // walking goes on
+  await page.locator('#kmIn').waitFor();
+});
+await test('march: after a night with no stamps Home is the training look, kind, no countdown below zero; a night cut short is remembered kindly', {}, async (page) => {
+  await hub(page, on('2027-08-09T10:00'));
+  assert.match(await page.locator('.count-pill').innerText(), /¡Hasta la próxima marcha!/);
+  assert.ok(!/-\d/.test(await page.locator('main').innerText()), 'no negative numbers');
+  await page.locator('#logBtn').waitFor();
+  await page.evaluate((id) => localStorage.setItem(`${id}.marchLog`, JSON.stringify({ palma: '2027-08-07T23:04', pontdinca: '2027-08-07T23:52', figueral: '2027-08-08T00:41', santamaria: '2027-08-08T01:39' })), STORE);
+  await hub(page, on('2027-08-09T10:00'));
+  assert.match(await page.locator('.keep-line').innerText(), /La noche de la marcha llegaste hasta Santa Maria del Camí: 13 km/);
+});
+for (const [width, height] of SIZES) for (const dark of [false, true]) {
+  await test('march: fits, the big button on screen at the start and mid-way, the finale fits', { width, height, dark, motion: 'reduce', setup: { marchLog: { palma: '2027-08-07T23:04', pontdinca: '2027-08-07T23:52', figueral: '2027-08-08T00:41', santamaria: '2027-08-08T01:39' } } }, async (page) => {
+    await hub(page, NIGHT());
+    await fits(page, [...SHELL, '.bubble', '.route-card', '.count-pill', '.walker', '.rl', '#marchBtn', '.march-now', '.mn-nums p', '.march-log li', '.ml-share'], 'march, mid-way');
+    if (height >= 600) await onScreen(page, '#marchBtn', 'march, mid-way');
+    const b = await page.locator('#marchBtn').boundingBox();
+    assert.ok(b.height >= 64, `a big target (${b.height}px)`);
+    await stamp(page);
+    await fits(page, ['#undoBtn'], 'the undo');
+    await clearOfNav(page, 'march');
+    await page.evaluate(([id, log]) => localStorage.setItem(`${id}.marchLog`, JSON.stringify(log)), [STORE, FULL.marchLog]);
+    await hub(page, NIGHT());
+    await fits(page, [...SHELL, '.route-card', '.lluc-card', '.lluc-title', '.lluc-time', '#llucShare', '.march-log li'], 'march, the finale');
+    await hub(page, `${URL_}?today=2027-08-09T10:00`);
+    await fits(page, [...SHELL, '.route-card', '.lluc-card', '.keep-text', '#logBtn'], 'after the night');
+  });
+}
+for (const lang of ['es', 'ca', 'en']) await test(`march: the start at the floor (${lang}), the button on screen`, { width: 360, height: 640, motion: 'reduce', setup: { lang } }, async (page) => {
+  await hub(page, NIGHT());
+  await onScreen(page, '#marchBtn', 'march, the start');
+  await fits(page, ['#marchBtn', '.march-now', '.march-none'], 'march, the start');
+});
+await test('march: text at 130 % on the floor fits', { width: 360, height: 640, text: 130, motion: 'reduce', setup: FULL }, async (page) => {
+  await hub(page, NIGHT());
+  await fits(page, [...SHELL, '.route-card', '.lluc-card', '.lluc-title', '#llucShare', '.march-log li', '.ml-town'], 'march finale at 130 %');
 });
 
 // ---------- persistence ----------

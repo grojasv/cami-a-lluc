@@ -95,7 +95,7 @@
       "scripts": [
         "mascot.js"
       ],
-      "svg": "Mascot.svg(pose, { gear: pose === 'walk' ? Mascot.GEAR : [] })"
+      "svg": "Mascot.svg(pose)"
     }
   },
   "sound": {

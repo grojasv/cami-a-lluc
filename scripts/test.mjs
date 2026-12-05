@@ -486,13 +486,9 @@ test('route: fresh gives the stops newly reached, several at once', () => {
   assert.deepEqual(ids(Route.fresh(route, 30, 50)), ['selva', 'caimari'], 'numbers work too, and never a march stop');
   assert.deepEqual(Route.fresh(route, 20, 10), [], 'going back (a deleted walk) gives nothing');
 });
-test('route: gear in route order, flag and medal only from the march log', () => {
-  assert.deepEqual(Route.gear(route, []), []);
-  assert.deepEqual(Route.gear(route, W(['2026-12-05', 14])), ['laces', 'socks', 'lamp']);
-  assert.deepEqual(Route.gear(route, W(['2026-12-05', 50])), ['laces', 'socks', 'lamp', 'cap', 'pack', 'scarf', 'bottle', 'star']);
-  assert.deepEqual(Route.gear(route, W(['2026-12-05', 50]), { coll: '2027-08-08T08:00' }), ['laces', 'socks', 'lamp', 'cap', 'pack', 'scarf', 'bottle', 'star', 'flag']);
-  assert.deepEqual(Route.gear(route, W(['2026-12-05', 8]), { palma: '2027-08-07T23:00', consell: '2027-08-08T02:10', lluc: '2027-08-08T09:30' }),
-    ['laces', 'socks', 'cap', 'medal'], 'a stop stamped on the night earns its gear too');
+test('route: no gear: the stamps are the only rewards', () => {
+  assert.equal(Route.gear, undefined);
+  assert.ok(route.stops.every((s) => !('gear' in s)), 'no stop carries gear');
 });
 test('route: stamps keep the first day each stop was reached, and keep old days', () => {
   const walks = W(['2026-12-12', 9], ['2026-12-05', 5], ['2026-12-20', 13]);
