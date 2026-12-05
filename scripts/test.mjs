@@ -489,5 +489,240 @@ test('kit update: an app with an older kit gets the new one and a patch release;
 });
 for (const d of tmpApps) rmSync(d, { recursive: true, force: true });
 
+// ---------- the route (route.js) ----------
+const Route = require(join(root, 'route.js'));
+const route = JSON.parse(readFileSync(join(root, 'data/route.json'), 'utf8'));
+const W = (...pairs) => pairs.map(([d, km], i) => ({ id: i + 1, d, km }));
+const ids = (stops) => stops.map((s) => s.id);
+test('route: longest is the largest single walk, 0 with none, in any order', () => {
+  assert.equal(Route.longest([]), 0);
+  assert.equal(Route.longest(undefined), 0);
+  assert.equal(Route.longest(W(['2026-12-10', 5], ['2026-12-01', 9.5], ['2026-12-05', 3])), 9.5);
+  assert.equal(Route.longest(W(['2026-12-05', 4], ['2026-12-05', 4])), 4, 'two walks on one day are two walks, never added up');
+});
+test('route: reached and next follow the longest walk; Palma before any walk', () => {
+  assert.equal(Route.reached(route, []).id, 'palma');
+  assert.equal(Route.next(route, []).id, 'pontdinca');
+  assert.equal(Route.reached(route, W(['2026-12-05', 3.9])).id, 'palma');
+  assert.equal(Route.reached(route, W(['2026-12-05', 4])).id, 'pontdinca', 'exactly the km of a town reaches it');
+  assert.equal(Route.reached(route, W(['2026-12-05', 12.9])).id, 'figueral', '12.9 km is still Es Figueral');
+  assert.equal(Route.next(route, W(['2026-12-05', 12.9])).id, 'santamaria');
+  assert.equal(Route.reached(route, W(['2026-12-05', 13])).id, 'santamaria');
+  assert.equal(Route.reached(route, W(['2026-12-05', 2], ['2026-11-01', 20], ['2026-12-01', 6])).id, 'binissalem', 'unsorted walks');
+});
+test('route: training stops at Caimari, even with 40 km or more than 45 km', () => {
+  for (const km of [35, 40, 43, 45, 50]) {
+    assert.equal(Route.reached(route, W(['2027-07-01', km])).id, 'caimari', `${km} km`);
+    assert.equal(Route.next(route, W(['2027-07-01', km])), null);
+  }
+});
+test('route: fresh gives the stops newly reached, several at once', () => {
+  assert.deepEqual(ids(Route.fresh(route, [], W(['2026-12-05', 14]))), ['pontdinca', 'figueral', 'santamaria'], 'a first walk of 14 km');
+  const before = W(['2026-12-05', 14]);
+  const after = [...before, { id: 2, d: '2026-12-06', km: 3 }];
+  assert.deepEqual(Route.fresh(route, before, after), [], 'a 3 km walk adds no stop');
+  assert.deepEqual(ids(Route.fresh(route, before, [...before, { id: 2, d: '2026-12-12', km: 17 }])), ['consell']);
+  assert.deepEqual(ids(Route.fresh(route, 30, 50)), ['selva', 'caimari'], 'numbers work too, and never a march stop');
+  assert.deepEqual(Route.fresh(route, 20, 10), [], 'going back (a deleted walk) gives nothing');
+});
+test('route: gear in route order, flag and medal only from the march log', () => {
+  assert.deepEqual(Route.gear(route, []), []);
+  assert.deepEqual(Route.gear(route, W(['2026-12-05', 14])), ['laces', 'socks', 'lamp']);
+  assert.deepEqual(Route.gear(route, W(['2026-12-05', 50])), ['laces', 'socks', 'lamp', 'cap', 'pack', 'scarf', 'bottle', 'star']);
+  assert.deepEqual(Route.gear(route, W(['2026-12-05', 50]), { coll: '2027-08-08T08:00' }), ['laces', 'socks', 'lamp', 'cap', 'pack', 'scarf', 'bottle', 'star', 'flag']);
+  assert.deepEqual(Route.gear(route, W(['2026-12-05', 8]), { palma: '2027-08-07T23:00', consell: '2027-08-08T02:10', lluc: '2027-08-08T09:30' }),
+    ['laces', 'socks', 'cap', 'medal'], 'a stop stamped on the night earns its gear too');
+});
+test('route: stamps keep the first day each stop was reached, and keep old days', () => {
+  const walks = W(['2026-12-12', 9], ['2026-12-05', 5], ['2026-12-20', 13]);
+  assert.deepEqual(Route.stamps(route, walks), { pontdinca: '2026-12-05', figueral: '2026-12-12', santamaria: '2026-12-20' });
+  assert.deepEqual(Route.stamps(route, W(['2026-12-05', 5]), { figueral: '2026-12-12' }), { figueral: '2026-12-12', pontdinca: '2026-12-05' }, 'a deleted walk keeps its stamp');
+  assert.deepEqual(Route.stamps(route, []), {});
+});
+test('route: progress gives the stop, the next, the km to it and the drawing position', () => {
+  assert.deepEqual(Route.progress(route, []), { longest: 0, stop: route.stops[0], next: route.stops[1], toNext: 4, fraction: 0 });
+  const p = Route.progress(route, W(['2026-12-05', 12.9]));
+  assert.equal(p.stop.id, 'figueral');
+  assert.equal(p.toNext, 0.1);
+  assert.equal(p.fraction, 12.9 / 45);
+  const far = Route.progress(route, W(['2027-07-01', 50]));
+  assert.equal(far.next, null);
+  assert.equal(far.toNext, 0);
+  assert.equal(far.fraction, 35 / 45, 'training never draws Petja past Caimari');
+});
+test('route: weekStart is the Monday, across months and the year boundary', () => {
+  assert.equal(Route.weekStart('2026-12-07'), '2026-12-07', 'a Monday');
+  assert.equal(Route.weekStart('2026-12-13'), '2026-12-07', 'a Sunday belongs to the week before it');
+  assert.equal(Route.weekStart('2026-12-31'), '2026-12-28');
+  assert.equal(Route.weekStart('2027-01-03'), '2026-12-28', 'the week across the new year');
+  assert.equal(Route.weekStart('2027-03-01'), '2027-03-01');
+  assert.equal(Route.weekStart('2028-03-01'), '2028-02-28', 'a leap year');
+  assert.equal(Route.weekStart(new Date(2027, 0, 2, 23, 59)), '2026-12-28', 'a local Date late at night');
+  assert.equal(Route.weekStart(new Date(2027, 0, 4, 0, 1)), '2027-01-04', 'a local Date just after midnight');
+});
+test('route: weeks and day gaps ignore summer time (Europe/Madrid)', () => {
+  const tz = process.env.TZ;
+  process.env.TZ = 'Europe/Madrid';
+  try {
+    assert.equal(Route.weekStart(new Date(2027, 2, 28, 0, 30)), '2027-03-22', 'Sunday the clocks go forward, just after midnight');
+    assert.equal(Route.weekStart(new Date(2027, 2, 28, 23, 30)), '2027-03-22');
+    assert.equal(Route.weekStart(new Date(2027, 2, 29, 0, 0)), '2027-03-29');
+    assert.equal(Route.weekStart(new Date(2026, 9, 25, 23, 59)), '2026-10-19', 'the clocks go back');
+    assert.equal(Route.between('2027-03-27', '2027-03-29'), 2);
+    assert.equal(Route.between('2026-10-24', '2026-10-26'), 2);
+    const walks = W(['2027-03-22', 5], ['2027-03-28', 6], ['2027-03-29', 1]);
+    assert.equal(Route.weekKm(walks, new Date(2027, 2, 28, 12)), 11);
+    assert.equal(Route.mood(walks.slice(0, 2), new Date(2027, 2, 29, 0, 10)), 'fresh', 'yesterday, across the change');
+    assert.equal(Route.daysLeft(route, new Date(2027, 2, 28, 1)), 132);
+  } finally {
+    if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz;
+  }
+});
+test('route: weekKm adds every walk of the week, Monday to Sunday', () => {
+  const walks = W(['2026-12-06', 7], ['2026-12-07', 2.1], ['2026-12-07', 0.2], ['2026-12-13', 5], ['2026-12-14', 9]);
+  assert.equal(Route.weekKm(walks, '2026-12-10'), 7.3, 'two walks on one day both count, with no float dust');
+  assert.equal(Route.weekKm(walks, '2026-12-06'), 7);
+  assert.equal(Route.weekKm([], '2026-12-10'), 0);
+  assert.equal(Route.weekKm(W(['2026-12-30', 4], ['2027-01-02', 3]), '2027-01-03'), 7, 'a week across the new year');
+});
+test('route: weekGoal is set by the stop reached before Monday, and a 3 km walk changes the week but not the stop', () => {
+  assert.equal(Route.weekGoal(route, [], '2026-12-10'), 8, 'Palma');
+  const walks = W(['2026-12-08', 5]);
+  assert.equal(Route.weekGoal(route, walks, '2026-12-10'), 8, 'Pont d\'Inca reached this week: the goal stays');
+  assert.equal(Route.weekGoal(route, walks, '2026-12-14'), 10, 'from next Monday');
+  const more = [...walks, { id: 2, d: '2026-12-15', km: 3 }];
+  assert.equal(Route.reached(route, more).id, 'pontdinca');
+  assert.equal(Route.weekKm(more, '2026-12-15'), 3);
+  assert.equal(Route.weekGoal(route, W(['2027-07-03', 50]), '2027-07-12'), 35, 'Caimari');
+  assert.equal(Route.weekGoal(route, W(['2026-12-20', 30]), '2026-12-14'), 8, 'a walk later than the week does not count');
+});
+test('route: weekGoal is halved for the weeks starting in the last 14 days before the march', () => {
+  const walks = W(['2027-07-03', 35]);
+  assert.equal(Route.weekGoal(route, walks, '2027-07-24'), 35, 'week of Monday 19 July: 19 days before');
+  assert.equal(Route.weekGoal(route, walks, '2027-07-26'), 18, 'Monday 26 July: half of 35, rounded');
+  assert.equal(Route.weekGoal(route, walks, '2027-08-07'), 18, 'the march week');
+  assert.equal(Route.weekGoal(route, W(['2027-07-03', 8]), '2027-08-02'), 7, 'half of 14');
+  assert.equal(Route.weekGoal(route, walks, '2027-08-09'), 35, 'after the march: the full goal');
+});
+test('route: week gives km, goal, won and the bar fill', () => {
+  assert.deepEqual(Route.week(route, W(['2026-12-08', 4]), '2026-12-09'), { km: 4, goal: 8, won: false, fill: 0.5 });
+  assert.deepEqual(Route.week(route, W(['2026-12-08', 4], ['2026-12-09', 6]), '2026-12-09'), { km: 10, goal: 8, won: true, fill: 1 });
+});
+test('route: streak counts won weeks back from last week, plus this one once won', () => {
+  assert.equal(Route.streak(route, [], '2026-12-10'), 0);
+  const won2 = W(['2026-11-30', 3.5], ['2026-12-01', 3.5], ['2026-12-02', 1], ['2026-12-07', 3], ['2026-12-08', 3]);
+  // Week of 30 Nov: 8 km, goal 8 (Palma) -> won. Week of 7 Dec: 6 km, goal 8 (3.5 km does not reach Pont d'Inca) -> lost.
+  assert.equal(Route.streak(route, won2, '2026-12-14'), 0, 'last week lost');
+  const run = [...won2, { id: 9, d: '2026-12-09', km: 2 }]; // week of 7 Dec: 8 km -> won
+  assert.equal(Route.streak(route, run, '2026-12-14'), 2, 'two weeks, this week in progress does not break it');
+  assert.equal(Route.streak(route, run, '2026-12-16'), 2);
+  const now = [...run, { id: 10, d: '2026-12-15', km: 8 }];
+  assert.equal(Route.streak(route, now, '2026-12-16'), 3, 'this week already won counts');
+  assert.equal(Route.streak(route, run, '2026-12-21'), 0, 'a whole week missed breaks it');
+  assert.equal(Route.streak(route, W(['2026-12-08', 8]), '2026-12-10'), 1, 'only this week, already won');
+  const goalUp = W(['2026-12-07', 8], ['2026-12-14', 8]); // first week reaches Es Figueral: the next goal is 14
+  assert.equal(Route.streak(route, goalUp, '2026-12-21'), 0, 'the goal grew with the town');
+  assert.equal(Route.streak(route, W(['2026-12-28', 4], ['2027-01-03', 4]), '2027-01-05'), 1, 'a week across the new year');
+});
+test('route: daysLeft counts calendar days to the march, 0 on the day and after', () => {
+  assert.equal(Route.daysLeft(route, '2026-12-05'), 245);
+  assert.equal(Route.daysLeft(route, '2027-08-06'), 1);
+  assert.equal(Route.daysLeft(route, '2027-08-07'), 0);
+  assert.equal(Route.daysLeft(route, '2027-09-01'), 0);
+  assert.equal(Route.daysLeft(route, new Date(2027, 7, 6, 23, 59)), 1);
+});
+test('route: targetDate keeps the stop\'s Saturday until it passes, then a later Saturday, never past the march', () => {
+  assert.equal(Route.targetDate(route, 'pontdinca', '2026-12-05'), '2026-12-19');
+  assert.equal(Route.targetDate(route, 'pontdinca', '2026-12-19'), '2026-12-19', 'on the day itself');
+  assert.equal(Route.targetDate(route, 'pontdinca', '2026-12-20'), '2027-01-09', 'Sunday 20 Dec: 14 days is Sunday 3 Jan, the Saturday after it');
+  assert.equal(Route.targetDate(route, 'pontdinca', '2026-12-26'), '2027-01-09', 'a Saturday plus 14 days is a Saturday');
+  assert.equal(Route.weekday(Route.targetDate(route, 'figueral', '2027-02-02')), 5);
+  assert.equal(Route.targetDate(route, route.stops[8], '2027-07-11'), '2027-07-31');
+  assert.equal(Route.targetDate(route, 'caimari', '2027-07-20'), '2027-08-07', 'capped at the march');
+  assert.equal(Route.targetDate(route, 'caimari', '2027-07-30'), '2027-08-07');
+  assert.equal(Route.targetDate(route, 'lluc', '2026-12-05'), '2027-08-07', 'march stops: the march');
+  assert.equal(Route.targetDate(route, 'palma', '2026-12-05'), null);
+  assert.equal(Route.targetDate(route, 'nope', '2026-12-05'), null);
+});
+test('route: mood from the last walk dated today or before', () => {
+  assert.equal(Route.mood(W(['2026-12-05', 3]), '2026-12-05'), 'fresh');
+  assert.equal(Route.mood(W(['2026-12-04', 3]), '2026-12-05'), 'fresh', 'yesterday');
+  assert.equal(Route.mood(W(['2026-12-03', 3]), '2026-12-05'), 'ready');
+  assert.equal(Route.mood(W(['2026-12-01', 3]), '2026-12-05'), 'ready', '4 days');
+  assert.equal(Route.mood(W(['2026-11-30', 3]), '2026-12-05'), 'sleepy', '5 days');
+  assert.equal(Route.mood(W(['2026-12-04', 3], ['2026-11-01', 9]), '2026-12-05'), 'fresh', 'unsorted');
+  assert.equal(Route.mood(W(['2026-11-20', 3], ['2026-12-20', 9]), '2026-12-05'), 'sleepy', 'a walk dated later is ignored');
+  assert.equal(Route.mood(W(['2026-12-31', 3]), '2027-01-01'), 'fresh', 'across the new year');
+  assert.equal(Route.mood([], '2026-12-05'), 'ready', 'no walks and no first-open day');
+  assert.equal(Route.mood([], '2026-12-11', '2026-12-05'), 'ready', '6 days since the first open');
+  assert.equal(Route.mood([], '2026-12-12', '2026-12-05'), 'sleepy', 'a week since the first open');
+});
+test('route: phase is training, then the march from 18:00 to 14:00 the next day, then after', () => {
+  assert.equal(Route.phase(route, '2027-08-07T17:59'), 'training');
+  assert.equal(Route.phase(route, '2027-08-07T18:00'), 'march');
+  assert.equal(Route.phase(route, '2027-08-08T13:59'), 'march');
+  assert.equal(Route.phase(route, '2027-08-08T14:00'), 'after');
+  assert.equal(Route.phase(route, new Date(2026, 11, 5, 12)), 'training');
+  assert.equal(Route.phase(route, new Date(2027, 7, 7, 23, 0)), 'march', 'a local Date');
+  assert.equal(Route.phase(route, new Date(2027, 7, 8, 14, 0)), 'after');
+});
+test('route: marchState walks the stops in order from Palma to Lluc', () => {
+  assert.deepEqual(Route.marchState(route, {}), { last: null, next: route.stops[0], done: false, count: 0 });
+  assert.deepEqual(Route.marchState(route, undefined).next.id, 'palma');
+  const s = Route.marchState(route, { palma: '2027-08-07T23:00', pontdinca: '2027-08-07T23:55' });
+  assert.equal(s.last.id, 'pontdinca');
+  assert.equal(s.next.id, 'figueral');
+  assert.equal(s.count, 2);
+  assert.equal(Route.marchState(route, { palma: '2027-08-07T23:00', santamaria: '2027-08-08T02:00' }).next.id, 'consell', 'a forgotten stop is skipped');
+  const end = Route.marchState(route, { coll: '2027-08-08T08:00', lluc: '2027-08-08T09:30' });
+  assert.equal(end.last.id, 'lluc');
+  assert.equal(end.next, null);
+  assert.equal(end.done, true);
+});
+test('route: parseKm takes 0.1 to 60 with one decimal, comma or dot', () => {
+  assert.equal(Route.parseKm('5'), 5);
+  assert.equal(Route.parseKm('5,2'), 5.2);
+  assert.equal(Route.parseKm(' 12.5 '), 12.5);
+  assert.equal(Route.parseKm('0.1'), 0.1);
+  assert.equal(Route.parseKm('60'), 60);
+  assert.equal(Route.parseKm('60,0'), 60);
+  for (const bad of ['0', '0,0', '60.1', '61', '5.25', '5,', ',5', '-3', '5 km', '', '1e1', 'abc', null, undefined, NaN, '5.2.1'])
+    assert.equal(Route.parseKm(bad), null, `${bad}`);
+  assert.equal(Route.parseKm(5.300000001), 5.3, 'a number from the buttons is rounded');
+  assert.equal(Route.parseKm(0.04), null);
+});
+test('route: add returns a new list and an id that is never reused; nothing after today', () => {
+  const a = Route.add([], { d: '2026-12-05', km: '5,2' }, '2026-12-05', 0);
+  assert.deepEqual(a, { walks: [{ id: 1, d: '2026-12-05', km: 5.2 }], id: 1 });
+  const b = Route.add(a.walks, { d: '2026-12-01', km: 3 }, '2026-12-05', a.id);
+  assert.equal(b.id, 2);
+  assert.deepEqual(a.walks.length, 1, 'the list given is never changed');
+  const gone = Route.remove(b.walks, 2);
+  assert.equal(Route.add(gone, { d: '2026-12-05', km: 1 }, '2026-12-05', b.id).id, 3, 'the newest deleted: its id is not given again');
+  assert.equal(Route.add(W(['2026-12-01', 1], ['2026-12-02', 1]), { d: '2026-12-05', km: 1 }, '2026-12-05').id, 3, 'with no lastId, after the ids in the list');
+  assert.equal(Route.add([{ id: 9, d: '2026-12-01', km: 1 }], { d: '2026-12-05', km: 1 }, '2026-12-05', 4).id, 10, 'a list imported from a backup');
+  assert.equal(Route.add([], { d: '2026-12-06', km: 5 }, '2026-12-05', 0), null, 'tomorrow');
+  assert.equal(Route.add([], { d: '2026-02-30', km: 5 }, '2026-12-05', 0), null, 'not a real day');
+  assert.equal(Route.add([], { d: '2026-12-05', km: 0 }, '2026-12-05', 0), null);
+  assert.equal(Route.add([], { d: '2026-12-05', km: 61 }, '2026-12-05', 0), null);
+  assert.equal(Route.add([], { d: '2026-12-05', km: 5 }, new Date(2026, 11, 5, 23, 59), 0).id, 1, 'today as a Date');
+});
+test('route: remove and totalKm', () => {
+  const walks = W(['2026-12-01', 5.1], ['2026-12-02', 0.2], ['2026-12-03', 3]);
+  assert.deepEqual(Route.remove(walks, 2).map((w) => w.id), [1, 3]);
+  assert.equal(walks.length, 3, 'the list given is never changed');
+  assert.deepEqual(Route.remove(walks, 99), walks);
+  assert.equal(Route.totalKm(walks), 8.3);
+  assert.equal(Route.totalKm([]), 0);
+});
+test('route: days are local calendar days built from parts', () => {
+  assert.equal(Route.isDay('2028-02-29'), true);
+  assert.equal(Route.isDay('2027-02-29'), false);
+  assert.equal(Route.isDay('2027-1-1'), false);
+  assert.equal(Route.addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(Route.between('2026-12-05', '2027-08-07'), 245);
+  assert.equal(Route.weekday('2027-08-07'), 5, 'the march is a Saturday');
+});
+
 if (failed) { console.error(`\n✗ ${failed} of ${count} tests failed`); process.exit(1); }
 console.log(`test: ✓ ${count} tests`);

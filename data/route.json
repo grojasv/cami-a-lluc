@@ -1,0 +1,19 @@
+{
+  "march": "2027-08-07",
+  "start": "23:00",
+  "total": 45,
+  "stops": [
+    { "n": 0, "id": "palma", "name": "Palma, Plaça Güell", "km": 0, "alt": 29, "goal": 8 },
+    { "n": 1, "id": "pontdinca", "name": "Pont d'Inca", "km": 4, "alt": 35, "date": "2026-12-19", "gear": "laces", "goal": 10 },
+    { "n": 2, "id": "figueral", "name": "Es Figueral", "km": 8, "alt": 84, "date": "2027-01-16", "gear": "socks", "goal": 14 },
+    { "n": 3, "id": "santamaria", "name": "Santa Maria del Camí", "km": 13, "alt": 134, "date": "2027-02-13", "gear": "lamp", "goal": 18 },
+    { "n": 4, "id": "consell", "name": "Consell", "km": 17, "alt": 156, "date": "2027-03-13", "gear": "cap", "goal": 22 },
+    { "n": 5, "id": "binissalem", "name": "Binissalem", "km": 20, "alt": 133, "date": "2027-04-10", "gear": "pack", "goal": 25 },
+    { "n": 6, "id": "lloseta", "name": "Lloseta", "km": 26, "alt": 142, "date": "2027-05-15", "gear": "scarf", "goal": 30 },
+    { "n": 7, "id": "selva", "name": "Selva", "km": 32, "alt": 161, "date": "2027-06-19", "gear": "bottle", "goal": 35 },
+    { "n": 8, "id": "caimari", "name": "Caimari", "km": 35, "alt": 187, "date": "2027-07-10", "gear": "star", "goal": 35 },
+    { "n": 9, "id": "coll", "name": "Coll de sa Batalla", "km": 43, "alt": 595, "gear": "flag", "march": true },
+    { "n": 10, "id": "lluc", "name": "Santuari de Lluc", "km": 45, "alt": 495, "gear": "medal", "march": true }
+  ],
+  "profile": [[0, 29], [4, 35], [8, 84], [13, 134], [17, 156], [20, 133], [26, 142], [28, 198], [29.4, 163], [32, 161], [35, 187], [43, 595], [45, 495]]
+}

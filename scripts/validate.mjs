@@ -1,5 +1,6 @@
 // Checks the data, the strings, the version and the shell: node scripts/validate.mjs
 // - data/*.json: every user-facing text has ES, CA and EN; mixes and news are well formed
+// - data/route.json: stops in order with Saturdays, gear and goals; the profile has every stop
 // - data/lines.json: spoken lines are short (12 words at most), with no emoji or symbols, same pools in every language
 // - every { es, ca, en } string in the app's scripts has all three languages
 // - one version in app.js, CHANGELOG.md and the service worker's cache name; one id for storage, intro and cache
@@ -65,6 +66,52 @@ if (existsSync(join(root, 'data/mixes.json'))) {
     if (!Array.isArray(r.of) || r.of.length !== 2 || r.of.some((e) => !elements[e])) err(`${w}: of must name two known elements`);
     else { const k = [...r.of].sort().join('+'); if (pairs.has(k)) err(`${w}: the pair ${k} is already used`); pairs.add(k); }
   }
+}
+
+// ---------- the route (data/route.json) ----------
+{
+  const route = json('data/route.json'), stops = route.stops || [], profile = route.profile || [];
+  const GEAR = ['laces', 'socks', 'lamp', 'cap', 'pack', 'scarf', 'bottle', 'star', 'flag', 'medal'];
+  // Built from its parts: new Date('YYYY-MM-DD') is UTC.
+  const dayNum = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : NaN; };
+  const saturday = (s) => Number.isFinite(dayNum(s)) && new Date(dayNum(s) * 86400000).getUTCDay() === 6;
+  if (!saturday(route.march)) err(`route: march ${route.march} must be a Saturday (YYYY-MM-DD)`);
+  if (!/^\d{2}:\d{2}$/.test(route.start || '')) err('route: start must be HH:MM');
+  if (!(route.total > 0)) err('route: total must be a positive number of km');
+  const ids = new Set(), gear = new Set();
+  let lastDate = '', training = true;
+  stops.forEach((s, i) => {
+    const w = `route stop ${s.id}`;
+    if (!/^[a-z0-9-]+$/.test(s.id || '') || ids.has(s.id)) err(`${w}: id missing, not kebab-case or repeated`);
+    ids.add(s.id);
+    if (s.n !== i) err(`${w}: n is ${s.n}, must be ${i} (consecutive from 0)`);
+    if (!s.name) err(`${w}: no name`);
+    if (typeof s.km !== 'number' || (i && !(s.km > stops[i - 1].km))) err(`${w}: km must be a number, strictly increasing`);
+    if (typeof s.alt !== 'number') err(`${w}: no alt`);
+    if (i === 0 && s.km !== 0) err(`${w}: the first stop is the start, km 0`);
+    if (s.march) training = false;
+    else if (!training) err(`${w}: a training stop after a march stop`);
+    if (s.gear !== undefined) {
+      if (!GEAR.includes(s.gear) || gear.has(s.gear)) err(`${w}: gear ${s.gear} repeated or not one of ${GEAR.join(', ')}`);
+      gear.add(s.gear);
+    } else if (i) err(`${w}: no gear`);
+    if (!s.march) {
+      if (!Number.isInteger(s.goal) || s.goal <= 0) err(`${w}: goal must be a positive whole number of km`);
+      else if (i && s.goal < stops[i - 1].goal) err(`${w}: goal must not go down`);
+      if (i) {
+        if (!saturday(s.date)) err(`${w}: date ${s.date} must be a Saturday (YYYY-MM-DD)`);
+        else if (s.date <= lastDate || s.date >= route.march) err(`${w}: dates must go up and come before the march`);
+        lastDate = s.date || lastDate;
+      } else if (s.date) err(`${w}: the start has no date`);
+    } else if (s.date || s.goal) err(`${w}: a march stop has no date and no goal`);
+  });
+  if (stops.length && stops[stops.length - 1].km !== route.total) err(`route: the last stop's km ${stops[stops.length - 1].km} != total ${route.total}`);
+  if (!stops.some((s) => s.march)) err('route: no march stops');
+  profile.forEach((p, i) => {
+    if (!Array.isArray(p) || p.length !== 2 || p.some((v) => typeof v !== 'number')) err(`route profile[${i}]: must be [km, altitude]`);
+    else if (i && !(p[0] > profile[i - 1][0])) err(`route profile[${i}]: km must be sorted, strictly increasing`);
+  });
+  for (const s of stops) if (!profile.some((p) => p[0] === s.km && p[1] === s.alt)) err(`route profile: no point for ${s.id} [${s.km}, ${s.alt}]`);
 }
 
 // ---------- the version, the id and the changelog ----------

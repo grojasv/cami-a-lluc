@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const Mascot = require(join(root, 'mascot.js'));
 const app = existsSync(join(root, 'app.json')) ? JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')) : null;
-const ICON_BG = app ? app.colors.icon || app.colors.theme : '#0000a8', RING = '#fefe54', INK = '#14124a';
+const ICON_BG = app ? app.colors.icon || app.colors.theme : '#0000a8', RING = '#ffd75e', INK = '#14124a';
 // The rays are the background mixed with a little white, so they follow any background colour.
 const RAYS = `#${[1, 3, 5].map((i) => Math.round(parseInt(ICON_BG.slice(i, i + 2), 16) * 0.86 + 255 * 0.14).toString(16).padStart(2, '0')).join('')}`;
 mkdirSync(join(root, 'icons'), { recursive: true });
@@ -25,12 +25,12 @@ function icon(head) {
     const p = (a) => `${(256 + 400 * Math.cos(a)).toFixed(1)},${(256 + 400 * Math.sin(a)).toFixed(1)}`;
     rays += `<polygon points="256,256 ${p((i * Math.PI) / 12)} ${p(((i + 1) * Math.PI) / 12)}" fill="${RAYS}"/>`;
   }
-  const r = head * 0.42;
+  const r = head * 0.47; // a halo round the whole boot (the head is wider than it is tall)
   const svg = Mascot.head('idle').replace('<svg ', `<svg x="${256 - head / 2}" y="${256 - head / 2}" width="${head}" height="${head}" `);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
 <rect width="512" height="512" fill="${ICON_BG}"/>
 ${rays}
-<circle cx="256" cy="${256 + head * 0.08}" r="${r.toFixed(0)}" fill="${RING}" stroke="${INK}" stroke-width="${Math.max(4, head / 60).toFixed(0)}"/>
+<circle cx="256" cy="256" r="${r.toFixed(0)}" fill="${RING}" stroke="${INK}" stroke-width="${Math.max(4, head / 60).toFixed(0)}"/>
 ${svg}
 </svg>
 `;

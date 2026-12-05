@@ -28,55 +28,81 @@
     "ink": "#14124a",
     "stroke": 3.5,
     "head": {
-      "x": 100,
-      "y": 36,
-      "w": 52,
-      "tilt": -4,
+      "x": 92,
+      "y": 60,
+      "w": 84,
+      "tilt": 6,
       "into": ".mascot-cork"
     },
     "eyes": {
-      "x": 100,
-      "y": 117,
+      "x": 88,
+      "y": 102,
       "w": 80
     },
     "hand": {
-      "x": 177,
-      "y": 182,
-      "w": 46,
+      "x": 167,
+      "y": 110,
+      "w": 44,
       "tilt": 8
     },
+    "mode": "replace",
+    "hide": ".mascot-cap, .mascot-lamp",
     "poses": {
       "cheer": {
-        "eyes": {
-          "y": 116
-        },
         "hand": {
-          "x": 176,
-          "y": 100,
+          "x": 168,
+          "y": 24,
           "tilt": 12
         }
       },
       "think": {
         "hand": {
-          "x": 168,
-          "y": 124,
-          "tilt": -6
+          "x": 31,
+          "y": 150,
+          "tilt": -8
         }
       },
       "oops": {
         "hand": {
+          "x": 185,
+          "y": 36,
+          "tilt": 18
+        }
+      },
+      "sleepy": {
+        "hand": {
+          "x": 160,
+          "y": 125,
+          "tilt": 4
+        }
+      },
+      "stretch": {
+        "hand": {
+          "x": 97,
+          "y": 13,
+          "tilt": -6
+        }
+      },
+      "walk": {
+        "hand": {
           "x": 183,
-          "y": 114,
-          "tilt": 16
+          "y": 106,
+          "tilt": 14
         }
       }
+    },
+    "preview": {
+      "scripts": [
+        "mascot.js"
+      ],
+      "svg": "Mascot.svg(pose, { gear: pose === 'walk' ? Mascot.GEAR : [] })"
     }
   },
   "sound": {
-    "timbre": "soft",
+    "timbre": "chip",
     "jingle": {
-      "notes": "C5:0.5 E5:0.5 G5:0.5 C6:1.5",
-      "tempo": 180
+      "notes": "C5:0.5 G4:0.5 C5:0.5 G4:0.5 E5:0.5 G5:0.5 C6:1.5",
+      "tempo": 200
     }
   }
 }

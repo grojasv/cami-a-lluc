@@ -1,0 +1,198 @@
+/* The route's rules, pure (no DOM, no storage, no clock), so scripts/test.mjs can test them in Node.
+ * The route is data/route.json; a walk is { id, d: 'YYYY-MM-DD', km }; the march log is { stopId: 'YYYY-MM-DDTHH:MM' }.
+ * Your longest single walk is how far along the route you have got; every km counts for the week (Monday to Sunday).
+ * Days are 'YYYY-MM-DD' strings in local time. They are never parsed with new Date('YYYY-MM-DD') (that is UTC):
+ * they become whole day numbers built from their parts, so weeks and gaps never drift with summer time.
+ * Every function that needs the date takes it (`today` as 'YYYY-MM-DD' or a Date, `now` as a Date or 'YYYY-MM-DDTHH:MM').
+ * Browser: <script src="route.js"></script> then Route.reached(route, walks). Node: require('./route.js'). */
+(function (root) {
+  'use strict';
+
+  // ---------- days ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+  // A local Date or a 'YYYY-MM-DD…' string as 'YYYY-MM-DD'.
+  function iso(x) {
+    if (x instanceof Date) return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+    return String(x).slice(0, 10);
+  }
+  // 'YYYY-MM-DD' as a whole day number (days since 1970-01-01 on the calendar; UTC here is only arithmetic).
+  function num(x) {
+    const m = DAY_RE.exec(iso(x));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : NaN;
+  }
+  function fromNum(n) {
+    const t = new Date(n * 86400000);
+    return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+  }
+  // A real calendar day written as 'YYYY-MM-DD' (no 2027-02-30).
+  const isDay = (s) => typeof s === 'string' && DAY_RE.test(s) && fromNum(num(s)) === s;
+  const addDays = (day, n) => fromNum(num(day) + n);
+  const between = (a, b) => num(b) - num(a); // whole days from a to b
+  const weekday = (day) => (((num(day) + 3) % 7) + 7) % 7; // 0 Monday … 5 Saturday, 6 Sunday
+  // The Monday that starts the week of day.
+  const weekStart = (day) => addDays(iso(day), -weekday(day));
+  const round1 = (x) => Math.round(x * 10) / 10;
+
+  // ---------- the route ----------
+  const training = (route) => route.stops.filter((s) => !s.march);
+  const stop = (route, id) => (id && typeof id === 'object' ? id : route.stops.find((s) => s.id === id) || null);
+  const list = (walks) => (Array.isArray(walks) ? walks : []);
+  const lengthOf = (x) => (typeof x === 'number' ? x : longest(x));
+
+  // The largest km of a single walk (0 with none).
+  function longest(walks) {
+    return list(walks).reduce((m, w) => Math.max(m, Number(w.km) || 0), 0);
+  }
+  // The last training stop whose km is at most the longest walk (Palma with no walks). Never a march stop.
+  function reached(route, walks) {
+    const far = lengthOf(walks);
+    return training(route).filter((s) => s.km <= far).pop();
+  }
+  // The training stop after the one reached, or null once Caimari is reached.
+  function next(route, walks) {
+    const t = training(route);
+    return t[t.indexOf(reached(route, walks)) + 1] || null;
+  }
+  // The stops newly reached between two states (walk lists, or longest km): a first walk of 14 km gives three at once.
+  function fresh(route, before, after) {
+    const a = reached(route, before).n, b = reached(route, after).n;
+    return training(route).filter((s) => s.n > a && s.n <= b);
+  }
+  // The gear ids earned, in route order: training stops reached by a walk, and any stop stamped on the night.
+  function gear(route, walks, marchLog) {
+    const far = reached(route, walks).n, log = marchLog || {};
+    return route.stops.filter((s) => s.gear && ((!s.march && s.n <= far) || log[s.id])).map((s) => s.gear);
+  }
+  // The day each training stop was first reached ({ id: 'YYYY-MM-DD' }), keeping the days already in prev:
+  // a stamp stays when the walk that earned it is deleted.
+  function stamps(route, walks, prev) {
+    const out = { ...(prev || {}) };
+    for (const s of training(route)) {
+      if (!s.km || out[s.id]) continue;
+      const days = list(walks).filter((w) => Number(w.km) >= s.km).map((w) => w.d).sort();
+      if (days.length) out[s.id] = days[0];
+    }
+    return out;
+  }
+  // Where Petja stands in training: the stop reached, the next one, the km still missing to it,
+  // and the position from 0 to 1 along the whole route for the drawing (training never goes past Caimari).
+  function progress(route, walks) {
+    const far = longest(walks), at = reached(route, far), nx = next(route, far);
+    const t = training(route), last = t[t.length - 1].km;
+    return { longest: far, stop: at, next: nx, toNext: nx ? round1(nx.km - far) : 0, fraction: Math.min(far, last) / route.total };
+  }
+
+  // ---------- the week ----------
+  // The km walked in the week (Monday to Sunday) of day.
+  function weekKm(walks, day) {
+    const mon = weekStart(day), sun = addDays(mon, 6);
+    return round1(list(walks).filter((w) => w.d >= mon && w.d <= sun).reduce((t, w) => t + (Number(w.km) || 0), 0));
+  }
+  // The week's goal: the goal of the stop reached by the walks dated before its Monday, so a town reached never moves
+  // it mid-week. Halved (rounded) for the weeks that start in the last 14 days before the march.
+  function weekGoal(route, walks, day) {
+    const mon = weekStart(day);
+    const goal = reached(route, list(walks).filter((w) => w.d < mon)).goal;
+    const left = between(mon, route.march);
+    return left >= 0 && left <= 14 ? Math.round(goal / 2) : goal;
+  }
+  // The week of day in one go, for the bar: { km, goal, won, fill } (fill from 0 to 1).
+  function week(route, walks, day) {
+    const km = weekKm(walks, day), goal = weekGoal(route, walks, day);
+    return { km, goal, won: km >= goal, fill: goal > 0 ? Math.min(1, km / goal) : 1 };
+  }
+  // Consecutive won weeks ending with last week, plus this week once it is won. A week in progress never breaks it.
+  function streak(route, walks, today) {
+    const days = list(walks).map((w) => w.d).filter(isDay).sort();
+    if (!days.length) return 0;
+    const first = weekStart(days[0]), mon = weekStart(today);
+    let n = week(route, walks, mon).won ? 1 : 0;
+    for (let m = addDays(mon, -7); m >= first && week(route, walks, m).won; m = addDays(m, -7)) n++;
+    return n;
+  }
+
+  // ---------- dates ----------
+  // Whole days from today to the march (0 on the day and after it).
+  function daysLeft(route, today) {
+    return Math.max(0, between(iso(today), route.march));
+  }
+  // The date shown for a stop: its own Saturday while it is today or later; once passed, the first Saturday at least
+  // 14 days after today, never past the march. March stops: the march date. Palma (no date): null.
+  function targetDate(route, which, today) {
+    const s = stop(route, which);
+    if (!s) return null;
+    if (s.march) return route.march;
+    if (!s.date) return null;
+    const t = iso(today);
+    if (s.date >= t) return s.date;
+    const d = addDays(t, 14);
+    const sat = addDays(d, (5 - weekday(d) + 7) % 7);
+    return sat < route.march ? sat : route.march;
+  }
+  // Petja's mood: fresh (a walk today or yesterday), ready (2 to 4 days), sleepy (5 days or more). With no walk yet:
+  // ready, and sleepy once 7 days have passed since `since` (the first open). Walks dated after today are ignored.
+  function mood(walks, today, since) {
+    const t = iso(today);
+    const past = list(walks).map((w) => w.d).filter((d) => isDay(d) && d <= t).sort();
+    if (!past.length) return since && between(iso(since), t) >= 7 ? 'sleepy' : 'ready';
+    const gap = between(past[past.length - 1], t);
+    return gap <= 1 ? 'fresh' : gap <= 4 ? 'ready' : 'sleepy';
+  }
+  // 'training' until 18:00 on the march date, 'march' until 14:00 the next day, then 'after'. Local time.
+  function phase(route, now) {
+    const at = now instanceof Date ? `${iso(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}` : String(now).slice(0, 16);
+    if (at < `${route.march}T18:00`) return 'training';
+    if (at < `${addDays(route.march, 1)}T14:00`) return 'march';
+    return 'after';
+  }
+
+  // ---------- the night ----------
+  // March mode goes through every stop, Palma included (the start is stamped too). The last stop tapped is the furthest
+  // one in the log, and the next is the one after it (a stop forgotten on the way is skipped, never asked again).
+  // { last: stop | null, next: stop | null, done: true once Lluc is stamped, count: stops stamped }
+  function marchState(route, marchLog) {
+    const log = marchLog || {};
+    const tapped = route.stops.filter((s) => log[s.id]);
+    const last = tapped.length ? tapped[tapped.length - 1] : null;
+    const nx = last ? route.stops[route.stops.indexOf(last) + 1] || null : route.stops[0];
+    return { last, next: nx, done: !nx, count: tapped.length };
+  }
+
+  // ---------- the walks ----------
+  // The km typed: 0.1 to 60 with at most one decimal, comma or dot. A number (from the +/- buttons) is rounded to one
+  // decimal. Returns the number or null.
+  function parseKm(text) {
+    let km;
+    if (typeof text === 'number') km = round1(text);
+    else {
+      const s = String(text == null ? '' : text).trim();
+      if (!/^\d{1,3}(?:[.,]\d)?$/.test(s)) return null;
+      km = Number(s.replace(',', '.'));
+    }
+    return Number.isFinite(km) && km >= 0.1 && km <= 60 ? km : null;
+  }
+  // A new walk added: { walks, id } with a new list (the one given is never changed), or null when the km is not valid,
+  // the day is not a real day, or the day is after today. Ids are never reused: the caller keeps the last id given out
+  // (lastId, e.g. in storage) and the new id is one more than both lastId and every id still in the list.
+  function add(walks, walk, today, lastId) {
+    const km = parseKm(walk && walk.km), d = walk && walk.d;
+    if (km === null || !isDay(d) || d > iso(today)) return null;
+    const id = list(walks).reduce((m, w) => Math.max(m, Number(w.id) || 0), Number(lastId) || 0) + 1;
+    return { walks: [...list(walks), { id, d, km }], id };
+  }
+  // The list without the walk with that id (a new list).
+  const remove = (walks, id) => list(walks).filter((w) => w.id !== id);
+  // Every km walked, to one decimal.
+  const totalKm = (walks) => round1(list(walks).reduce((t, w) => t + (Number(w.km) || 0), 0));
+
+  const Route = {
+    longest, reached, next, fresh, gear, stamps, progress,
+    weekKm, weekGoal, week, streak, weekStart,
+    daysLeft, targetDate, mood, phase, marchState,
+    parseKm, add, remove, totalKm,
+    training, stop, isDay, addDays, between, weekday,
+  };
+  if (typeof module === 'object' && module.exports) module.exports = Route;
+  else root.Route = Route;
+})(typeof self !== 'undefined' ? self : this);
