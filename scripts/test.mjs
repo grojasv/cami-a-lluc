@@ -299,7 +299,7 @@ test('sound: a jingle is a few readable notes: beats, rests and chords on a temp
 });
 test('sound: app.json "sound" is checked: jingle length, timbre, transpose, unknown fields', () => {
   assert.deepEqual(Sound.check(undefined), []);
-  assert.deepEqual(Sound.check(JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound), [], 'Pip\'s own');
+  assert.deepEqual(Sound.check(JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound), [], 'Petja\'s own');
   assert.match(Sound.check({ jingle: { notes: 'C5:16 C5:16', tempo: 60 } }).join(), /lasts 32\.00 s/);
   assert.match(Sound.check({ jingle: { notes: 'C5:0.25', tempo: 200 } }).join(), /lasts 0\.07 s/);
   assert.match(Sound.check({ timbre: 'kazoo' }).join(), /not one of soft, glass/);
@@ -328,13 +328,13 @@ test('sound: vibration patterns are short and follow the sound', () => {
   }
   assert.equal(Sound.pattern('jingle', { jingle: { notes: 'C5 E5 G5', tempo: 120 } }).filter((_, i) => i % 2 === 0).length, 3, 'a pulse per note');
 });
-test('sound: the jingle table in docs/KIT.md: Pip\'s and seven suggestions, valid and distinct', () => {
+test('sound: the jingle table in docs/KIT.md: Petja\'s and seven suggestions, valid and distinct', () => {
   const doc = readFileSync(join(root, 'docs/KIT.md'), 'utf8');
   const block = doc.match(/<!-- jingles -->\s*```json\n([\s\S]*?)```/);
   assert.ok(block, 'docs/KIT.md has the jingles block');
   const all = JSON.parse(block[1]);
-  assert.deepEqual(Object.keys(all).sort(), ['bitacora', 'economics-game', 'gym-coach', 'heladero-loco', 'laboratorio-mellis', 'padel-score', 'rvlabs-skeleton', 'school-menu']);
-  assert.deepEqual(all['rvlabs-skeleton'], JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound, 'Pip\'s row is his app.json sound');
+  assert.deepEqual(Object.keys(all).sort(), ['bitacora', 'economics-game', 'gym-coach', 'heladero-loco', 'laboratorio-mellis', 'padel-score', 'cami-a-lluc', 'school-menu']);
+  assert.deepEqual(all['cami-a-lluc'], JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound, 'Petja\'s row is his app.json sound');
   for (const [app, s] of Object.entries(all)) {
     assert.deepEqual(Sound.check(s), [], app);
     const len = Sound.parse(s.jingle).length;
@@ -359,8 +359,8 @@ test('share: wrap never cuts text: words move to the next line, a word longer th
 });
 test('share: the layout fits everything in every size, long text shrinks the mascot first and then the type', () => {
   const measure = (s, size, w) => fakeMeasure(s, size) * (w >= 800 ? 1.08 : 1);
-  const short = { title: 'My lab with Pip', value: '7/10', label: 'discoveries', lines: ['💧 Steam', '🌋 Lava'], mascot: true, name: 'RV Labs Skeleton', url: 'grojasv.github.io/rvlabs-skeleton' };
-  const long = { ...short, title: 'A very long headline that goes on and on about the wonderful afternoon in the lab with Pip and friends', value: '123456789012345678', lines: Array(4).fill('A rather long line of text that has to wrap at least once or twice on a card') };
+  const short = { title: 'My lab with Petja', value: '7/10', label: 'discoveries', lines: ['💧 Steam', '🌋 Lava'], mascot: true, name: 'Camí a Lluc', url: 'grojasv.github.io/cami-a-lluc' };
+  const long = { ...short, title: 'A very long headline that goes on and on about the wonderful afternoon in the lab with Petja and friends', value: '123456789012345678', lines: Array(4).fill('A rather long line of text that has to wrap at least once or twice on a card') };
   for (const [W, H] of Object.values(Share.SIZES)) {
     for (const spec of [short, long]) {
       const L = Share.layout(measure, spec, W, H);
@@ -380,7 +380,7 @@ test('share: the layout fits everything in every size, long text shrinks the mas
   assert.equal(a.blocks.find((x) => x.kind === 'value').lines.length, 1, 'the big value stays on one line');
   const noMascot = Share.layout(measure, { ...short, mascot: false }, 1080, 1350);
   assert.equal(noMascot.mascot, null);
-  assert.equal(noMascot.band.name.text, 'RV Labs Skeleton');
+  assert.equal(noMascot.band.name.text, 'Camí a Lluc');
 });
 test('share: card colours keep their contrast, light and dark', () => {
   const c = { light: '#eef3ff', dark: '#0b0b3d', theme: '#0000a8', og: '#0000a8', ogInk: '#fefe54' };

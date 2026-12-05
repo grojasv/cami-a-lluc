@@ -1,11 +1,11 @@
-/* RV Labs Skeleton sounds: the kit's sound identity (kit/sound.js: Pip's jingle and the shared palette in his glassy timbre, from
+/* Camí a Lluc sounds: the kit's sound identity (kit/sound.js: Petja's jingle and the shared palette in his glassy timbre, from
  * app.json "sound") and the mascot's voice (kit/speech.js: recorded lines, and the phone's voice for the rest). One mute silences
- * both, and the vibration that comes with the sounds. Moments only: the jingle when Pip is tapped and on wins, success and error
+ * both, and the vibration that comes with the sounds. Moments only: the jingle when Petja is tapped and on wins, success and error
  * where they happen; ordinary button taps stay silent.
  * Sound.play('jingle'), Sound.speak(text, lang), Sound.muted, Sound.setMuted(true). */
 (function () {
   'use strict';
-  const KEY = 'rvlabs-skeleton.mute'; // the app's storage prefix (App.ID), written out: this file loads first
+  const KEY = 'cami-a-lluc.mute'; // the app's storage prefix (App.ID), written out: this file loads first
   let muted = false;
   try { muted = localStorage.getItem(KEY) === 'true'; } catch { /* private mode */ }
 

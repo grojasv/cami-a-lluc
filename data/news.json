@@ -1,46 +1,13 @@
 [
   {
-    "id": 4,
-    "version": "0.5.0",
-    "date": "2026-12-05",
-    "emoji": "🎵",
-    "text": {
-      "es": "Pip tiene su propia melodía: tócalo y la oirás. Y ahora puedes compartir tu laboratorio con una imagen.",
-      "ca": "En Pip té la seva pròpia melodia: toca'l i la sentiràs. I ara pots compartir el teu laboratori amb una imatge.",
-      "en": "Pip has his own little tune: tap him to hear it. And now you can share your lab as a picture."
-    }
-  },
-  {
-    "id": 3,
-    "version": "0.3.0",
-    "date": "2026-12-05",
-    "emoji": "🎙️",
-    "text": {
-      "es": "Pip tiene voz nueva: sus frases suenan grabadas, también sin conexión.",
-      "ca": "En Pip té veu nova: les seves frases sonen gravades, també sense connexió.",
-      "en": "Pip has a new voice: the lines are recorded, and work offline too."
-    }
-  },
-  {
-    "id": 2,
-    "version": "0.2.0",
-    "date": "2026-12-05",
-    "emoji": "🎩",
-    "text": {
-      "es": "Pip se disfraza en las fiestas. Y ahora puedes guardar una copia de tus descubrimientos en Más.",
-      "ca": "En Pip es disfressa per les festes. I ara pots desar una còpia dels teus descobriments a Més.",
-      "en": "Pip dresses up for the holidays. And you can now keep a copy of your discoveries under More."
-    }
-  },
-  {
     "id": 1,
     "version": "0.1.0",
     "date": "2026-12-05",
     "emoji": "🧪",
     "text": {
-      "es": "¡Abrimos el laboratorio! Conoce a Pip, mezcla elementos y descubre qué sale. Funciona sin conexión y se instala como app.",
-      "ca": "Obrim el laboratori! Coneix en Pip, barreja elements i descobreix què en surt. Funciona sense connexió i s'instal·la com a app.",
-      "en": "The lab is open! Meet Pip, mix elements and see what comes out. It works offline and installs as an app."
+      "es": "¡Abrimos! Conoce a Petja.",
+      "ca": "Obrim! Coneix Petja.",
+      "en": "We are open! Meet Petja."
     }
   }
 ]

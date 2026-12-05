@@ -1,4 +1,4 @@
-// RV Labs Skeleton: effects. The intro (played through kit/intro.js), the mascot's small life (eyes that follow a tap, a blink),
+// Camí a Lluc: effects. The intro (played through kit/intro.js), the mascot's small life (eyes that follow a tap, a blink),
 // bursts of bubbles and stars for good moments, and the kit's costumes and secrets. All optional: nothing here changes data,
 // and everything is skipped with prefers-reduced-motion (style.css also switches every animation off).
 (() => {
@@ -11,7 +11,7 @@
 
   // ---------- intro: once per app open, hub only, about 2 s ----------
   // kit/intro.js in <head> already decided (it adds .kit-intro to <html>, and kit.css hides the app) and plays the layer we give it:
-  // Pip drops in with a splash, the name pops in letter by letter, then the hub rises into place. A tap anywhere skips it.
+  // Petja drops in with a splash, the name pops in letter by letter, then the hub rises into place. A tap anywhere skips it.
   function intro() {
     let k = 0;
     // Each word stays whole (a nowrap box), so a long name wraps between words, never inside one.
@@ -53,7 +53,7 @@
     lookTimer = setTimeout(() => { g.style.transform = ''; }, 1500);
   });
 
-  // ---------- the kit's surprises: a costume for the season, and secrets (five quick taps on Pip, the Konami code) ----------
+  // ---------- the kit's surprises: a costume for the season, and secrets (five quick taps on Petja, the Konami code) ----------
   Kit.season.start(); // the costume's anchors are in app.json
   Kit.secrets.start({ mascot: '#heroMascot', line: () => App.line('secret') });
 

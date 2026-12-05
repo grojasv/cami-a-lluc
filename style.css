@@ -1,14 +1,14 @@
-/* RV Labs Skeleton: a bright lab notebook. Graph paper, DOS blue ink, yellow and cyan from rvlabs.app,
+/* Camí a Lluc: a bright lab notebook. Graph paper, DOS blue ink, yellow and cyan from rvlabs.app,
    chunky outlines and offset shadows. Tokens on :root, light and dark. Sizes are fluid (clamp, dvh), font sizes in rem/em (the
    player's text size reaches them), and a compact layout for short screens, so the smallest supported screen (360 × 640) shows
    each screen's main action without scrolling. */
 :root {
-  --bg: #eef3ff;
+  --bg: #f3f5ff;
   --ink: #14124a;
   --muted: #5a5f8f;
   --card: #ffffff;
   --edge: #14124a;
-  --brand: #0000a8;      /* the app's main colour: buttons, brand, links */
+  --brand: #0b1437;      /* the app's main colour: buttons, brand, links */
   --on-brand: #fefe54;   /* text on --brand */
   --yellow: #fefe54;
   --cyan: #54fefe;
@@ -22,14 +22,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b0b3d; --ink: #eef3ff; --muted: #a9b0e6; --card: #17175c; --edge: #000018;
-    --brand: #fefe54; --on-brand: #0b0b3d; --grid: rgb(84 254 254 / 8%); --bar: rgb(11 11 61 / 94%);
+    --bg: #0b1437; --ink: #f3f5ff; --muted: #a9b0e6; --card: #17175c; --edge: #000018;
+    --brand: #fefe54; --on-brand: #0b1437; --grid: rgb(84 254 254 / 8%); --bar: rgb(11 11 61 / 94%);
     --halo: drop-shadow(0 0 1.5px #c8d6ff) drop-shadow(0 0 1px #c8d6ff);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0b0b3d; --ink: #eef3ff; --muted: #a9b0e6; --card: #17175c; --edge: #000018;
-  --brand: #fefe54; --on-brand: #0b0b3d; --grid: rgb(84 254 254 / 8%); --bar: rgb(11 11 61 / 94%);
+  --bg: #0b1437; --ink: #f3f5ff; --muted: #a9b0e6; --card: #17175c; --edge: #000018;
+  --brand: #fefe54; --on-brand: #0b1437; --grid: rgb(84 254 254 / 8%); --bar: rgb(11 11 61 / 94%);
   --halo: drop-shadow(0 0 1.5px #c8d6ff) drop-shadow(0 0 1px #c8d6ff);
 }
 
@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; }
 /* ---------- top bar ---------- */
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 0 8px; } /* large text: the buttons go under the brand */
 .brand { font-weight: 900; font-size: clamp(1rem, 5.2vw, 1.35rem); text-decoration: none; margin-right: auto; white-space: nowrap; letter-spacing: -0.01em; }
-.brand b { background: var(--yellow); color: #0000a8; padding: 0 6px; border-radius: 6px; box-shadow: 2px 2px 0 var(--edge); }
+.brand b { background: var(--yellow); color: #0b1437; padding: 0 6px; border-radius: 6px; box-shadow: 2px 2px 0 var(--edge); }
 .icon-btn { border: 2px solid var(--edge); background: var(--card); border-radius: 999px; width: 38px; height: 38px; flex: none; font-size: 1.05rem; box-shadow: 2px 2px 0 var(--edge); cursor: pointer; padding: 0; }
 .langs { display: flex; flex: none; border: 2px solid var(--edge); border-radius: 999px; overflow: hidden; background: var(--card); box-shadow: 2px 2px 0 var(--edge); }
 .langs button { border: 0; background: none; padding: 7px 9px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
@@ -165,7 +165,7 @@ button { font: inherit; color: inherit; }
 .nav a.active { color: var(--ink); background: color-mix(in srgb, var(--cyan) 40%, transparent); }
 
 /* ---------- intro: kit/intro.js in <head> adds .kit-intro to <html> before the first paint (kit.css then hides the app); fx.js plays it ---------- */
-.intro-layer { position: fixed; inset: 0; z-index: 100; background: #0000a8; color: #fff; overflow: hidden; cursor: pointer; display: grid; place-items: center;
+.intro-layer { position: fixed; inset: 0; z-index: 100; background: #0b1437; color: #fff; overflow: hidden; cursor: pointer; display: grid; place-items: center;
   background-image: linear-gradient(rgb(84 254 254 / 12%) 1px, transparent 1px), linear-gradient(90deg, rgb(84 254 254 / 12%) 1px, transparent 1px); background-size: 22px 22px; }
 .intro-layer.out { animation: fade-out 0.35s ease forwards; pointer-events: none; }
 .intro-layer.skip { animation: fade-out 0.15s linear forwards; pointer-events: none; }

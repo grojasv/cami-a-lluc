@@ -202,7 +202,7 @@ await test('lab: pick, mix, discover, saved, the mascot speaks, an effect plays,
   await page.locator('#mixBtn').click();
   assert.match(await page.locator('#result').innerText(), /Steam/);
   assert.ok(await page.locator('.fx-bubble').count() > 0, 'bubbles burst from a new discovery');
-  assert.match(await page.locator('#toast').innerText(), /Steam/, 'Pip says a line with the result');
+  assert.match(await page.locator('#toast').innerText(), /Steam/, 'Petja says a line with the result');
   assert.deepEqual(await stored(page, 'found'), ['steam'], 'saved under the app\'s prefix');
   assert.match(await page.locator('.sec').innerText(), /1 of 10/);
   await page.locator('[data-act=pick][data-id=fire]').click(); // the other order is the same mix
@@ -253,14 +253,14 @@ await test('shell: footer, What\'s new, mute, install help, mascot', {}, async (
   const before = await page.locator('#bubble').innerText();
   await page.locator('#heroMascot').click();
   await page.waitForTimeout(50);
-  assert.notEqual(await page.locator('#bubble').innerText(), before, 'a tap on Pip gets a new line');
+  assert.notEqual(await page.locator('#bubble').innerText(), before, 'a tap on Petja gets a new line');
 });
 
 // ---------- the kit: costumes, backup, secrets ----------
-await test('costume: ?season= dresses Pip inside his own groups, follows a redraw, ?season=none leaves him bare', {}, async (page) => {
+await test('costume: ?season= dresses Petja inside his own groups, follows a redraw, ?season=none leaves him bare', {}, async (page) => {
   await hub(page, `${URL_}?season=christmas`);
   await page.locator('#heroMascot svg[data-kit-costume="christmas"] .mascot-cork .kit-costume-christmas').waitFor({ state: 'attached' });
-  await page.locator('#heroMascot').click(); // Pip is drawn again with another pose: the costume comes back by itself
+  await page.locator('#heroMascot').click(); // Petja is drawn again with another pose: the costume comes back by itself
   await page.waitForTimeout(50);
   assert.equal(await page.locator('#heroMascot .kit-costume').count(), 1, 'one hat, also after a redraw');
   await hub(page, `${URL_}?season=summer`);
@@ -294,7 +294,7 @@ await test('backup: export a file, change things, import it back: exactly restor
   await page.locator('.kit-bk-msg').waitFor();
   assert.match(await page.locator('.kit-bk-msg').innerText(), /another app \(padel-score\)/);
   await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('not json') });
-  await page.waitForFunction(() => /not a RV Labs Skeleton copy/.test(document.querySelector('.kit-bk-msg').textContent), null, { timeout: 2000 }); // the file is read asynchronously
+  await page.waitForFunction(() => /not a Camí a Lluc copy/.test(document.querySelector('.kit-bk-msg').textContent), null, { timeout: 2000 }); // the file is read asynchronously
   await input.setInputFiles({ name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.locator('.kit-bk-confirm').waitFor();
   const facts = await page.locator('.kit-bk-facts').innerText();
@@ -311,7 +311,7 @@ await test('backup: export a file, change things, import it back: exactly restor
   assert.equal(await stored(page, 'junk'), null, 'what the copy did not have is gone');
   assert.match(await page.locator('.lab-card').innerText(), /2 of 10/);
 });
-await test('secrets: five quick taps make Pip do something silly and say a secret line; the Konami code starts the party', {}, async (page) => {
+await test('secrets: five quick taps make Petja do something silly and say a secret line; the Konami code starts the party', {}, async (page) => {
   await hub(page);
   await page.locator('.langs [data-lang=en]').click();
   for (let i = 0; i < 5; i++) await page.locator('#heroMascot').click();
@@ -439,7 +439,7 @@ await test('costume: the room a hat needs is reported and reserved, so the hat s
   });
   assert.ok(r.share > 0.05 && r.share < 0.6, `a Santa hat needs room (${r.share})`);
   assert.equal(+r.v, r.share);
-  assert.equal(r.pad, r.px, 'Pip\'s holder reserves it (style.css)');
+  assert.equal(r.pad, r.px, 'Petja\'s holder reserves it (style.css)');
   assert.ok(r.hat >= r.top - 4, `the hat (${r.hat}) stays below the top bar (${r.top})`);
   await hub(page, `${URL_}?season=summer`);
   await page.locator('#heroMascot svg[data-kit-costume]').waitFor({ state: 'attached' });
@@ -491,10 +491,10 @@ await test('backup: accept() sees every chosen file first and may take it over (
   assert.deepEqual(await stored(page, 'found'), ['sea'], 'nothing imported');
   await page.locator('.kit-more-btn').click();
   await input.setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('not json') });
-  await page.waitForFunction(() => /not a RV Labs Skeleton copy/.test(document.querySelector('.kit-bk-msg').textContent), null, { timeout: 2000 });
+  await page.waitForFunction(() => /not a Camí a Lluc copy/.test(document.querySelector('.kit-bk-msg').textContent), null, { timeout: 2000 });
   await input.setInputFiles({ name: 'boom.json', mimeType: 'application/json', buffer: Buffer.from('{"boom":1}') });
   await page.waitForFunction(() => window.seen.length === 3, null, { timeout: 2000 });
-  assert.match(await page.locator('.kit-bk-msg').innerText(), /not a RV Labs Skeleton copy/, 'a throwing accept() stops with the plain message');
+  assert.match(await page.locator('.kit-bk-msg').innerText(), /not a Camí a Lluc copy/, 'a throwing accept() stops with the plain message');
   const copy = { rvlabs: 'backup', app: ID, version: VERSION, date: '2026-12-05T10:00:00.000Z', data: { found: ['sun'] } };
   await input.setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(copy)) });
   await page.locator('.kit-bk-confirm').waitFor();
@@ -538,7 +538,7 @@ const audioProbe = () => {
   Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value(p) { window.__vib.push(p); return true; } });
 };
 const probe = (page) => page.evaluate(() => ({ osc: window.__osc, vib: window.__vib.length, last: window.__vib[window.__vib.length - 1] || null }));
-await test('sound: nothing before the first tap; a tap on Pip plays his jingle and vibrates with a pattern; ordinary taps stay silent', { setup: { mute: false } }, async (page) => {
+await test('sound: nothing before the first tap; a tap on Petja plays his jingle and vibrates with a pattern; ordinary taps stay silent', { setup: { mute: false } }, async (page) => {
   await page.addInitScript(audioProbe);
   await hub(page);
   assert.equal(await page.evaluate(() => Kit.sound.play('success')), 0, 'no sound before a gesture');
@@ -627,19 +627,19 @@ const readCard = (page, opts) => page.evaluate(async (o) => {
   return { png: Array.from(head).join() === '137,80,78,71,13,10,26,10', type: c.blob.type, w: bmp.width, h: bmp.height, colours: colours.size,
     mascot: m ? inked / total : 0, cut: out, fits: c.layout.fits, k: c.layout.k, text: c.text, name: c.name, lines: c.layout.blocks.flatMap((b) => b.lines.map((l) => l.text)) };
 }, opts);
-await test('share: a card is a PNG of the asked size, not blank, with Pip drawn and the app\'s footer, in every size', {}, async (page) => {
+await test('share: a card is a PNG of the asked size, not blank, with Petja drawn and the app\'s footer, in every size', {}, async (page) => {
   await hub(page);
   for (const [size, w, h] of [[undefined, 1080, 1350], ['square', 1080, 1080], ['story', 1080, 1920]]) {
     const r = await readCard(page, { title: 'Mi laboratorio', value: '7/10', label: 'descubrimientos', lines: ['💧 Vapor', '🌋 Lava'], size });
     assert.ok(r.png && r.type === 'image/png', 'a PNG');
     assert.deepEqual([r.w, r.h], [w, h], `${size || 'portrait'}: the asked size`);
     assert.ok(r.colours >= 6, `not blank (${r.colours} colours)`);
-    assert.ok(r.mascot > 0.15, `Pip is drawn (${Math.round(r.mascot * 100)} % of his box)`);
+    assert.ok(r.mascot > 0.15, `Petja is drawn (${Math.round(r.mascot * 100)} % of his box)`);
     assert.deepEqual(r.cut, [], 'nothing cut');
   }
   const r = await readCard(page, { title: { es: 'Hola', ca: 'Hola', en: 'Hello' }, value: '1' });
-  assert.match(r.text, /^Hola: 1\nJuega tú también en RV Labs Skeleton: https:\/\/grojasv\.github\.io\/rvlabs-skeleton\/$/, 'the text in the app\'s language, with the address');
-  assert.equal(r.name, 'rvlabs-skeleton-share.png');
+  assert.match(r.text, /^Hola: 1\nJuega tú también en Camí a Lluc: https:\/\/grojasv\.github\.io\/cami-a-lluc\/$/, 'the text in the app\'s language, with the address');
+  assert.equal(r.name, 'cami-a-lluc-share.png');
 });
 for (const dark of [false, true]) await test('share: long text still fits (it wraps and shrinks, never cut), light and dark, with today\'s costume', { dark }, async (page) => {
   await hub(page, `${URL_}?season=christmas`);
@@ -648,7 +648,7 @@ for (const dark of [false, true]) await test('share: long text still fits (it wr
   assert.ok(r.fits, 'it fits');
   assert.deepEqual(r.cut, []);
   assert.equal(r.lines.join(' ').replace(/\s+/g, ''), [long, '12345678901234567890', 'puntos de experiencia acumulados', ...Array(4).fill('Una línea bastante larga que tendrá que partirse en dos o más trozos para caber')].join('').replace(/\s+/g, ''), 'every word is on the card');
-  assert.ok(r.mascot > 0.1, 'Pip is still there');
+  assert.ok(r.mascot > 0.1, 'Petja is still there');
 });
 await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloads the image and copies the text', {}, async (page) => {
   await page.addInitScript(() => {
@@ -666,14 +666,14 @@ await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloa
   assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
   assert.equal(await page.locator('.kit-sh-hint').innerText(), 'This is what you send:');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
-  assert.equal(dl.suggestedFilename(), 'rvlabs-skeleton-share.png');
+  assert.equal(dl.suggestedFilename(), 'cami-a-lluc-share.png');
   const buf = readFileSync(await dl.path());
   assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
   await page.locator('.kit-sh-msg:not([hidden])').waitFor();
   assert.match(await page.locator('.kit-sh-msg').innerText(), /Image saved and text copied/);
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
-  assert.match(copied[0], /^My lab with Pip: 1\/10 discoveries\n♨️ Steam\nPlay it too on RV Labs Skeleton: https:\/\/grojasv\.github\.io\/rvlabs-skeleton\/$/);
+  assert.match(copied[0], /^My lab with Petja: 1\/10 discoveries\n♨️ Steam\nPlay it too on Camí a Lluc: https:\/\/grojasv\.github\.io\/cami-a-lluc\/$/);
   assert.equal(await page.evaluate(async () => { const c = await Kit.share.card({ title: 'x' }); return Kit.share.send(c); }), 'saved', 'send() takes the same fallback');
 });
 await test('share: where the phone can share files, Share sends the PNG through navigator.share', {}, async (page) => {
@@ -691,9 +691,9 @@ await test('share: where the phone can share files, Share sends the PNG through 
   await page.waitForFunction(() => window.__shared.length === 1, null, { timeout: 3000 });
   const [s] = await page.evaluate(() => window.__shared);
   assert.equal(s.files.length, 1);
-  assert.deepEqual(s.files[0].slice(0, 2), ['rvlabs-skeleton-share.png', 'image/png']);
+  assert.deepEqual(s.files[0].slice(0, 2), ['cami-a-lluc-share.png', 'image/png']);
   assert.ok(s.files[0][2] > 20000, 'a real image');
-  assert.match(s.text, /rvlabs-skeleton/);
+  assert.match(s.text, /cami-a-lluc/);
   await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
   const text = await page.evaluate(async () => {
     window.__shared = [];
@@ -702,7 +702,7 @@ await test('share: where the phone can share files, Share sends the PNG through 
     return [await Kit.share.send(c), window.__shared[0]];
   });
   assert.equal(text[0], 'text', 'no file sharing: the text and the link');
-  assert.deepEqual([text[1].files, text[1].url], [[], 'https://grojasv.github.io/rvlabs-skeleton/']);
+  assert.deepEqual([text[1].files, text[1].url], [[], 'https://grojasv.github.io/cami-a-lluc/']);
 });
 for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
   await test('share sheet fits', { width, height, dark, text }, async (page) => {

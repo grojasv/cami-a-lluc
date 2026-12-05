@@ -1,4 +1,4 @@
-// RV Labs Skeleton: the core (storage, languages, data, router, mascot lines) and the hub, on the RV Labs kit (kit/, docs/KIT.md):
+// Camí a Lluc: the core (storage, languages, data, router, mascot lines) and the hub, on the RV Labs kit (kit/, docs/KIT.md):
 // the kit does the shared parts (languages, footer, install, What's new, updates, backup, costumes, secrets), this file the app's own.
 // No build step. Feature screens live in their own files and register themselves on window.App:
 //   App.routes[name] = { render(arg), tab }   a screen at #/name or #/name/arg
@@ -8,19 +8,19 @@
 //   App.need('file', fallback)                a data/file.json to load before the first render
 //   Object.assign(App.T, { key: { es, ca, en } })  strings
 window.App = (() => {
-  const VERSION = '0.5.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '0.1.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree, and --write sets them).
-  const ID = 'rvlabs-skeleton'; // the repo name: intro key, cache name, URL
-  const STORE = 'rvlabs-skeleton'; // the storage prefix: the repo name too, unless an older app keeps its own
-  const NAME = 'RV Labs Skeleton';
+  const ID = 'cami-a-lluc'; // the repo name: intro key, cache name, URL
+  const STORE = 'cami-a-lluc'; // the storage prefix: the repo name too, unless an older app keeps its own
+  const NAME = 'Camí a Lluc';
   const LANGS = ['es', 'ca', 'en'];
   Kit.config({ id: ID, name: NAME, version: VERSION, prefix: STORE });
 
   const T = {
     tabHome: { es: 'Inicio', ca: 'Inici', en: 'Home' },
     mute: { es: 'Sonido', ca: 'So', en: 'Sound' },
-    mascotLabel: { es: 'Pip, el matraz', ca: 'Pip, el matràs', en: 'Pip, the flask' },
-    hello: { es: '¡Hola! Soy Pip. Bienvenido al laboratorio.', ca: 'Hola! Sóc en Pip. Benvingut al laboratori.', en: 'Hi! I am Pip. Welcome to the lab.' },
+    mascotLabel: { es: 'Petja, el matraz', ca: 'Petja, el matràs', en: 'Petja, the flask' },
+    hello: { es: '¡Hola! Soy Petja. Bienvenido al laboratorio.', ca: 'Hola! Sóc en Petja. Benvingut al laboratori.', en: 'Hi! I am Petja. Welcome to the lab.' },
     updated: { es: '¡Nueva versión {v}! Mira las novedades.', ca: 'Versió nova {v}! Mira les novetats.', en: 'New version {v}! Have a look at what’s new.' },
   };
 
@@ -74,7 +74,7 @@ window.App = (() => {
   }
   // The mascot says a line from data/lines.json.
   const say = (key, vars, opts) => show(line(key, vars), opts);
-  Kit.config({ say: (text) => show(text, { pose: 'cheer' }), toast: (text) => toast(text) }); // the kit speaks through Pip
+  Kit.config({ say: (text) => show(text, { pose: 'cheer' }), toast: (text) => toast(text) }); // the kit speaks through Petja
 
   // ---------- routes, actions, tabs ----------
   const routes = {}, acts = {}, homeCards = [];
@@ -95,7 +95,7 @@ window.App = (() => {
 
   acts.mascot = (el) => {
     el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
-    window.Sound?.play('jingle'); // Pip's own jingle (app.json "sound"); his line waits for it to end
+    window.Sound?.play('jingle'); // Petja's own jingle (app.json "sound"); his line waits for it to end
     say('poke');
   };
   acts.mute = () => {

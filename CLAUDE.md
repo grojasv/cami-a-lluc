@@ -1,8 +1,8 @@
-# RV Labs Skeleton: project rules
+# Camí a Lluc: project rules
 
-The starting point for every RV Labs app: a tiny real app (Pip's Lab) on the shared shell, plus the conventions, the checks and the tools.
-Pip, a lab flask with a face, is the mascot, with voice and soft sounds. Plain HTML/CSS/JS, no build step, GitHub Pages under `/rvlabs-skeleton/`
-(relative paths only). The plan, decisions and data formats are in `SPEC.md`; the shared rules are in `docs/CONVENTIONS.md`.
+The starting point for every RV Labs app: a tiny real app (Petja's Lab) on the shared shell, plus the conventions, the checks and the tools.
+Petja, a lab flask with a face, is the mascot, with voice and soft sounds. Plain HTML/CSS/JS, no build step, GitHub Pages under `/cami-a-lluc/`
+(relative paths only). The plan, decisions and data formats are in `SPEC.md`; the shared rules are in the [RV Labs conventions](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md).
 The shared parts are the RV Labs kit in `kit/` (`docs/KIT.md`): the skeleton is where the kit is written; apps get copies through `scripts/sync.mjs`.
 
 ## Files
@@ -13,8 +13,8 @@ The shared parts are the RV Labs kit in `kit/` (`docs/KIT.md`): the skeleton is 
 - Feature screens register themselves on `App` (`App.routes`, `App.acts`, `App.tabs`, `App.homeCards`, `App.need`): `lab.js` (the example).
 - Pure rules are UMD files with no DOM, tested in `scripts/test.mjs`: `mix.js`.
 - `fx.js`: effects only (intro, bursts, eyes). Never changes data; everything is skipped with `prefers-reduced-motion`. `?intro` forces the intro.
-- `mascot.js`: Pip as SVG (`Mascot.svg(pose)`, `Mascot.head(pose)`), UMD so the scripts reuse it.
-- `sound.js`: `Sound.play(name)` (the kit's palette, `kit/sound.js`: Pip's jingle from `app.json` `sound`, success, error, win, notice, pop; moments only,
+- `mascot.js`: Petja as SVG (`Mascot.svg(pose)`, `Mascot.head(pose)`), UMD so the scripts reuse it.
+- `sound.js`: `Sound.play(name)` (the kit's palette, `kit/sound.js`: Petja's jingle from `app.json` `sound`, success, error, win, notice, pop; moments only,
   never ordinary taps) and `Sound.speak(text, lang)` (a line waits for a jingle). One mute for sound, voice and vibration. The voice is `kit/speech.js`: recorded clips in `speech/`
   (`npm run speech` after changing a line), the phone's voice for the rest. See `docs/SPEECH.md`.
 - `data/lines.json`, `data/news.json`, `data/mixes.json`: all the content. Formats in `SPEC.md`.
@@ -31,9 +31,9 @@ The shared parts are the RV Labs kit in `kit/` (`docs/KIT.md`): the skeleton is 
 - Every rule change in a pure file gets a test. Every new screen gets a browser test, including the sizes below.
 - Everything that needs a user gesture (sound, speech) happens inside a tap.
 - Anything that must not be cut by an update reload calls `App.busy(true)` and then `App.busy(false)`.
-- Everything on the phone is in `localStorage` under `rvlabs-skeleton.*` through `App.store`.
-- Smallest supported screen (conventions § 10): 360×640 portrait and 640×360 landscape. The browser test checks 360×640, 390×844, 412×915, 640×360 and 844×390, light and dark, text at 130 % on 360×640 and 160 % on 390×844. Look at 360×640 and 390×844 after any UI change. Run with `npm start` (port 8770).
-- Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer), `CACHE` in `sw.js` (`rvlabs-skeleton-<version>`),
+- Everything on the phone is in `localStorage` under `cami-a-lluc.*` through `App.store`.
+- Smallest supported screen (conventions § 10): 360×640 portrait and 640×360 landscape. The browser test checks 360×640, 390×844, 412×915, 640×360 and 844×390, light and dark, text at 130 % on 360×640 and 160 % on 390×844. Look at 360×640 and 390×844 after any UI change. Run with `npm start` (port 8779).
+- Release: `VERSION` in `app.js`, a new section on top of `CHANGELOG.md` (Keep a Changelog + SemVer), `CACHE` in `sw.js` (`cami-a-lluc-<version>`),
   a line in `data/news.json` when a player would notice, new files in `SHELL`. All in the same commit as the change.
 - Icons and `docs/mascot.svg` come from `npm run icons`, the link preview from `npm run og`, `docs/phones.png` from `npm run shots`. Never edit them by hand; look at them after.
 - Tooling is Node and Google Chrome only: no uv, no Python tools.

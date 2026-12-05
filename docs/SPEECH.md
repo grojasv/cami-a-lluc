@@ -52,7 +52,7 @@ it to this table.
 
 | Mascot | App | Voice | Speaker | Speed | Why |
 |---|---|---|---|---|---|
-| Pip | rvlabs-skeleton | `es_ES-davefx-medium` | | 1 | the template's default: change it in a new app |
+| Petja | cami-a-lluc | `es_ES-davefx-medium` | | 1 | the template's default: change it in a new app |
 | Bolo | padel-score | `es_ES-davefx-medium` | | 1.1 | a bouncy ball calling the score: lively |
 | El Titán | gym-coach | `es_ES-sharvard-medium` | 0 (male) | 0.95 | a luchador coach: heavier, commanding |
 | Sello | bitacora | `es_ES-sharvard-medium` | 1 (female) | 0.92 | an old travel journal: calm, unhurried |

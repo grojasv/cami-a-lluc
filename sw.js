@@ -1,4 +1,4 @@
-// RV Labs Skeleton service worker: makes the app installable and usable offline.
+// Camí a Lluc service worker: makes the app installable and usable offline.
 // Network-first for everything, so a new release is never hidden behind the cache; the cache is only the offline
 // fallback. GitHub Pages sends max-age=600, so fetches use cache: 'no-cache' (revalidate with the ETag; a 304 is cheap).
 // CACHE is named after the version (scripts/validate.mjs checks it). Each release changes this file, so the browser
@@ -6,7 +6,7 @@
 // SHELL lists every file the app needs offline (scripts/validate.mjs checks that each one exists).
 // The recorded voice clips are not in it: kit/speech.js keeps them in its own cache, `<repo>-speech`, across releases
 // (their file names never change meaning), so this worker leaves that cache and those requests alone.
-const CACHE = 'rvlabs-skeleton-0.5.0';
+const CACHE = 'cami-a-lluc-0.1.0';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'fx.js', 'lab.js', 'mix.js', 'mascot.js', 'kit/speech.js', 'sound.js', 'manifest.webmanifest', 'CHANGELOG.md', 'app.json',
   'kit/core.js', 'kit/i18n.js', 'kit/intro.js', 'kit/update.js', 'kit/install.js', 'kit/news.js', 'kit/footer.js', 'kit/backup.js', 'kit/season.js', 'kit/secrets.js', 'kit/sound.js', 'kit/share.js', 'kit/kit.css',
   'icons/icon.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png',

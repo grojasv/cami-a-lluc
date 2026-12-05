@@ -17,12 +17,12 @@
     unknown: { es: 'Sin descubrir', ca: 'Per descobrir', en: 'Not found yet' },
     restart: { es: 'Empezar de nuevo', ca: 'Torna a començar', en: 'Start again' },
     share: { es: 'Compartir', ca: 'Comparteix', en: 'Share' },
-    shareTitle: { es: 'Mi laboratorio con Pip', ca: 'El meu laboratori amb en Pip', en: 'My lab with Pip' },
+    shareTitle: { es: 'Mi laboratorio con Petja', ca: 'El meu laboratori amb en Petja', en: 'My lab with Petja' },
     shareLabel: { es: 'descubrimientos', ca: 'descobriments', en: 'discoveries' },
     shareAll: { es: '¡Lo he descubierto todo!', ca: 'Ho he descobert tot!', en: 'I found everything!' },
-    soundsLink: { es: 'Los sonidos de Pip', ca: 'Els sons d’en Pip', en: 'Pip’s sounds' },
-    soundsTitle: { es: 'Los sonidos de Pip', ca: 'Els sons d’en Pip', en: 'Pip’s sounds' },
-    soundsHint: { es: 'Toca cada uno para oírlo. En la app solo suenan en los momentos: al tocar a Pip, al acertar, al fallar y al ganar.', ca: 'Toca’ls per sentir-los. A l’app només sonen en els moments: en tocar en Pip, en encertar, en fallar i en guanyar.', en: 'Tap each one to hear it. In the app they only play at moments: tapping Pip, getting it right, getting it wrong and winning.' },
+    soundsLink: { es: 'Los sonidos de Petja', ca: 'Els sons d’en Petja', en: 'Petja’s sounds' },
+    soundsTitle: { es: 'Los sonidos de Petja', ca: 'Els sons d’en Petja', en: 'Petja’s sounds' },
+    soundsHint: { es: 'Toca cada uno para oírlo. En la app solo suenan en los momentos: al tocar a Petja, al acertar, al fallar y al ganar.', ca: 'Toca’ls per sentir-los. A l’app només sonen en els moments: en tocar en Petja, en encertar, en fallar i en guanyar.', en: 'Tap each one to hear it. In the app they only play at moments: tapping Petja, getting it right, getting it wrong and winning.' },
     soundsMuted: { es: 'El sonido está apagado: actívalo arriba.', ca: 'El so està apagat: activa’l a dalt.', en: 'Sound is off: switch it on at the top.' },
   });
 
@@ -74,7 +74,7 @@
   }
   routes.lab = { render, tab: 'lab' };
 
-  // Every sound of the palette (kit/sound.js) on a page of its own, to hear them: Pip's jingle and the shared sounds in his timbre.
+  // Every sound of the palette (kit/sound.js) on a page of its own, to hear them: Petja's jingle and the shared sounds in his timbre.
   const SOUNDS = [['jingle', '🎵'], ['success', '✅'], ['error', '❌'], ['win', '🏆'], ['notice', '🔔'], ['pop', '🫧']];
   routes.sounds = { tab: 'lab', render() {
     view.innerHTML = `<h1 class="title">${esc(t('soundsTitle'))}</h1>
@@ -103,12 +103,12 @@
     App.busy(true); // an update waits until the celebration is over
     render();
     const p = progress();
-    window.Sound?.play(fresh && p.n === p.total ? 'win' : fresh ? 'success' : 'notice'); // the win ends on Pip's jingle
+    window.Sound?.play(fresh && p.n === p.total ? 'win' : fresh ? 'success' : 'notice'); // the win ends on Petja's jingle
     say(fresh && p.n === p.total ? 'all' : fresh ? 'discover' : 'again', { name: t(r.name) }, { pose: fresh ? 'cheer' : 'think' });
     if (fresh) App.fx?.burst($('result'));
     setTimeout(() => App.busy(false), 1200);
   };
-  // The share card (kit/share.js): Pip, the score and the newest finds, in the app's colours, with its address at the bottom.
+  // The share card (kit/share.js): Petja, the score and the newest finds, in the app's colours, with its address at the bottom.
   // Kit.share.open draws it in a preview sheet first; its Share button then sends it from the player's own tap.
   acts.share = () => {
     const { results } = data.mixes, have = found(), p = progress();

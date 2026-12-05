@@ -1,16 +1,16 @@
 # Development
 
 The app is plain HTML, CSS and JavaScript, with no build step and no dependencies. The tooling needs Node and Google Chrome.
-The rules every RV Labs app follows are in [CONVENTIONS.md](CONVENTIONS.md), and the project rules in [CLAUDE.md](../CLAUDE.md).
+The rules every RV Labs app follows are in [CONVENTIONS.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md), and the project rules in [CLAUDE.md](../CLAUDE.md).
 
 ## Structure
-- `app.json`: what the app is; the generated places follow it (`node kit/tools/app-json.mjs`, [CONVENTIONS.md § 13](CONVENTIONS.md#13-appjson)).
-- `kit/`: the RV Labs kit, the shared parts ([KIT.md](KIT.md)): intro, updates, install, languages, What's new, footer, backup, costumes, secrets.
+- `app.json`: what the app is; the generated places follow it (`node kit/tools/app-json.mjs`, [CONVENTIONS.md § 13](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#13-appjson)).
+- `kit/`: the RV Labs kit, the shared parts ([KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md)): intro, updates, install, languages, What's new, footer, backup, costumes, secrets.
 - `index.html`, `style.css`: the shell and the lab-notebook look (tokens on `:root`, light and dark). `kit/intro.js` in `<head>` decides the intro.
 - `app.js`: the core as `window.App` (storage, data, router, mascot lines), the hub, What's new and the changelog page, on the kit.
 - `fx.js`: effects only (the intro, bursts, eyes that follow a tap). Nothing here changes data.
 - `sound.js`: effects (Web Audio) and the mascot's voice (Web Speech), one mute.
-- `mascot.js`: Pip as SVG, UMD, global `Mascot`.
+- `mascot.js`: Petja as SVG, UMD, global `Mascot`.
 - `lab.js`, `mix.js`, `data/mixes.json`: the example feature (the screen, its pure rules, its data).
 - `data/lines.json`: the mascot's lines. `data/news.json`: What's new for players.
 - `sw.js`, `manifest.webmanifest`, `icons/`: the installable app.
@@ -19,7 +19,7 @@ The rules every RV Labs app follows are in [CONVENTIONS.md](CONVENTIONS.md), and
 ## Run locally
 ```bash
 npm install   # once: playwright-core, for the scripts that use Chrome
-npm start     # http://localhost:8770/  (python3 -m http.server 8770 works too)
+npm start     # http://localhost:8779/  (python3 -m http.server 8779 works too)
 ```
 Add `?intro` to the URL to see the intro again.
 
@@ -45,8 +45,6 @@ node kit/tools/costumes.mjs --out costumes.png   # the mascot in every seasonal 
 npm run shots    # docs/phones.png: screenshots at 390×844, framed (scripts/frame.mjs)
 ```
 
-## Start a new app
-See [NEW-APP.md](NEW-APP.md): `node scripts/new-app.mjs --id <repo> --name "<Name>" --mascot <Name>`.
 
 ## The kit in other apps
 ```bash
@@ -54,10 +52,5 @@ node scripts/sync.mjs ../padel-score          # copy kit/ into an app (only kit/
 node scripts/sync.mjs --check ../padel-score  # exit 1 when the app's kit differs from this one
 node scripts/shelf.mjs ../padel-score ../gym-coach > projects.js   # the rvlabs.app shelf from the apps' app.json
 ```
-How to adopt it, module by module: [KIT.md](KIT.md).
+How to adopt it, module by module: [KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
 
-## Audit an app
-```bash
-node scripts/audit.mjs ../padel-score          # one line per check: PASS, FAIL or N/A, tagged safe or behaviour
-node scripts/audit.mjs ../padel-score --json   # the same, for a script
-```

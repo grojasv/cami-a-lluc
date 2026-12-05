@@ -1,8 +1,8 @@
 {
   "hello": {
-    "es": ["¡Hola! Soy Pip. Bienvenido al laboratorio.", "¡Burbujas listas! ¿Qué inventamos hoy?", "Un matraz, tres idiomas y muchas ganas de mezclar.", "¡Ciencia y diversión, a partes iguales!"],
-    "ca": ["Hola! Sóc en Pip. Benvingut al laboratori.", "Bombolles a punt! Què inventem avui?", "Un matràs, tres idiomes i moltes ganes de barrejar.", "Ciència i diversió, a parts iguals!"],
-    "en": ["Hi! I am Pip. Welcome to the lab.", "Bubbles ready! What shall we invent today?", "One flask, three languages and a big wish to mix.", "Science and fun, in equal parts!"]
+    "es": ["¡Hola! Soy Petja. Bienvenido al laboratorio.", "¡Burbujas listas! ¿Qué inventamos hoy?", "Un matraz, tres idiomas y muchas ganas de mezclar.", "¡Ciencia y diversión, a partes iguales!"],
+    "ca": ["Hola! Sóc en Petja. Benvingut al laboratori.", "Bombolles a punt! Què inventem avui?", "Un matràs, tres idiomes i moltes ganes de barrejar.", "Ciència i diversió, a parts iguals!"],
+    "en": ["Hi! I am Petja. Welcome to the lab.", "Bubbles ready! What shall we invent today?", "One flask, three languages and a big wish to mix.", "Science and fun, in equal parts!"]
   },
   "poke": {
     "es": ["¡Eh, que me agitas las burbujas!", "¡Cuidado, soy de cristal!", "¡Glup! Eso hace cosquillas."],

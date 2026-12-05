@@ -1,65 +1,124 @@
-# RV Labs Skeleton: spec (v1)
+# Camí a Lluc: spec (v1)
 
-The template every RV Labs app starts from. Replace this page with the new app's plan: keep the headings, fill in the
-sections, delete what does not apply. Decisions are made with Guille and dated; the code follows this page, not the other way round.
+Decisions are made with Guille and dated; the code follows this page, not the other way round. All decisions below: 2026-12-05.
 
 ## Goal
-What the app is for, for whom, in two or three numbered points. The first one is most of the value.
+1. **Get a group of friends to Lluc.** Each one trains alone for the *Des Güell a Lluc a peu* night walk (Palma to the Santuari de Lluc,
+   about 45 km on asphalt, expected Saturday 7 August 2027, 23:00). The app makes progress visible, fun and easy to show.
+2. **Pull more people in.** Every walk and every town makes a good-looking card to send to the chat, with the link to the app.
+3. Stay tiny: log a walk, see where you are, share. No plan, no accounts, no advice.
 
-For the skeleton:
-1. **A new app starts in minutes**, with the shell, the intro, the service worker and the checks already working.
-2. **One written standard** (`docs/CONVENTIONS.md`) that the five apps are measured against (`scripts/audit.mjs`).
-3. Keep the demo tiny: one feature that shows how a screen plugs in, and nothing else.
+The users are a mixed group, mostly beginners. A slow start must never read as failing: no red, no "late".
+
+## The idea
+- The real route has ten stops, each at its real road distance from Plaça Güell.
+- **Your longest single walk** is how far along the route you have got. Walk 13 km in one go, anywhere, and Petja has reached
+  Santa Maria del Camí, because that is how far it is from the start. A town reached gives a **stamp** and a piece of **gear** for Petja.
+- Training stamps go up to Caimari (35 km). Coll de sa Batalla and Lluc are stamped only on the night, in march mode.
+- **The week:** every km of every walk adds to a weekly goal that grows with your town. A week won keeps the **streak**.
+- The two never mix on screen: **the route speaks in towns (yellow), the week is a bar that fills with no numbers (green).**
 
 ## Decisions
 
 | Topic | Decision |
 |---|---|
-| Audience | Public GitHub template, with a live demo. No accounts; all data stays on the phone. |
-| Repo | `grojasv/rvlabs-skeleton` → `https://grojasv.github.io/rvlabs-skeleton/`. Public, Pages from `main`. |
-| Languages | ES / CA / EN, choice remembered. **ES is the source.** |
-| Mascot | **Pip**, a round lab flask with a face and a blue cork, the RV Labs house mascot. Poses: idle, cheer, think, oops. |
-| Style | A bright lab notebook: graph paper, DOS blue, yellow and cyan from rvlabs.app, ink outlines, offset shadows. Light and dark. |
-| Sound | Soft synthesised effects and Pip's voice (recorded Spanish clips, the phone's best voice for the rest; see docs/SPEECH.md). On by default; one mute. |
-| Example feature | The Lab: two elements make one of ten results; discoveries are saved. |
-| Publishing | Guille publishes it as a template after review. |
+| Audience | A group of friends, mostly beginners, each on their own phone. No accounts; all data stays on the phone. |
+| Repo | `grojasv/cami-a-lluc` → `https://grojasv.github.io/cami-a-lluc/`. Public, Pages from `main`. |
+| Languages | ES / CA / EN, choice remembered. **ES is the source.** Town names are never translated. |
+| Mascot | **Petja** ("footstep"), a chubby walking boot with a big face: huge eyes, a tongue that is the boot's tongue, floppy laces as arms. Clearly a character, never a plain boot. Poses: idle, cheer, think, oops, sleepy, stretch, walk. Wears the gear earned. |
+| Style | **Night walk:** deep night blue (`#0b1437`), head-lamp yellow (`#ffd75e`), sunrise orange at Lluc (`#ff9a4d`), mint green for the week (`#6fe3c1`), stars. Dark is the home look; light mode is a soft dawn version. Must look attractive: this is a key requirement. |
+| Logging | Only the km of each walk (one decimal). Date is today, or a past day chosen. Walks can be deleted. |
+| Guidance | None. The app shows where you are, the next town and its target date. No training plan, no medical or nutrition advice. |
+| Behind | Kind. When a town's target date has passed, the date shown quietly becomes a later Saturday. Never "late", never red. |
+| First open | Straight in: Petja in Palma, the countdown and the button. No questions, no name. |
+| Sharing | Share cards (`Kit.share.open`) after any walk and at each town reached. **No name on the card.** The card carries the app's address. |
+| Short walks | Count for the week only. The screen says so in one line after logging. |
+| Total | 45 km (measured on the map). The organizers quote 43 and 48; we show the measured one so each town's km is honest. |
+| March date | `2027-08-07` in `data/route.json`, unconfirmed (first Saturday of August). One place to change it. |
+| Dropped | Strength exercises, the hikes list, fitness levels, steps, phases (all from the legacy app). |
+
+## The route (`data/route.json`)
+Measured on the map along the roads of the traffic-closure notices (Ma-13A, Ma-2111, Ma-2113, Ma-2114, Ma-2130, Ma-10). ±0.3 km.
+The march does **not** pass through Inca.
+
+| n | id | Name | km | Altitude m | Target Saturday | Gear | Weekly goal km (once reached) |
+|---|---|---|---|---|---|---|---|
+| 0 | `palma` | Palma, Plaça Güell | 0 | 29 | start | (none) | 8 |
+| 1 | `pontdinca` | Pont d'Inca | 4 | 35 | 2026-12-19 | `laces` (bright laces) | 10 |
+| 2 | `figueral` | Es Figueral | 8 | 84 | 2027-01-16 | `socks` (striped socks) | 14 |
+| 3 | `santamaria` | Santa Maria del Camí | 13 | 134 | 2027-02-13 | `lamp` (head lamp) | 18 |
+| 4 | `consell` | Consell | 17 | 156 | 2027-03-13 | `cap` | 22 |
+| 5 | `binissalem` | Binissalem | 20 | 133 | 2027-04-10 | `pack` (little backpack) | 25 |
+| 6 | `lloseta` | Lloseta | 26 | 142 | 2027-05-15 | `scarf` | 30 |
+| 7 | `selva` | Selva | 32 | 161 | 2027-06-19 | `bottle` | 35 |
+| 8 | `caimari` | Caimari | 35 | 187 | 2027-07-10 | `star` | 35 |
+| 9 | `coll` | Coll de sa Batalla | 43 | 595 | march night | `flag` | |
+| 10 | `lluc` | Santuari de Lluc | 45 | 495 | march night | `medal` | |
+
+Extra profile points for drawing only (not stops): Biniamar km 28 at 198 m, the Ma-2112 junction km 29.4 at 163 m.
+Stops 9 and 10 have `"march": true`: never reached by training.
+
+## Rules (`route.js`, pure, tested)
+- `longest(walks)`: the largest km of a single walk (0 with none).
+- `reached(route, walks)`: the last training stop whose km ≤ longest. `next(...)`: the stop after it, or `null` after Caimari.
+- `fresh(route, before, after)`: the stops newly reached by a walk (a 14 km first walk gives three stamps at once).
+- `gear(route, walks, march)`: gear ids earned, in order.
+- Weeks run Monday to Sunday, local time. `weekKm(walks, day)`, `weekGoal(route, walks, day)`: the goal of the stop reached at the
+  start of that week, so reaching a town never moves the goal mid-week. In the last 14 days before the march the goal is halved.
+- `streak(route, walks, today)`: consecutive won weeks ending with last week, plus this week when it is already won.
+  A week still in progress never breaks it.
+- `daysLeft(route, today)`, `targetDate(route, stop, today)`: the stop's target Saturday, or, once it has passed, the first Saturday at
+  least 14 days ahead (never past the march).
+- `mood(walks, today)`: `fresh` (walked today or yesterday), `ready` (2 to 4 days), `sleepy` (5 or more, or never after the first week).
+- `phase(route, now)`: `training`, `march` (from 18:00 on the march date to 14:00 the next day), `after`.
+- Km input: 0.1 to 60, one decimal, comma or dot.
 
 ## Screens
-- **Hub:** Pip and the speech bubble, a news card when there is news the player has not seen, one card per feature (`App.homeCards`).
-- **Lab** (`#/lab`): two slots, four elements, the Mix button, the result, the discoveries grid, "start again".
-- **What's new** (`#/news`) and the **changelog** (`#/changelog`), from the footer.
+- **Home** (`#/`, tab "Camí"): the countdown pill; the route as a night profile with Petja on it (gear on, mood pose, tap to talk);
+  "Has llegado a {town}" and the next town with "una caminata de {km} km" and its date; the week bar (no numbers) with the streak;
+  the big button **He caminado hoy**. One screen at 360×640 with the button visible.
+- **Log** (a sheet from the button): km field with big +/− and quick chips, optional other day, Save. Then the **result**: Petja walks
+  the stretch on the route with steps and sound, arrives, and two lines say what happened to the week and to the route; a new town
+  shows the stamp and the gear being put on. A **Share** button opens the card.
+- **Pasagüell** (`#/pass`, tab): the stamps as a passport page (reached ones inked and dated, the others dashed with their km), Petja
+  wearing everything earned, the list of walks (newest first, deletable) with totals.
+- **March mode** (replaces Home while `phase` is `march`): the same route; one big button "Estoy en {next stop}" stamps each real stop
+  with the time; cards "Ya estoy en {town}"; at Lluc the medal, the sunrise and the final card. `?march` forces it for testing.
+- **What's new** (`#/news`) and the **changelog** (`#/changelog`), from the footer. Backup from the footer (`Kit.backup`).
+
+## Petja
+- **Tap to talk:** a spoken line for the moment (mood, how near the next town is, the season, the night walk).
+- **Moods:** sleepy when nobody has walked for days, stretching when a walk is due, dancing after one.
+- **Walks along:** logging a walk animates Petja along the route to the new place (skipped with reduced motion).
+- **Gear:** worn in every drawing, on the share card too.
 
 ## Data
 
 ### `data/lines.json`: the mascot's line pools, keyed by moment
-```jsonc
-{ "hello": { "es": ["…"], "ca": ["…"], "en": ["…"] } }   // same number of lines per language; 12 words at most, no emoji, symbols or digits
-```
+Same number of lines per language; 12 words at most, no emoji, symbols or digits. Pools: `hello`, `poke`, `fresh`, `ready`, `sleepy`,
+`near` (next town is close), `logged`, `short` (counts for the week), `weekWon`, `town` (with `{name}`), `streak`, `night`, `march`,
+`lluc`, `secret`, plus what the kit needs.
 
 ### `data/news.json`: What's new, newest first
+
+### `data/route.json`
 ```jsonc
-[{ "id": 1, "version": "0.1.0", "date": "2026-12-05", "emoji": "🧪", "text": { "es": "…", "ca": "…", "en": "…" } }]
+{ "march": "2027-08-07", "start": "23:00", "total": 45,
+  "stops": [{ "n": 1, "id": "pontdinca", "name": "Pont d'Inca", "km": 4, "alt": 35, "date": "2026-12-19", "gear": "laces", "goal": 10 }],
+  "profile": [[0, 29], [4, 35]] }   // km, altitude: the stops plus the extra drawing points
 ```
 
-### `data/mixes.json`: the example feature
-```jsonc
-{
-  "elements": { "water": { "emoji": "💧", "color": "#54fefe", "name": { "es": "Agua", "ca": "Aigua", "en": "Water" } } },
-  "results": [{ "id": "steam", "n": 5, "of": ["water", "fire"], "emoji": "♨️", "name": { … } }]   // n is stable, never reused
-}
-```
-
-### On the phone (`localStorage`, prefix `rvlabs-skeleton.`)
+### On the phone (`localStorage`, prefix `cami-a-lluc.`)
 | Key | What |
 |---|---|
-| `lang` | `"es"`, `"ca"` or `"en"` |
-| `mute` | `true` or `false` |
-| `newsSeen` | the newest news id the player has seen |
-| `lastVersion` | the version that ran last time (to say "updated") |
-| `found` | the example feature's discovered result ids |
+| `lang`, `mute`, `newsSeen`, `lastVersion` | the shell's |
+| `walks` | `[{ "id": 1, "d": "2026-12-05", "km": 5.2 }]`, ids never reused |
+| `stamps` | `{ "pontdinca": "2026-12-12" }`: the day each training stop was first reached (kept when a walk is deleted) |
+| `marchLog` | `{ "consell": "2027-08-08T02:10" }`: the stops tapped on the night |
 
 ## Shell
-Shared with every RV Labs app: see `docs/CONVENTIONS.md`.
+Shared with every RV Labs app: see the [RV Labs conventions](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md).
 
 ## Later
-Ideas that are agreed but not built.
+- The organizers' own km table (their "Anexo 1") when the 2027 edition is announced; confirm the date.
+- Challenge links that carry a friend's progress.

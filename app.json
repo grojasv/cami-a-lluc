@@ -1,32 +1,82 @@
 {
-  "id": "rvlabs-skeleton",
-  "name": "RV Labs Skeleton",
-  "mascot": "Pip",
-  "short": "Skeleton",
-  "pitch": "The starting point for every RV Labs app, hosted by Pip, a lab flask with a face.",
-  "description": "Pip, el matraz de RV Labs, te enseña cómo se monta una app del laboratorio: mezcla elementos y descubre qué sale.",
-  "langs": ["es", "ca", "en"],
+  "id": "cami-a-lluc",
+  "name": "Camí a Lluc",
+  "mascot": "Petja",
+  "pitch": "Train for the Palma to Lluc night walk: Petja the boot reaches a new town each time you walk further.",
+  "description": "Prepárate para ir de Palma a Lluc a pie: Petja, la bota, llega a un pueblo nuevo cada vez que caminas más lejos.",
+  "langs": [
+    "es",
+    "ca",
+    "en"
+  ],
   "lang": "es",
-  "colors": { "light": "#eef3ff", "dark": "#0b0b3d", "theme": "#0000a8", "og": "#0000a8", "ogInk": "#fefe54" },
-  "url": "https://grojasv.github.io/rvlabs-skeleton/",
-  "repo": "https://github.com/grojasv/rvlabs-skeleton",
-  "birthday": "12-05",
-  "sound": {
-    "timbre": "glass",
-    "jingle": { "notes": "E5:0.5 G5:0.5 C6:0.5 B5:0.25 C6:0.25 E6:1.5", "tempo": 190 }
+  "colors": {
+    "light": "#f3f5ff",
+    "dark": "#0b1437",
+    "theme": "#0b1437",
+    "og": "#0b1437",
+    "ogInk": "#ffd75e"
   },
-  "shelf": { "blurb": "Pip, a lab flask with a face, hosts the template every RV Labs app starts from.", "hidden": true },
+  "url": "https://grojasv.github.io/cami-a-lluc/",
+  "repo": "https://github.com/grojasv/cami-a-lluc",
+  "birthday": "12-05",
+  "shelf": {
+    "blurb": "Train for the Palma to Lluc night walk: Petja the boot reaches a new town each time you walk further."
+  },
   "costume": {
     "into": ".mascot-body",
     "ink": "#14124a",
     "stroke": 3.5,
-    "head": { "x": 100, "y": 36, "w": 52, "tilt": -4, "into": ".mascot-cork" },
-    "eyes": { "x": 100, "y": 117, "w": 80 },
-    "hand": { "x": 177, "y": 182, "w": 46, "tilt": 8 },
+    "head": {
+      "x": 100,
+      "y": 36,
+      "w": 52,
+      "tilt": -4,
+      "into": ".mascot-cork"
+    },
+    "eyes": {
+      "x": 100,
+      "y": 117,
+      "w": 80
+    },
+    "hand": {
+      "x": 177,
+      "y": 182,
+      "w": 46,
+      "tilt": 8
+    },
     "poses": {
-      "cheer": { "eyes": { "y": 116 }, "hand": { "x": 176, "y": 100, "tilt": 12 } },
-      "think": { "hand": { "x": 168, "y": 124, "tilt": -6 } },
-      "oops": { "hand": { "x": 183, "y": 114, "tilt": 16 } }
+      "cheer": {
+        "eyes": {
+          "y": 116
+        },
+        "hand": {
+          "x": 176,
+          "y": 100,
+          "tilt": 12
+        }
+      },
+      "think": {
+        "hand": {
+          "x": 168,
+          "y": 124,
+          "tilt": -6
+        }
+      },
+      "oops": {
+        "hand": {
+          "x": 183,
+          "y": 114,
+          "tilt": 16
+        }
+      }
+    }
+  },
+  "sound": {
+    "timbre": "soft",
+    "jingle": {
+      "notes": "C5:0.5 E5:0.5 G5:0.5 C6:1.5",
+      "tempo": 180
     }
   }
 }

@@ -1,4 +1,4 @@
-/* Pip: the RV Labs house mascot, a round lab flask with a face, drawn as inline SVG.
+/* Petja: the RV Labs house mascot, a round lab flask with a face, drawn as inline SVG.
  * Browser: <script src="mascot.js"></script> then Mascot.svg('cheer').
  * Node:    const Mascot = require('./mascot.js')   (scripts/make-icons.mjs, scripts/og.mjs).
  * No external assets and no text. The app animates the parts by class:
@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
 
-  const NAME = 'Pip';
+  const NAME = 'Petja';
   const C = {
     ink: '#14124a',
     glass: '#f2fdff',

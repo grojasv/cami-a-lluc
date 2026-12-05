@@ -29,7 +29,7 @@ export async function serve({ root = ROOT, port = 0, host = '127.0.0.1', rewrite
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.argv[2]) || 8770;
+  const port = Number(process.argv[2]) || 8779;
   await serve({ port, host: '0.0.0.0' }); // every interface, so a phone on the same Wi-Fi can open it too
   console.log(`Serving on http://localhost:${port}/  (Ctrl+C to stop)`);
 }
