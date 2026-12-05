@@ -1,5 +1,5 @@
 // Checks the data, the strings, the version and the shell: node scripts/validate.mjs
-// - data/*.json: every user-facing text has ES, CA and EN; mixes and news are well formed
+// - data/*.json: every user-facing text has ES, CA and EN; news are well formed
 // - data/route.json: stops in order with Saturdays, gear and goals; the profile has every stop
 // - data/lines.json: spoken lines are short (12 words at most), with no emoji or symbols, same pools in every language
 // - every { es, ca, en } string in the app's scripts has all three languages
@@ -44,27 +44,6 @@ for (const [key, pool] of Object.entries(lines)) {
       if (SYMBOL.test(s.replace(/\{\w+\}/g, ''))) err(`lines ${key}.${l}: symbol or digit: ${s}`);
       if (holes(s) !== holes(pool.es[i] || '')) err(`lines ${key}.${l}[${i}]: placeholders differ from es`);
     });
-  }
-}
-
-// ---------- the example feature's data (delete with lab.js) ----------
-if (existsSync(join(root, 'data/mixes.json'))) {
-  const { elements = {}, results = [] } = json('data/mixes.json');
-  for (const [id, el] of Object.entries(elements)) {
-    tri(el.name, `element ${id} name`);
-    if (!/^#[0-9a-f]{6}$/i.test(el.color || '')) err(`element ${id}: color must be #rrggbb`);
-    if (!el.emoji) err(`element ${id}: no emoji`);
-  }
-  const ids = new Set(), nums = new Set(), pairs = new Set();
-  for (const r of results) {
-    const w = `result ${r.id}`;
-    if (!/^[a-z0-9-]+$/.test(r.id || '') || ids.has(r.id)) err(`${w}: id missing, not kebab-case or repeated`);
-    if (!Number.isInteger(r.n) || r.n < 1 || nums.has(r.n)) err(`${w}: n missing or repeated (numbers are never reused)`);
-    ids.add(r.id); nums.add(r.n);
-    tri(r.name, `${w} name`);
-    if (!r.emoji) err(`${w}: no emoji`);
-    if (!Array.isArray(r.of) || r.of.length !== 2 || r.of.some((e) => !elements[e])) err(`${w}: of must name two known elements`);
-    else { const k = [...r.of].sort().join('+'); if (pairs.has(k)) err(`${w}: the pair ${k} is already used`); pairs.add(k); }
   }
 }
 

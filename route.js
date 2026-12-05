@@ -102,6 +102,12 @@
     const km = weekKm(walks, day), goal = weekGoal(route, walks, day);
     return { km, goal, won: km >= goal, fill: goal > 0 ? Math.min(1, km / goal) : 1 };
   }
+  // The week in words, never a number (the home screen's status): 'zero' (nothing yet), 'started' (under half), 'half' (half or
+  // more), 'almost' (85 % or more), 'won'. Takes what week() gives.
+  function weekWord(wk) {
+    const f = wk && wk.fill > 0 ? wk.fill : 0;
+    return wk && wk.won ? 'won' : f <= 0 ? 'zero' : f < 0.5 ? 'started' : f < 0.85 ? 'half' : 'almost';
+  }
   // Consecutive won weeks ending with last week, plus this week once it is won. A week in progress never breaks it.
   function streak(route, walks, today) {
     const days = list(walks).map((w) => w.d).filter(isDay).sort();
@@ -110,6 +116,12 @@
     let n = week(route, walks, mon).won ? 1 : 0;
     for (let m = addDays(mon, -7); m >= first && week(route, walks, m).won; m = addDays(m, -7)) n++;
     return n;
+  }
+
+  // The next town is near: within 2 km of the longest walk (never before the first walk, never after Caimari).
+  function near(route, walks) {
+    const p = progress(route, walks);
+    return !!p.next && p.longest > 0 && p.toNext <= 2;
   }
 
   // ---------- dates ----------
@@ -187,8 +199,8 @@
   const totalKm = (walks) => round1(list(walks).reduce((t, w) => t + (Number(w.km) || 0), 0));
 
   const Route = {
-    longest, reached, next, fresh, gear, stamps, progress,
-    weekKm, weekGoal, week, streak, weekStart,
+    longest, reached, next, fresh, gear, stamps, progress, near,
+    weekKm, weekGoal, week, weekWord, streak, weekStart,
     daysLeft, targetDate, mood, phase, marchState,
     parseKm, add, remove, totalKm,
     training, stop, isDay, addDays, between, weekday,

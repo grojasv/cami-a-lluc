@@ -1,5 +1,5 @@
 // Tests for the pure logic: node scripts/test.mjs. No dependencies, no browser.
-// Pure files are UMD (like mix.js and mascot.js), so Node can require them as they are.
+// Pure files are UMD (like route.js and mascot.js), so Node can require them as they are.
 // Every rule change in a pure file gets a test here.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, mkdirSync, existsSync } from 'node:fs';
@@ -12,7 +12,6 @@ import assert from 'node:assert/strict';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const Mix = require(join(root, 'mix.js'));
 const Mascot = require(join(root, 'mascot.js'));
 const Season = require(join(root, 'kit/season.js'));
 const Backup = require(join(root, 'kit/backup.js'));
@@ -25,7 +24,6 @@ const { inspect, release, bump } = await import('../kit/tools/release.mjs');
 const SKELETON = existsSync(join(root, 'scripts/kit-update.mjs')) && existsSync(join(root, 'scripts/audit.mjs')) && existsSync(join(root, 'docs/KIT.md'));
 const { compare: kitCompare, plan: kitPlan } = SKELETON ? await import('./kit-update.mjs') : {};
 const SKELETON_TESTS = /^(audit|kit update|sound: the jingle table)/;
-const mixes = JSON.parse(readFileSync(join(root, 'data/mixes.json'), 'utf8'));
 
 let failed = 0, count = 0;
 function test(name, fn) {
@@ -33,43 +31,6 @@ function test(name, fn) {
   count++;
   try { fn(); } catch (e) { failed++; console.error(`✗ ${name}\n  ${e.message.split('\n').join('\n  ')}`); }
 }
-
-// ---------- the example feature (delete with mix.js) ----------
-test('mix: the order of the two elements does not matter', () => {
-  assert.equal(Mix.key('water', 'fire'), Mix.key('fire', 'water'));
-  assert.equal(Mix.find(mixes, 'fire', 'water').id, 'steam');
-  assert.equal(Mix.find(mixes, 'water', 'fire').id, 'steam');
-});
-test('mix: an element with itself is a mix too', () => {
-  assert.equal(Mix.find(mixes, 'water', 'water').id, 'sea');
-});
-test('mix: an unknown pair gives null', () => {
-  assert.equal(Mix.find(mixes, 'water', 'nope'), null);
-  assert.equal(Mix.find({}, 'water', 'fire'), null);
-});
-test('mix: every pair of elements has exactly one result', () => {
-  const ids = Object.keys(mixes.elements);
-  for (const a of ids) for (const b of ids) assert.ok(Mix.find(mixes, a, b), `${a} + ${b} has no result`);
-  const pairs = (ids.length * (ids.length + 1)) / 2;
-  assert.equal(mixes.results.length, pairs, `${ids.length} elements make ${pairs} pairs`);
-});
-test('record: a new id is added and is fresh; a known one is not; the list given is never changed', () => {
-  const before = ['sea'];
-  const a = Mix.record(before, 'sun');
-  assert.deepEqual(a, { found: ['sea', 'sun'], fresh: true });
-  assert.deepEqual(before, ['sea']);
-  assert.deepEqual(Mix.record(a.found, 'sea'), { found: ['sea', 'sun'], fresh: false });
-  assert.deepEqual(Mix.record(null, 'sea'), { found: ['sea'], fresh: true }); // nothing saved yet
-});
-test('progress: counts found results only once, and ignores ids that left the data', () => {
-  assert.deepEqual(Mix.progress(['sea', 'sea', 'gone'], mixes), { n: 1, total: mixes.results.length });
-  assert.deepEqual(Mix.progress(undefined, mixes), { n: 0, total: mixes.results.length });
-});
-test('blend: the average of two colours', () => {
-  assert.equal(Mix.blend('#000000', '#ffffff'), '#808080');
-  assert.equal(Mix.blend('#54fefe', '#54fefe'), '#54fefe');
-  assert.equal(Mix.blend('#ff0000', '#0000ff'), '#800080');
-});
 
 // ---------- the mascot ----------
 test('mascot: every pose draws, with the parts the app animates, and no text or external assets', () => {
@@ -82,7 +43,7 @@ test('mascot: every pose draws, with the parts the app animates, and no text or 
   assert.ok(Mascot.svg('idle').includes('mascot-pupils'), 'idle has pupils that can follow a tap');
   assert.ok(!Mascot.head('cheer').includes('mascot-arm'), 'the head has no arms');
 });
-test('mascot: an unknown pose falls back to idle, and two flasks on one page do not share a clip path', () => {
+test('mascot: an unknown pose falls back to idle, and two boots on one page do not share a clip path', () => {
   assert.ok(Mascot.svg('nope').includes('pose-idle'));
   const id = (s) => s.match(/clipPath id="([^"]+)"/)[1];
   assert.notEqual(id(Mascot.svg()), id(Mascot.svg()));
@@ -623,6 +584,23 @@ test('route: streak counts won weeks back from last week, plus this one once won
   const goalUp = W(['2026-12-07', 8], ['2026-12-14', 8]); // first week reaches Es Figueral: the next goal is 14
   assert.equal(Route.streak(route, goalUp, '2026-12-21'), 0, 'the goal grew with the town');
   assert.equal(Route.streak(route, W(['2026-12-28', 4], ['2027-01-03', 4]), '2027-01-05'), 1, 'a week across the new year');
+});
+test('route: weekWord says the week in words, from the fill', () => {
+  assert.equal(Route.weekWord({ km: 0, goal: 8, won: false, fill: 0 }), 'zero');
+  assert.equal(Route.weekWord({ km: 1, goal: 8, won: false, fill: 0.125 }), 'started');
+  assert.equal(Route.weekWord({ km: 4, goal: 8, won: false, fill: 0.5 }), 'half', 'half is half');
+  assert.equal(Route.weekWord({ km: 6.8, goal: 8, won: false, fill: 0.85 }), 'almost');
+  assert.equal(Route.weekWord({ km: 8, goal: 8, won: true, fill: 1 }), 'won');
+  assert.equal(Route.weekWord(undefined), 'zero');
+  assert.equal(Route.weekWord(Route.week(route, W(['2026-12-01', 3]), '2026-12-05')), 'started', 'straight from week()');
+});
+test('route: near is within 2 km of the next town, never with no walk or after Caimari', () => {
+  assert.equal(Route.near(route, []), false, 'no walk yet: Pont d\'Inca is 4 km away, and nothing is near before a first walk');
+  assert.equal(Route.near(route, W(['2026-12-01', 2])), true, '2 km from Pont d\'Inca');
+  assert.equal(Route.near(route, W(['2026-12-01', 1.9])), false);
+  assert.equal(Route.near(route, W(['2026-12-01', 11.5])), true, 'Santa Maria at 13');
+  assert.equal(Route.near(route, W(['2026-12-01', 13])), false, 'reached: Consell is 4 km on');
+  assert.equal(Route.near(route, W(['2026-12-01', 40])), false, 'after Caimari');
 });
 test('route: daysLeft counts calendar days to the march, 0 on the day and after', () => {
   assert.equal(Route.daysLeft(route, '2026-12-05'), 245);

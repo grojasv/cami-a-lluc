@@ -1,37 +1,77 @@
 {
   "hello": {
-    "es": ["¡Hola! Soy Petja. Bienvenido al laboratorio.", "¡Burbujas listas! ¿Qué inventamos hoy?", "Un matraz, tres idiomas y muchas ganas de mezclar.", "¡Ciencia y diversión, a partes iguales!"],
-    "ca": ["Hola! Sóc en Petja. Benvingut al laboratori.", "Bombolles a punt! Què inventem avui?", "Un matràs, tres idiomes i moltes ganes de barrejar.", "Ciència i diversió, a parts iguals!"],
-    "en": ["Hi! I am Petja. Welcome to the lab.", "Bubbles ready! What shall we invent today?", "One flask, three languages and a big wish to mix.", "Science and fun, in equal parts!"]
+    "es": ["¡Hola! Soy Petja, tu bota. ¿Damos un paseo hasta Lluc?", "¡Buenas! Tengo los cordones atados y muchas ganas de camino.", "¡Hola de nuevo! Mis suelas te echaban de menos.", "Aquí estoy, con la lengua fuera de pura ilusión.", "¡Hola! Lluc nos espera, sin prisa pero sin pausa.", "¿Qué tal? Yo, recién lustrado y con hambre de asfalto.", "¡Hola, compañía! Hoy huele a camino."],
+    "ca": ["Hola! Sóc en Petja, la teva bota. Fem camí cap a Lluc?", "Ei, hola! Duc els cordons fermats i moltes ganes de camí.", "Hola de nou! Les meves soles t'enyoraven.", "Som aquí, amb la llengua defora de pura il·lusió.", "Hola! Lluc ens espera, a poc a poc i bona lletra.", "Què tal? Jo, ben enllustrat i amb fam d'asfalt.", "Hola, companyia! Avui fa olor de camí."],
+    "en": ["Hi! I am Petja, your boot. Shall we stroll to Lluc?", "Hello! Laces tied, and itching for the road.", "Hello again! My soles missed you.", "Here I am, tongue out with excitement.", "Hi! Lluc is waiting. Slow and steady gets us there.", "How are you? Freshly polished and hungry for asphalt.", "Hello, friend! Today smells like a good road."]
   },
   "poke": {
-    "es": ["¡Eh, que me agitas las burbujas!", "¡Cuidado, soy de cristal!", "¡Glup! Eso hace cosquillas."],
-    "ca": ["Ei, que em sacseges les bombolles!", "Compte, sóc de vidre!", "Glup! Això fa pessigolles."],
-    "en": ["Hey, you are shaking my bubbles!", "Careful, I am made of glass!", "Glug! That tickles."]
+    "es": ["¡Eh, que me desatas los cordones!", "¡Ay, cosquillas en la suela no!", "¿Me pisas tú a mí? ¡Esto va al revés!", "¡Para, que se me escapa la plantilla!", "Toc, toc. ¿Hay alguien dentro de esta bota? Solo yo.", "¡Cuidado, que vengo de pisar un charco!", "Si me tocas tanto, me haré un nudo.", "¡Uy! Me has dejado la puntera brillante."],
+    "ca": ["Ei, que em descordes els cordons!", "Ai, pessigolles a la sola no!", "Tu em trepitges a mi? Això va al revés!", "Para, que se m'escapa la plantilla!", "Toc, toc. Hi ha algú dins aquesta bota? Només jo.", "Compte, que vinc de trepitjar un bassal!", "Si em toques tant, em faré un nus.", "Uep! M'has deixat la punta ben lluent."],
+    "en": ["Hey, you are untying my laces!", "Ow, no tickling on the sole!", "You stepping on me? That is backwards!", "Stop, my insole is slipping out!", "Knock, knock. Anyone inside this boot? Just me.", "Careful, I just splashed through a puddle!", "Keep poking and I will tie myself in knots.", "Ooh! You polished my toe cap."]
   },
-  "lab": {
-    "es": ["Elige dos elementos y mézclalos.", "¿Qué saldrá esta vez? ¡A mezclar!"],
-    "ca": ["Tria dos elements i barreja'ls.", "Què en sortirà aquesta vegada? A barrejar!"],
-    "en": ["Pick two elements and mix them.", "What will come out this time? Let's mix!"]
+  "fresh": {
+    "es": ["¡Aún tengo polvo del camino y me encanta!", "Mis suelas siguen calentitas. ¡Qué buen paseo!", "¡Estoy que salto! Bueno, salto con cordones.", "Hace nada caminamos y ya me siento más bota.", "¡Qué ritmo llevamos! Lluc ya nos oye llegar.", "Huelo a aventura. Y un poquito a calcetín."],
+    "ca": ["Encara duc pols del camí i m'encanta!", "Les soles encara són calentones. Quin bon passeig!", "Estic que boto! Bé, boto amb cordons.", "Fa no res que caminàvem i ja em sento més bota.", "Quin ritme duim! Lluc ja ens sent arribar.", "Faig olor d'aventura. I una mica de mitjó."],
+    "en": ["Still dusty from the road, and I love it!", "My soles are still warm. What a walk!", "I am bouncing! Well, bouncing with laces.", "We just walked and I already feel more bootiful.", "What a pace! Lluc can hear us coming.", "I smell of adventure. And a little bit of sock."]
   },
-  "discover": {
-    "es": ["¡Eureka! Has descubierto {name}.", "¡Nuevo descubrimiento! Es {name}.", "¡Burbujas de alegría! Sale {name}."],
-    "ca": ["Eureka! Has descobert {name}.", "Descobriment nou! És {name}.", "Bombolles d'alegria! Surt {name}."],
-    "en": ["Eureka! You found {name}.", "A new discovery! It is {name}.", "Bubbles of joy! Out comes {name}."]
+  "ready": {
+    "es": ["Estoy estirando los cordones. ¿Salimos a dar una vuelta?", "Mis suelas piden calle. ¿Les hacemos caso?", "Un paseíto corto también vale. Yo me apunto.", "¡Arriba esos cordones! El camino está ahí fuera.", "Ya me he atado solo. Cuando quieras, salimos.", "Hoy tiene pinta de día caminable, ¿no crees?"],
+    "ca": ["Estic estirant els cordons. Sortim a fer una volta?", "Les meves soles demanen carrer. Les feim cas?", "Una passejada curta també val. Jo m'hi apunto.", "Idò, amunt aquests cordons! El camí és allà fora.", "Ja m'he cordat tot sol. Quan vulguis, sortim.", "Avui fa cara de dia caminable, no trobes?"],
+    "en": ["Stretching my laces. Fancy a little stroll?", "My soles are asking for the street. Shall we listen?", "A short walk counts too. Count me in.", "Laces up! The road is right out there.", "I tied myself up already. Ready when you are.", "Today looks very walkable, don't you think?"]
   },
-  "again": {
-    "es": ["{name} otra vez. Prueba otra mezcla.", "Esto ya lo tenemos: {name}."],
-    "ca": ["{name} un altre cop. Prova una altra barreja.", "Això ja ho tenim: {name}."],
-    "en": ["{name} again. Try another mix.", "We already have this one: {name}."]
+  "sleepy": {
+    "es": ["Ay, hola. Me había dormido soñando con caminos.", "Llevo un tiempo en el zapatero. ¡Qué ganas de verte!", "Mis cordones bostezan. Un paseíto los despertaría.", "Sin prisa. Cuando te apetezca, aquí tienes tu bota.", "Me he echado una siesta larguísima. ¿Estiramos juntos?", "El camino no se va a ninguna parte. Yo tampoco."],
+    "ca": ["Ai, hola. M'havia adormit somiant camins.", "Fa dies que estic a la sabatera. Quines ganes de veure't!", "Els meus cordons badallen. Una passejadeta els despertaria.", "Sense pressa. Quan et vingui de gust, aquí tens la teva bota.", "He fet una becaina llarguíssima. Estirem plegats?", "El camí no se'n va enlloc. Jo tampoc."],
+    "en": ["Oh, hello. I dozed off dreaming of roads.", "Days on the shoe rack. So good to see you!", "My laces are yawning. A little stroll would wake them.", "No rush. Whenever you feel like it, your boot is here.", "I had the longest nap. Shall we stretch together?", "The road is not going anywhere. Neither am I."]
   },
-  "all": {
-    "es": ["¡Lo has descubierto todo! Eres un genio del laboratorio."],
-    "ca": ["Ho has descobert tot! Ets un geni del laboratori."],
-    "en": ["You found everything! You are a lab genius."]
+  "near": {
+    "es": ["¡Ya huelo el siguiente pueblo! Está a la vuelta.", "Un empujoncito más y estrenamos sello.", "Veo el campanario desde aquí. ¡Casi, casi!", "Mis cordones tiemblan. ¡El próximo pueblo está cerquísima!"],
+    "ca": ["Ja sento l'olor del proper poble! És a tocar.", "Una empenteta més i estrenam segell.", "Ja veig el campanar des d'aquí. Quasi, quasi!", "Els cordons em tremolen. El proper poble és ben a prop!"],
+    "en": ["I can smell the next town! It is just around the bend.", "One little push and we get a new stamp.", "I can see the bell tower from here. So close!", "My laces are trembling. The next town is right there!"]
+  },
+  "logged": {
+    "es": ["¡Apuntado! Mis suelas lo celebran.", "¡Hecho! Otro paseo en la mochila.", "¡Toma ya! Este paseo ya es nuestro.", "Guardado. Cada paso nos acerca a Lluc.", "¡Bien caminado! Me quito el sombrero. Bueno, la gorra.", "¡Paseo al saco! Y los cordones, de fiesta."],
+    "ca": ["Apuntat! Les meves soles ho celebren.", "Fet! Una altra caminada a la motxilla.", "Ja ho tenim! Aquesta caminada ja és nostra.", "Desat. Cada passa ens acosta a Lluc.", "Ben caminat! Em trec el barret. Bé, la gorra.", "Caminada al sac! I els cordons, de festa."],
+    "en": ["Logged! My soles are celebrating.", "Done! Another walk in the backpack.", "Yes! This walk is ours now.", "Saved. Every step brings us closer to Lluc.", "Nicely walked! Hats off. Well, caps off.", "Walk in the bag! And my laces are partying."]
+  },
+  "short": {
+    "es": ["Corto, pero cuenta. La semana lo nota.", "Cada paso suma, también los pequeñitos.", "Paseo corto, semana más llena. ¡Me vale!", "Hoy no hay pueblo nuevo, pero la barra sube.", "Pasito a pasito se llena la semana."],
+    "ca": ["Curta, però compta. La setmana ho nota.", "Cada passa suma, també les petitones.", "Passeig curt, setmana més plena. Ja em val!", "Avui no hi ha poble nou, però la barra puja.", "Passet a passet s'omple la setmana."],
+    "en": ["Short, but it counts. The week can tell.", "Every step adds up, even the tiny ones.", "A short walk, a fuller week. Works for me!", "No new town today, but the bar is going up.", "Little step by little step, the week fills up."]
+  },
+  "weekWon": {
+    "es": ["¡Semana ganada! Hoy los cordones bailan solos.", "¡Barra llena! Me pongo de puntillas de alegría.", "¡Semana conseguida! Eres una máquina de caminar.", "¡Semana redonda! Lluc está cada vez más cerca.", "¡Lo has vuelto a hacer! Semana en el bolsillo."],
+    "ca": ["Setmana guanyada! Avui els cordons ballen tots sols.", "Barra plena! Em poso de puntetes d'alegria.", "Setmana aconseguida! Ets una màquina de caminar.", "Setmana rodona! Lluc és cada cop més a prop.", "Ho has tornat a fer! Setmana a la butxaca."],
+    "en": ["Week won! My laces are dancing on their own.", "Bar full! I am on tiptoe with joy.", "Week done! You are a walking machine.", "A perfect week! Lluc gets closer and closer.", "You did it again! Week in the pocket."]
+  },
+  "town": {
+    "es": ["¡Llegamos a {name}! Sello en el pasaporte.", "¡{name} a la vista y a nuestros pies!", "¡Hola, {name}! Venimos andando desde Palma.", "¡{name}! Me pongo el equipo nuevo ahora mismo.", "Hemos llegado a {name}. ¡Mis suelas aplauden!", "¡{name} en el bote! Y sin ampollas, de momento."],
+    "ca": ["Hem arribat a {name}! Segell al passaport.", "{name} a la vista i als nostres peus!", "Hola, {name}! Venim caminant des de Palma.", "{name}! Em poso l'equip nou ara mateix.", "Som a {name}. Les meves soles aplaudeixen!", "{name} al sac! I sense butllofes, de moment."],
+    "en": ["We made it to {name}! Stamp in the passport.", "{name} in sight and right under our feet!", "Hello, {name}! We walked here all the way from Palma.", "{name}! I am putting my new gear on right now.", "We are in {name}. My soles are clapping!", "{name} in the bag! And no blisters, so far."]
+  },
+  "streak": {
+    "es": ["Semanas seguidas caminando. ¡Esto ya es costumbre!", "¡Racha en marcha! Mis cordones no se lo creen.", "Una semana tras otra. Así se llega a Lluc.", "¡Qué racha! Ya nadie nos para."],
+    "ca": ["Setmanes seguides caminant. Això ja és costum!", "Ratxa en marxa! Els meus cordons no s'ho creuen.", "Una setmana rere l'altra. Així s'arriba a Lluc.", "Quina ratxa! Ja no ens atura ningú."],
+    "en": ["Weeks in a row of walking. It is a habit now!", "Streak on! My laces cannot believe it.", "One week after another. That is how you get to Lluc.", "What a streak! Nobody can stop us now."]
+  },
+  "night": {
+    "es": ["La marcha es de noche. Mis ojos ya se van acostumbrando.", "Imagínate: frontales encendidos, estrellas arriba y Lluc al amanecer.", "De noche, el asfalto brilla bajo la luna. ¡Qué ganas!", "Caminaremos bajo las estrellas y llegaremos con el sol.", "Un río de linternas subiendo hacia Lluc. Ahí estaremos."],
+    "ca": ["La marxa és de nit. Els meus ulls ja s'hi van avesant.", "Imagina-t'ho: frontals encesos, estrelles a dalt i Lluc a l'alba.", "De nit, l'asfalt brilla sota la lluna. Quines ganes!", "Caminarem sota les estrelles i arribarem amb el sol.", "Un riu de llanternes pujant cap a Lluc. Allà serem."],
+    "en": ["The march is at night. My eyes are getting used to it.", "Picture it: head lamps on, stars above, Lluc at dawn.", "At night the asphalt shines under the moon. I cannot wait!", "We will walk under the stars and arrive with the sun.", "A river of lamps climbing to Lluc. We will be there."]
+  },
+  "march": {
+    "es": ["¡Esta es la noche! Un pie y luego el otro.", "Mira arriba: las estrellas también van a Lluc.", "Poco a poco, que la noche es larga y bonita.", "¡Qué ambiente! Somos un río de frontales.", "Cada pueblo que pasamos es una fiesta. ¡Seguimos!", "Tú caminas, yo te animo. ¡Lluc nos espera al amanecer!"],
+    "ca": ["Aquesta és la nit! Un peu i després l'altre.", "Mira amunt: les estrelles també van a Lluc.", "A poc a poc, que la nit és llarga i bonica.", "Quin ambient! Som un riu de frontals.", "Cada poble que passam és una festa. Endavant!", "Tu camines, jo t'animo. Lluc ens espera a l'alba!"],
+    "en": ["This is the night! One foot, then the other.", "Look up: the stars are heading to Lluc too.", "Slowly does it. The night is long and lovely.", "What a buzz! We are a river of head lamps.", "Every town we pass is a party. Onwards!", "You walk, I cheer. Lluc is waiting at dawn!"]
+  },
+  "lluc": {
+    "es": ["¡Lluc! Lo hemos conseguido. Mira qué amanecer.", "De Palma a Lluc, paso a paso. ¡Qué orgullo de suelas!", "Sale el sol y nosotros llegamos. ¡Medalla al cuello!", "Toda la noche caminando y aquí estamos. ¡Me descalzo de alegría!"],
+    "ca": ["Lluc! Ho hem aconseguit. Mira quina sortida de sol.", "De Palma a Lluc, passa a passa. Quin orgull de soles!", "Surt el sol i nosaltres arribam. Medalla al coll!", "Tota la nit caminant i aquí som. Em descalço d'alegria!"],
+    "en": ["Lluc! We made it. Look at that sunrise.", "Palma to Lluc, step by step. My soles are so proud!", "The sun comes up and so do we. Medal on!", "All night on our feet, and here we are. Pure joy!"]
   },
   "secret": {
-    "es": ["¡Me has encontrado el botón secreto de las burbujas!", "¡Para, para, que me mareo!", "Shhh, en este laboratorio hay más secretos."],
-    "ca": ["M'has trobat el botó secret de les bombolles!", "Para, para, que em marejo!", "Xxt, en aquest laboratori hi ha més secrets."],
-    "en": ["You found my secret bubble button!", "Stop, stop, I am getting dizzy!", "Shhh, this lab has more secrets."]
+    "es": ["¡Me has encontrado el cordón secreto!", "¡Para, para, que me mareo y me desato!", "Chist, en esta bota caben más secretos."],
+    "ca": ["M'has trobat el cordó secret!", "Para, para, que em marejo i em descordo!", "Xxt, dins aquesta bota hi caben més secrets."],
+    "en": ["You found my secret lace!", "Stop, stop, I am dizzy and coming undone!", "Shhh, this boot holds more secrets."]
   }
 }

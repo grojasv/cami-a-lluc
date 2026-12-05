@@ -115,6 +115,15 @@ Same number of lines per language; 12 words at most, no emoji, symbols or digits
 | `walks` | `[{ "id": 1, "d": "2026-12-05", "km": 5.2 }]`, ids never reused |
 | `stamps` | `{ "pontdinca": "2026-12-12" }`: the day each training stop was first reached (kept when a walk is deleted) |
 | `marchLog` | `{ "consell": "2027-08-08T02:10" }`: the stops tapped on the night |
+| `walkId` | the last walk id given, so ids are never reused even after a delete |
+| `since` | the day the app was first opened (for the mood before any walk) |
+
+Clarifications from building the screens:
+- Where Petja stands and the gear it wears come from the walks (the longest one), so deleting the longest walk moves Petja back and
+  takes off that gear; the stamps in `stamps` stay inked.
+- Palma is the starting point: its stamp, like Coll and Lluc, is inked only on the night (`marchLog`), never by training.
+- The walk share card shows the km as the big value with "hoy" (or the date) as its label; the town card shows the town's km from Palma.
+- `?today=YYYY-MM-DD` fixes the day for tests and screenshots, on localhost and 127.0.0.1 only.
 
 ## Shell
 Shared with every RV Labs app: see the [RV Labs conventions](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md).

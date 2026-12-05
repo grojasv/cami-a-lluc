@@ -1,7 +1,8 @@
 // The app in a real browser (Google Chrome through playwright-core): node scripts/test-browser.mjs
 // Needs `npm install` once (dev tooling only: the app itself has no dependencies) and Google Chrome.
 // Covers: the intro (plays, never flashes the hub, a tap skips it, no replay, ?intro, reduced motion), the language
-// switch, the example feature, the footer, What's new, mute and install help, the update flow and offline, and the
+// switch, the screens (home with the route, the log sheet, the result, share cards, the Pasagüell), persistence, the footer,
+// What's new, mute and install help, the kit (costumes, backup, secrets, sound, share), the update flow and offline, and the
 // smallest supported screen (docs/CONVENTIONS.md § 10): nothing cut off at 360×640, 390×844, 412×915 and in landscape
 // 640×360 and 844×390, light and dark; the main action on screen without scrolling at 360×640; text at 130 % on 360×640
 // and 160 % on 390×844. Any page error fails the test.
@@ -91,22 +92,49 @@ async function clearOfNav(page, where) {
 }
 const SHELL = ['.top', '.brand', '.langs', '#muteBtn', '.foot .ver', '.nav a'];
 
+// ---------- the app's own: a fixed day (?today=, honoured on localhost only), walks, the screens ----------
+const DAY = '2026-12-05'; // a Saturday, 245 days before the march
+const on = (day = DAY, hash = '') => `${URL_}?today=${day}${hash}`;
+const W = (...pairs) => pairs.map(([d, km], i) => ({ id: i + 1, d, km }));
+// Opens the log sheet, types the km (and another day), saves, and waits for the result screen.
+async function logWalk(page, km, { day, wait = true } = {}) {
+  await page.locator('#logBtn').click();
+  await page.locator('#kmIn').fill(String(km));
+  if (day) { await page.locator('#otherDay').click(); await page.locator('#dayIn').fill(day); await page.locator('#dayIn').dispatchEvent('change'); }
+  await page.locator('#saveBtn').click();
+  await page.locator('.result').waitFor();
+  if (wait) await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 }); // the celebration is over
+}
+const MID = { walks: W(['2027-02-01', 5], ['2027-02-06', 14], ['2027-02-08', 6], ['2027-02-15', 7]), walkId: 4, stamps: { pontdinca: '2027-02-06', figueral: '2027-02-06', santamaria: '2027-02-06' } };
+
 // ---------- the smallest supported screen (docs/CONVENTIONS.md § 10) ----------
 // The floor is 360×640 in portrait and 640×360 in landscape; 390×844 and 412×915 are the common phones. Below the floor nothing is tested.
 const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
-async function everyScreen(page) { // hub, lab with a result, What's new, changelog: nothing cut off, nothing sideways
-  await hub(page);
-  await fits(page, [...SHELL, '.hero', '.mascot', '.bubble', '.lab-card', '.lab-card .btn', '#installBtn'], 'hub');
-  await clearOfNav(page, 'hub');
-  await page.locator('.nav a[href="#/lab"]').click();
-  await page.locator('.elements').waitFor();
-  await page.locator('[data-act=pick][data-id=earth]').click();
-  await page.locator('[data-act=pick][data-id=air]').click();
-  await page.locator('#mixBtn').click();
-  await page.locator('#result').waitFor();
-  await fits(page, [...SHELL, '.bench', '.slot', '.element', '#mixBtn', '#result', '.found li', '.toast'], 'lab after a mix');
-  await clearOfNav(page, 'lab');
-  await page.goto(`${URL_}#/news`);
+async function everyScreen(page) { // home, the log sheet, the result with new towns, the Pasagüell, What's new, changelog
+  await hub(page, on());
+  await fits(page, [...SHELL, '.hero', '.bubble', '.route-card', '.count-pill', '.walker', '.rl', '.where', '.where-title', '.week', '.week-state', '#logBtn', '#installBtn'], 'home');
+  await clearOfNav(page, 'home');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('#logBtn').click();
+  await page.locator('#kmIn').waitFor();
+  await page.locator('#otherDay').click();
+  await fits(page, ['.kit-sheet', '.kit-sheet-head h2', '.km-row', '.km-step', '.km-box', '.chip', '#otherDay', '.day-pick', '#saveBtn'], 'log sheet');
+  await page.locator('#kmIn').fill('14');
+  await page.locator('#saveBtn').click();
+  await page.locator('.result').waitFor();
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
+  await fits(page, [...SHELL, '.bubble', '.route-card', '.dl', '.new-stamp', '.new-stamp figcaption', '#shareBtn', '#doneBtn'], 'result');
+  await clearOfNav(page, 'result');
+  await page.locator('#doneBtn').click();
+  await page.locator('.where').waitFor();
+  await fits(page, [...SHELL, '.where-title', '.week', '.streak', '#logBtn'], 'home with a town and a streak');
+  await page.locator('.nav a[href="#/pass"]').click();
+  await page.locator('.pass-stamps').waitFor();
+  await fits(page, [...SHELL, '.pass-petja', '.gear li', '.gear-todo li', '.pass-stamp', '.totals li', '.walk-row', '.walk-del'], 'Pasagüell');
+  await page.locator('.walk-del').first().click();
+  await fits(page, ['.walk-ask', '[data-act=delYes]', '[data-act=delNo]'], 'Pasagüell, asking before a delete');
+  await clearOfNav(page, 'Pasagüell');
+  await page.goto(on(DAY, '#/news'));
   await fits(page, [...SHELL, '.news li', '.news p'], 'What\'s new');
   await page.locator('a[href="#/changelog"]').click();
   await page.locator('#clog h3').first().waitFor();
@@ -121,18 +149,28 @@ async function onScreen(page, sel, where) {
   assert.ok(r.scrolled === 0 && r.top >= 0 && r.bottom <= r.limit + 1, `${where}: ${sel} is not on screen without scrolling (${Math.round(r.top)} to ${Math.round(r.bottom)}, visible to ${Math.round(r.limit)})`);
 }
 for (const [width, height] of SIZES) for (const dark of [false, true]) {
-  await test('screens fit: hub, lab with a result, What\'s new, changelog', { width, height, dark }, everyScreen);
+  await test('screens fit: home, log sheet, result, Pasagüell, What\'s new, changelog', { width, height, dark }, everyScreen);
 }
 await test('text at 130 % on the floor: screens fit', { width: 360, height: 640, text: 130 }, everyScreen);
 await test('text at 160 % on 390×844: screens fit', { width: 390, height: 844, text: 160 }, everyScreen);
-await test('one screen at the floor: the hub\'s and the lab\'s main action show without scrolling', { width: 360, height: 640 }, async (page) => {
-  await hub(page);
-  await onScreen(page, '.lab-card .btn', 'hub');
-  await page.goto(`${URL_}#/lab`);
-  await page.locator('.elements').waitFor();
-  for (const id of ['earth', 'air']) await page.locator(`[data-act=pick][data-id=${id}]`).click();
-  await page.evaluate(() => scrollTo(0, 0));
-  await onScreen(page, '#mixBtn', 'lab');
+for (const lang of ['es', 'ca', 'en']) {
+  await test(`one screen at the floor (${lang}): home's button shows without scrolling, first open and mid-way`, { width: 360, height: 640, setup: { lang } }, async (page) => {
+    await hub(page, on());
+    await onScreen(page, '#logBtn', 'home, first open');
+    await page.evaluate(([id, s]) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(`${id}.${k}`, JSON.stringify(v)); }, [STORE, MID]);
+    await page.goto(on('2027-02-17'));
+    await page.locator('.where').waitFor();
+    assert.match(await page.locator('.where-title').innerText(), /Santa Maria del Camí/);
+    await onScreen(page, '#logBtn', 'home with Santa Maria del Camí, the longest name');
+    await onScreen(page, '.week .bar', 'home: the week');
+  });
+}
+await test('landscape 640×360: home in two columns, the button reachable, nothing sideways', { width: 640, height: 360 }, async (page) => {
+  await hub(page, on());
+  const [hero, where] = await Promise.all([page.locator('.hero').boundingBox(), page.locator('.where').boundingBox()]);
+  assert.ok(where.x > hero.x + hero.width - 2, 'the route on the left, the rest on the right');
+  await page.locator('#logBtn').click();
+  await page.locator('#kmIn').waitFor();
 });
 
 // ---------- the intro ----------
@@ -153,73 +191,314 @@ await test('intro: plays with no flash of the hub, a tap skips it, no replay, ?i
   await page.locator('#intro').waitFor();
   assert.ok(await playing(page), '?intro forces the intro');
   await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 3000 }); // it ends by itself, in about 2 s
-  await page.locator('.lab-card').click(); // the hub works after the intro: nothing left on top of it
-  await page.locator('.elements').waitFor();
+  await page.locator('#logBtn').click(); // the hub works after the intro: nothing left on top of it
+  await page.locator('#kmIn').waitFor();
 });
 await test('intro: never on a deep link', {}, async (page) => {
-  await page.goto(`${URL_}#/lab`);
-  await page.locator('.elements').waitFor();
+  await page.goto(`${URL_}#/pass`);
+  await page.locator('.pass-stamps').waitFor();
   assert.ok(!(await playing(page)) && !(await page.locator('#intro').count()), 'no intro outside the hub');
 });
-await test('reduced motion: no intro even with ?intro, no bursts', { motion: 'reduce' }, async (page) => {
-  await page.goto(`${URL_}?intro`);
+await test('reduced motion: no intro even with ?intro; the result is there at once: Petja arrived, stamps on, no bursts', { motion: 'reduce' }, async (page) => {
+  await page.goto(`${on()}&intro`);
   await page.locator('.hero').waitFor();
   assert.ok(!(await playing(page)) && !(await page.locator('#intro').count()), 'no intro with reduced motion');
-  await page.goto(`${URL_}#/lab`);
-  for (const id of ['water', 'water']) await page.locator(`[data-act=pick][data-id=${id}]`).click();
-  await page.locator('#mixBtn').click();
-  await page.locator('#result').waitFor();
+  await logWalk(page, 14, { wait: false });
+  assert.equal(await page.locator('.pending').count(), 0, 'nothing waits to appear');
+  assert.equal(await page.locator('.new-stamp.worn').count(), 3, 'every stamp and its gear at once');
+  assert.ok(await page.locator('#walker svg.pose-cheer').count(), 'Petja has arrived');
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 3000 });
   assert.equal(await page.locator('.fx-bubble, .fx-star').count(), 0, 'no burst with reduced motion');
 });
 
 // ---------- languages ----------
 await test('languages: ES from the phone, EN and CA by tap, remembered', {}, async (page) => {
-  await hub(page);
+  await hub(page, on());
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'Spanish from the phone\'s language');
-  assert.equal((await page.locator('.nav a').first().innerText()).trim().split('\n').pop(), 'Inicio');
+  assert.equal((await page.locator('.nav a').first().innerText()).trim().split('\n').pop(), 'Camí');
+  assert.match(await page.locator('.where-title').innerText(), /Estás en Palma, en la Plaça Güell/);
+  assert.match(await page.locator('#logBtn').innerText(), /He caminado hoy/);
   await page.locator('.langs [data-lang=en]').click();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
-  assert.match(await page.locator('.nav').innerText(), /Home[\s\S]*Lab/);
-  assert.match(await page.locator('.lab-card').innerText(), /Discovered: 0 of 10/);
+  assert.match(await page.locator('.nav').innerText(), /Camí[\s\S]*Pasagüell/);
+  assert.match(await page.locator('.where-title').innerText(), /You are in Palma/);
+  assert.match(await page.locator('.where-next').innerText(), /First town: Pont d'Inca\. A 4 km walk gets you there\. No rush: around Saturday 19 December\./);
+  assert.match(await page.locator('.count-pill').innerText(), /245 days to go/);
   assert.equal(await page.locator('.langs [data-lang=en]').getAttribute('aria-pressed'), 'true');
   await page.reload();
   await page.locator('.hero').waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the choice is remembered');
   await page.locator('.langs [data-lang=ca]').click();
-  assert.match(await page.locator('.lab-card').innerText(), /Descoberts: 0 de 10/);
+  assert.match(await page.locator('.where-title').innerText(), /Ets a Palma/);
+  assert.match(await page.locator('#logBtn').innerText(), /Avui he caminat/);
+  assert.match(await page.locator('.count-pill').innerText(), /Falten 245 dies/);
   assert.equal(await stored(page, 'lang'), 'ca');
+  await logWalk(page, 14);
+  assert.match(await page.locator('.dl-route').innerText(), /Has arribat a Santa Maria del Camí! 3 segells de cop\./, 'the result in Catalan, the town untranslated');
+  assert.match(await page.locator('.new-stamps').innerText(), /En Petja estrena una llanterna frontal/);
 });
 
-// ---------- the example feature ----------
-await test('lab: pick, mix, discover, saved, the mascot speaks, an effect plays, restart', {}, async (page) => {
-  await hub(page);
-  await page.locator('.langs [data-lang=en]').click();
-  await page.locator('.nav a[href="#/lab"]').click();
-  assert.ok(await page.locator('#mixBtn').isDisabled(), 'Mix waits for two elements');
-  await page.locator('[data-act=pick][data-id=water]').click();
-  await page.locator('[data-act=pick][data-id=fire]').click();
-  assert.match(await page.locator('.slot').first().getAttribute('aria-label'), /Slot 1: Water/);
-  await page.locator('#mixBtn').click();
-  assert.match(await page.locator('#result').innerText(), /Steam/);
-  assert.ok(await page.locator('.fx-bubble').count() > 0, 'bubbles burst from a new discovery');
-  assert.match(await page.locator('#toast').innerText(), /Steam/, 'Petja says a line with the result');
-  assert.deepEqual(await stored(page, 'found'), ['steam'], 'saved under the app\'s prefix');
-  assert.match(await page.locator('.sec').innerText(), /1 of 10/);
-  await page.locator('[data-act=pick][data-id=fire]').click(); // the other order is the same mix
-  await page.locator('[data-act=pick][data-id=water]').click();
-  await page.locator('#mixBtn').click();
-  assert.deepEqual(await stored(page, 'found'), ['steam'], 'a mix found twice counts once');
-  await page.locator('[data-act=pick][data-id=air]').click(); // a tap on a full slot empties it
-  await page.locator('.slot').first().click();
-  assert.equal(await page.locator('.slot.full').count(), 0);
+// ---------- home ----------
+await test('home: a first open is Petja in Palma, the countdown, the week not started, and the button', {}, async (page) => {
+  await hub(page, on());
+  assert.match(await page.locator('.count-pill').innerText(), /Faltan 245 días/);
+  assert.match(await page.locator('.where-next').innerText(), /Primer pueblo: Pont d'Inca\. Llegas con una caminata de 4 km\. Sin prisa: hacia el sábado, 19 de diciembre\./);
+  assert.match(await page.locator('.week-state').innerText(), /Por empezar/);
+  assert.equal(await page.locator('.streak').count(), 0, 'no streak yet: no flame');
+  assert.equal(await page.locator('.week .bar i').evaluate((e) => e.getBoundingClientRect().width), 0, 'an empty bar');
+  assert.ok(!/\d/.test(await page.locator('.week').innerText()), 'the week shows no numbers');
+  const [x, start] = await page.evaluate(() => [document.querySelector('#heroMascot').style.getPropertyValue('--x'), App.walk.at(0).x]);
+  assert.equal(parseFloat(x), start, 'Petja stands at the start');
+  assert.ok(await page.locator('#heroMascot svg.pose-stretch').count(), 'ready for a first walk: stretching');
+  assert.equal(await page.locator('#heroMascot .mascot-gear').count(), 0, 'no gear yet');
+  assert.equal(await page.locator('.rl.on').innerText(), 'Palma');
+  assert.equal(await stored(page, 'since'), DAY, 'the first open is remembered (Petja gets sleepy a week after it)');
+});
+await test('home: Petja stands on the line, wears its gear, and its pose follows the mood (sleepy after days with no walk)', { setup: MID }, async (page) => {
+  await hub(page, on('2027-02-27'));
+  assert.ok(await page.locator('#heroMascot svg.pose-sleepy').count(), 'twelve days with no walk: sleepy');
+  assert.deepEqual(await page.locator('#heroMascot .mascot-gear').evaluateAll((els) => [...new Set(els.flatMap((e) => [...e.classList].filter((c) => /^mascot-gear-/.test(c))))].sort()),
+    ['mascot-gear-lamp', 'mascot-gear-socks'], 'the gear of three towns (the bright laces are the laces themselves)');
+  // the feet on the line: the sole's bottom is within a few pixels of the line under Petja's middle
+  const gap = await page.evaluate(() => {
+    const w = document.getElementById('heroMascot'), chart = document.querySelector('.chart').getBoundingClientRect(), b = w.querySelector('svg').getBoundingClientRect();
+    const k = Math.min(14, 35), p = App.walk.at(k);
+    return Math.abs(b.top + b.height * (206 / 220) - (chart.top + (chart.height * p.y) / 100));
+  });
+  assert.ok(gap < 4, `Petja stands on the line (${gap.toFixed(1)}px off)`);
+  await hub(page, on('2027-02-16'));
+  assert.ok(await page.locator('#heroMascot svg.pose-idle').count(), 'walked yesterday: fresh and calm');
+  assert.match(await page.locator('.week-state').innerText(), /Semana empezada/, '7 km of 18: under half, in words');
+  assert.match(await page.locator('.where-next').innerText(), /Siguiente pueblo: Consell\. Llegas con una caminata de 17 km\. Sin prisa: hacia el sábado, 13 de marzo\./);
+  await hub(page, on('2027-04-03'));
+  assert.match(await page.locator('.where-next').innerText(), /hacia el sábado, 17 de abril/, 'a target date gone by quietly becomes a later Saturday');
+});
+await test('home: before the first walk Petja talks when tapped, with a line for the moment', {}, async (page) => {
+  await hub(page, on());
+  const before = await page.locator('#bubble').innerText();
+  await page.locator('#heroMascot').click();
+  await page.waitForTimeout(50);
+  const after = await page.locator('#bubble').innerText();
+  assert.notEqual(after, before, 'a tap on Petja gets a new line');
+  assert.ok(after.length > 3 && !/^(near|ready|poke|night|streak)$/.test(after), `a real line, not a pool name (${after})`);
+});
+await test('home: the march night does not break it; after Caimari the last stretch is the real night', { setup: { walks: W(['2027-07-01', 36]), walkId: 1 } }, async (page) => {
+  await hub(page, on('2027-08-07'));
+  assert.match(await page.locator('.count-pill').innerText(), /¡La marcha es hoy!/);
+  assert.match(await page.locator('.where-next').innerText(), /solo queda la noche de verdad/);
+  await hub(page, on('2027-08-20'));
+  assert.ok(await page.locator('.count-pill').innerText());
+});
+
+// ---------- logging a walk ----------
+await test('log: 3 km on a first open: the week moves, the town does not; the line says so', {}, async (page) => {
+  await hub(page, on());
+  await logWalk(page, 3);
+  assert.deepEqual(await stored(page, 'walks'), [{ id: 1, d: DAY, km: 3 }]);
+  assert.equal(await stored(page, 'walkId'), 1);
+  assert.match(await page.locator('.dl-week').innerText(), /Suma a tu semana\./);
+  assert.match(await page.locator('.dl-route').innerText(), /Sigues en Palma\. Para Pont d'Inca hace falta una de 4 km\./);
+  assert.equal(await page.locator('.new-stamp').count(), 0, 'no stamp');
+  await page.locator('#doneBtn').click();
+  await page.locator('.where').waitFor();
+  assert.match(await page.locator('.week-state').innerText(), /Semana empezada/, '3 of 8: the bar fills, in words');
+  await page.waitForFunction(() => document.querySelector('.week .bar i').getBoundingClientRect().width > 10, null, { timeout: 3000 }); // the bar fills
+  assert.match(await page.locator('.where-title').innerText(), /Estás en Palma/, 'the town has not');
+});
+await test('log: a first walk of 14 km gives three stamps at once, the gear in words, Santa Maria del Camí; a later 5 km moves only the week', {}, async (page) => {
+  await hub(page, on());
+  await page.locator('#logBtn').click();
+  await page.locator('#kmIn').fill('14');
+  await page.locator('#saveBtn').click();
+  await page.locator('.result').waitFor();
+  assert.ok(await page.evaluate(() => Kit.update.isBusy()), 'busy while Petja walks: an update waits');
+  assert.ok(await page.locator('#walker svg.pose-walk').count(), 'Petja walks the stretch');
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
+  assert.ok(await page.locator('#walker svg.pose-cheer').count(), 'and arrives');
+  assert.match(await page.locator('.dl-route').innerText(), /¡Has llegado a Santa Maria del Camí! 3 sellos de golpe\./);
+  assert.match(await page.locator('.dl-week').innerText(), /¡Semana ganada! Racha de 1\./);
+  assert.equal(await page.locator('.new-stamp.worn').count(), 3, 'three stamps, each with its gear');
+  const gear = await page.locator('.new-stamp figcaption').allInnerTexts();
+  assert.deepEqual(gear.map((g) => g.replace(/^\S+\s/, '')), ['Petja estrena unos cordones de colores.', 'Petja estrena unos calcetines de rayas.', 'Petja estrena una linterna frontal.']);
+  assert.ok(await page.locator('#walker .mascot-gear-lamp').count(), 'Petja wears the lamp at the end');
+  assert.deepEqual(await stored(page, 'stamps'), { pontdinca: DAY, figueral: DAY, santamaria: DAY });
+  assert.ok((await page.locator('#bubble').innerText()).length > 3, 'Petja says a line');
+  await page.locator('#doneBtn').click();
+  await page.locator('.where').waitFor();
+  assert.match(await page.locator('.where-title').innerText(), /Has llegado a Santa Maria del Camí/);
+  assert.match(await page.locator('.streak').innerText(), /🔥 1 semana/);
+  assert.ok(await page.locator('#heroMascot .mascot-gear-lamp').count(), 'home: Petja wears it too');
+  await logWalk(page, 5, { day: '2026-12-04' });
+  assert.match(await page.locator('.dl-route').innerText(), /Sigues en Santa Maria del Camí\. Para Consell hace falta una de 17 km\./);
+  assert.match(await page.locator('.dl-week').innerText(), /Suma a tu semana\./);
+  assert.equal(await page.locator('.new-stamp').count(), 0);
+});
+await test('log: the +/− buttons and chips, a typed "12,5", a bad value says so and saves nothing', {}, async (page) => {
+  await hub(page, on());
+  await page.locator('#logBtn').click();
+  const km = page.locator('#kmIn');
+  assert.equal(await km.inputValue(), '5', 'five to start with');
+  await page.locator('.km-step[data-step="0.5"]').click();
+  assert.equal(await km.inputValue(), '5,5', 'half a km more, with a comma in Spanish');
+  await page.locator('.km-step[data-step="-0.5"]').click();
+  await page.locator('.km-step[data-step="-0.5"]').click();
+  assert.equal(await km.inputValue(), '4,5');
+  await page.locator('.chip[data-km="10"]').click();
+  assert.equal(await km.inputValue(), '10');
+  assert.equal(await page.locator('.chip[data-km="10"]').getAttribute('aria-pressed'), 'true');
+  await km.fill('abc');
+  await page.locator('#saveBtn').click();
+  assert.match(await page.locator('#kmMsg').innerText(), /entre 0,1 y 60 km/);
+  assert.equal(await stored(page, 'walks'), null, 'nothing saved');
+  await km.fill('12,5');
+  await page.locator('#saveBtn').click();
+  await page.locator('.result').waitFor();
+  assert.deepEqual((await stored(page, 'walks')).map((w) => w.km), [12.5]);
+  await page.locator('#doneBtn').click();
+  await page.locator('#logBtn').click();
+  assert.equal(await page.locator('#kmIn').inputValue(), '12,5', 'the next sheet starts from the last walk');
+});
+await test('log: another day, never a future one', {}, async (page) => {
+  await hub(page, on());
+  await page.locator('#logBtn').click();
+  await page.locator('#otherDay').click();
+  assert.equal(await page.locator('#dayIn').getAttribute('max'), DAY, 'the picker stops at today');
+  await page.locator('#dayIn').fill('2026-12-06');
+  await page.locator('#dayIn').dispatchEvent('change');
+  await page.locator('#saveBtn').click();
+  assert.match(await page.locator('#kmMsg').innerText(), /hoy o un día pasado/);
+  assert.equal(await stored(page, 'walks'), null);
+  await page.locator('#dayIn').fill('2026-11-28');
+  await page.locator('#dayIn').dispatchEvent('change');
+  assert.match(await page.locator('#dayNow').innerText(), /28/);
+  await page.locator('#saveBtn').click();
+  await page.locator('.result').waitFor();
+  assert.deepEqual(await stored(page, 'walks'), [{ id: 1, d: '2026-11-28', km: 5 }]);
+  assert.match(await page.locator('.dl-week').innerText(), /Suma a la semana del 23 de noviembre\./, 'a walk of an earlier week says which');
+});
+await test('log: Escape and the back button close the sheet; back from the result goes home', {}, async (page) => {
+  await hub(page, on());
+  await page.locator('#logBtn').click();
+  await page.locator('#kmIn').waitFor();
+  assert.ok(await page.locator('#kmIn').evaluate((e) => !!e.closest('dialog[open]')), 'a modal dialog');
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
+  await page.locator('#logBtn').click();
+  await page.locator('#kmIn').waitFor();
+  await page.goBack();
+  await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => location.hash), '', 'still home');
+  await page.locator('.where').waitFor();
+  await logWalk(page, 2, { wait: false });
+  assert.equal(await page.evaluate(() => location.hash), '#/done');
+  await page.goBack();
+  await page.locator('.where').waitFor();
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 2000 }); // leaving mid-celebration frees the app
+});
+
+// ---------- share cards ----------
+await test('share: after a walk the card opens; no name, where Petja is, the days left, a dare and the address', {}, async (page) => {
+  await page.addInitScript(() => {
+    delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    window.__copied = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
+  });
+  await hub(page, on());
+  await logWalk(page, 3);
+  await page.locator('#shareBtn').click();
+  await page.locator('.kit-sh-img').waitFor();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
+  assert.equal(dl.suggestedFilename(), 'cami-a-lluc-share.png');
+  await page.locator('.kit-sh-msg:not([hidden])').waitFor();
+  assert.equal((await page.evaluate(() => window.__copied))[0],
+    'Entrenando para ir a Lluc: 3 km hoy\nPetja sale de Palma. Primer pueblo: Pont d\'Inca.\nFaltan 245 días para la marcha.\n¿Y tú, hasta dónde llegas?\nEntrena tú también con Petja: https://grojasv.github.io/cami-a-lluc/');
+  await page.keyboard.press('Escape');
+  await page.locator('#doneBtn').click();
+  await logWalk(page, 8.4);
+  await page.locator('#shareBtn').click();
+  await page.locator('.kit-sh-img').waitFor();
+  await page.locator('.kit-sh-save').click();
+  await page.waitForFunction(() => window.__copied.length === 2, null, { timeout: 3000 });
+  assert.match((await page.evaluate(() => window.__copied))[1], /^He llegado a Es Figueral: 8 km\nPetja estrena unos calcetines de rayas\./, 'a town reached: its own card');
+});
+await test('share: the card is drawn with Petja\'s gear and a stamp, in the night colours', {}, async (page) => {
+  await hub(page, on());
+  const r = await page.evaluate(async () => {
+    const s = App.walk.scene({ k: 13, gear: ['laces', 'socks', 'lamp'], stamp: { stop: App.data.route.stops[3], day: '2026-12-05' } });
+    const c = await Kit.share.card({ title: 'x', value: '13 km', mascot: s, theme: 'light', colors: { bg: '#0b1437', ink: '#f3f5ff', accent: '#ffd75e' } });
+    const bmp = await createImageBitmap(c.blob), cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
+    cv.getContext('2d').drawImage(bmp, 0, 0);
+    return { svg: s, bg: Array.from(cv.getContext('2d').getImageData(4, 600, 1, 1).data.slice(0, 3)).join(), mascot: !!c.layout.mascot };
+  });
+  assert.ok(r.svg.includes('mascot-gear-lamp') && r.svg.includes('Santa Maria'), 'Petja wears the lamp, the stamp names the town');
+  assert.equal(r.bg, '11,20,55', 'night blue');
+  assert.ok(r.mascot, 'the picture is on the card');
+});
+
+// ---------- the Pasagüell ----------
+await test('pass: stamps inked with their day, the others dashed with km, the night ones marked; gear in words; totals; delete asks, keeps the stamps', { setup: MID }, async (page) => {
+  await page.goto(on('2027-02-17', '#/pass'));
+  await page.locator('.pass-stamps').waitFor();
+  assert.equal(await page.locator('.pass-stamp').count(), 11, 'eleven stamps');
+  assert.equal(await page.locator('.pass-stamp.on').count(), 3, 'three inked');
+  assert.match(await page.locator('.pass-stamp.on').first().locator('[aria-label]').getAttribute('aria-label'), /Pont d'Inca: sellado el sábado, 6 de febrero/);
+  assert.equal(await page.locator('.pass-stamp.night').count(), 3, 'Palma, Coll and Lluc: the night of the walk');
+  assert.match(await page.locator('.pass-stamp.night').last().innerText(), /la noche de\s*la marcha/);
+  assert.match(await page.locator('.pass-stamp.off').first().innerText(), /Consell[\s\S]*17 km/);
+  assert.match(await page.locator('.gear.on').innerText(), /Cordones de colores[\s\S]*Calcetines de rayas[\s\S]*Linterna frontal/);
+  assert.match(await page.locator('.gear.todo').innerText(), /Gorra en Consell/);
+  assert.ok(await page.locator('.pass-mascot .mascot-gear-lamp').count(), 'Petja wears everything earned');
+  assert.deepEqual(await page.locator('.totals b').allInnerTexts(), ['4', '32', '14 km', '0']);
+  assert.deepEqual(await page.locator('.walk-km').allInnerTexts(), ['7 km', '6 km', '14 km', '5 km'], 'newest first');
+  await page.locator('.walk-row[data-id="2"] .walk-del').click();
+  assert.match(await page.locator('.walk-ask').innerText(), /Los sellos se quedan/);
+  await page.locator('[data-act=delNo]').click();
+  assert.equal(await page.locator('.walk-row').count(), 4, 'no: nothing deleted');
+  await page.locator('.walk-row[data-id="2"] .walk-del').click();
+  await page.locator('[data-act=delYes]').click();
+  assert.equal(await page.locator('.walk-row').count(), 3);
+  assert.match(await page.locator('#toast').innerText(), /Los sellos siguen en su sitio/);
+  assert.equal(await page.locator('.pass-stamp.on').count(), 3, 'the stamps stay');
+  assert.deepEqual(Object.keys(await stored(page, 'stamps')).sort(), ['figueral', 'pontdinca', 'santamaria']);
+  assert.deepEqual((await stored(page, 'walks')).map((w) => w.id), [1, 3, 4]);
   await page.reload();
-  await page.locator('.found').waitFor();
-  assert.equal(await page.locator('.found li.on').count(), 1, 'a reload keeps the discovery');
-  await page.goto(URL_);
-  assert.match(await page.locator('.lab-card').innerText(), /1 of 10/, 'the hub card shows the progress');
-  await page.goto(`${URL_}#/lab`);
-  await page.locator('[data-act=restart]').click();
-  assert.equal(await stored(page, 'found'), null, 'start again clears it');
+  await page.locator('.pass-stamps').waitFor();
+  assert.equal(await page.locator('.walk-row').count(), 3, 'kept after a reload');
+  await page.locator('.nav a[href="#/"]').click();
+  assert.match(await page.locator('.where-title').innerText(), /Pont d'Inca/, 'home follows the walks that are left (the longest is 7 km now)');
+  await logWalk(page, 3);
+  assert.equal(await stored(page, 'walkId'), 5, 'a deleted id is never given again');
+});
+await test('pass: an empty passport invites the first walk; an inked stamp opens its card', {}, async (page) => {
+  await page.goto(on(DAY, '#/pass'));
+  await page.locator('.no-walks').waitFor();
+  assert.equal(await page.locator('.pass-stamp.on').count(), 0);
+  await page.locator('.nav a[href="#/"]').click();
+  await logWalk(page, 4.2);
+  await page.goto(on(DAY, '#/pass'));
+  await page.locator('.stamp-btn').click();
+  await page.locator('.kit-sh-img').waitFor();
+});
+
+// ---------- persistence ----------
+await test('persistence: walks, stamps and the town survive a reload and a new visit', {}, async (page, ctx) => {
+  await hub(page, on());
+  await logWalk(page, 9);
+  await page.reload();
+  await page.locator('.result, .where').first().waitFor();
+  await page.goto(on());
+  assert.match(await page.locator('.where-title').innerText(), /Es Figueral/);
+  const page2 = await ctx.newPage();
+  await page2.goto(on());
+  await page2.locator('.where').waitFor();
+  assert.match(await page2.locator('.where-title').innerText(), /Es Figueral/, 'another tab sees the same');
+  assert.deepEqual(Object.keys(await stored(page2, 'stamps')).sort(), ['figueral', 'pontdinca']);
+});
+await test('?today is honoured only on localhost', {}, async (page) => {
+  const src = readFileSync(join(ROOT, 'walk.js'), 'utf8');
+  assert.match(src, /LOCAL = \/\^\(localhost\|127\\\.0\\\.0\\\.1\)\$\/\.test\(location\.hostname\)/);
+  await hub(page, on('2027-08-01'));
+  assert.match(await page.locator('.count-pill').innerText(), /Faltan 6 días/);
 });
 
 // ---------- the shell ----------
@@ -277,7 +556,7 @@ for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [640, 360
     await fits(page, ['.kit-sheet', '.kit-sheet-head h2', '.kit-bk-hint', '.kit-bk-export', '.kit-bk-import'], 'More sheet');
   });
 }
-await test('backup: export a file, change things, import it back: exactly restored; another app\'s file is refused', { setup: { found: ['sea', 'sun'], lang: 'en' } }, async (page) => {
+await test('backup: export a file, change things, import it back: exactly restored; another app\'s file is refused', { setup: { walks: W(['2026-12-01', 5], ['2026-12-03', 9.5]), walkId: 2, lang: 'en' } }, async (page) => {
   await hub(page);
   await page.locator('.kit-more-btn').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-bk-export').click()]);
@@ -285,10 +564,10 @@ await test('backup: export a file, change things, import it back: exactly restor
   const file = JSON.parse(readFileSync(await dl.path(), 'utf8'));
   assert.equal(file.app, ID);
   assert.equal(file.version, VERSION);
-  assert.deepEqual(file.data.found, ['sea', 'sun']);
+  assert.deepEqual(file.data.walks.map((w) => w.km), [5, 9.5]);
   assert.ok(!('backupAt' in file.data), 'the kit\'s own note is not in the file');
   assert.match(await page.locator('.kit-bk-last').innerText(), /Last copy/, 'the sheet says when');
-  await page.evaluate((id) => { localStorage.setItem(`${id}.found`, '["steam"]'); localStorage.setItem(`${id}.junk`, '1'); }, STORE);
+  await page.evaluate((id) => { localStorage.setItem(`${id}.walks`, '[{"id":1,"d":"2026-12-02","km":1}]'); localStorage.setItem(`${id}.junk`, '1'); }, STORE);
   const input = page.locator('.kit-bk-import input');
   await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...file, app: 'padel-score' })) });
   await page.locator('.kit-bk-msg').waitFor();
@@ -298,18 +577,18 @@ await test('backup: export a file, change things, import it back: exactly restor
   await input.setInputFiles({ name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.locator('.kit-bk-confirm').waitFor();
   const facts = await page.locator('.kit-bk-facts').innerText();
-  assert.match(facts, /Discovered: 2 of 10/, 'the app describes what the file holds');
+  assert.match(facts, /2 walks, 14\.5 km in all[\s\S]*Petja has reached Es Figueral/, 'the app describes what the file holds, in the player\'s words');
   assert.match(facts, /What is on this phone now is wiped and the copy takes its place/, 'the count line in plain words');
   await page.locator('.kit-bk-no').click(); // cancel changes nothing
-  assert.equal(await stored(page, 'found').then((x) => x.join()), 'steam');
+  assert.equal((await stored(page, 'walks')).length, 1, 'cancel changes nothing');
   await input.setInputFiles({ name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   const reloaded = page.waitForEvent('load');
   await page.locator('.kit-bk-yes').click();
   await reloaded;
   await page.locator('.hero').waitFor();
-  assert.deepEqual(await stored(page, 'found'), ['sea', 'sun'], 'restored');
+  assert.deepEqual((await stored(page, 'walks')).map((w) => w.km), [5, 9.5], 'restored');
   assert.equal(await stored(page, 'junk'), null, 'what the copy did not have is gone');
-  assert.match(await page.locator('.lab-card').innerText(), /2 of 10/);
+  assert.match(await page.locator('.where-title').innerText(), /Es Figueral/);
 });
 await test('secrets: five quick taps make Petja do something silly and say a secret line; the Konami code starts the party', {}, async (page) => {
   await hub(page);
@@ -319,10 +598,10 @@ await test('secrets: five quick taps make Petja do something silly and say a sec
   assert.ok(await page.evaluate(() => !!document.querySelector('#heroMascot.kit-spin, #heroMascot.kit-jump')), 'a silly move');
   for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
   await page.locator('.kit-party img').first().waitFor({ state: 'attached' });
-  assert.ok(await page.locator('.kit-party img').count() > 10, 'it rains Pips');
+  assert.ok(await page.locator('.kit-party img').count() > 10, 'it rains Petjas');
   assert.equal(await page.locator('.kit-party').evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'the party never takes a tap');
-  await page.locator('.lab-card .btn').click(); // the app works under it
-  await page.locator('.elements').waitFor();
+  await page.locator('.nav a[href="#/pass"]').click(); // the app works under it
+  await page.locator('.pass-stamps').waitFor();
 });
 await test('secrets: a long press on the version starts the party; never while busy', {}, async (page) => {
   await hub(page);
@@ -351,8 +630,8 @@ for (const dark of [false, true]) await test('secrets: with reduced motion nothi
 await test('intro: a held tap skips it and ends there: the button under the finger is not tapped', {}, async (page, ctx) => {
   await page.goto(URL_);
   await page.locator('#intro').waitFor();
-  await page.locator('.lab-card .btn').waitFor({ state: 'attached' });
-  const b = await page.locator('.lab-card .btn').boundingBox(); // laid out under the intro, hidden
+  await page.locator('#logBtn').waitFor({ state: 'attached' });
+  const b = await page.locator('#logBtn').boundingBox(); // laid out under the intro, hidden
   const at = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   const cdp = await ctx.newCDPSession(page); // a real finger: touch down, hold, lift
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
@@ -360,13 +639,13 @@ await test('intro: a held tap skips it and ends there: the button under the fing
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(500);
   assert.ok(!(await playing(page)), 'the tap skipped the intro');
-  assert.equal(await page.evaluate(() => location.hash), '', 'the lift did not open the Lab');
-  await page.locator('.lab-card .btn').click(); // and the next tap works as usual
-  await page.locator('.elements').waitFor();
+  assert.equal(await page.locator('dialog.kit-sheet').count(), 0, 'the lift did not open the log sheet');
+  await page.locator('#logBtn').click(); // and the next tap works as usual
+  await page.locator('#kmIn').waitFor();
 });
 await test('intro: a first open on a deep link does not use up the session: the hub still gets it', {}, async (page) => {
-  await page.goto(`${URL_}#/lab`);
-  await page.locator('.elements').waitFor();
+  await page.goto(`${URL_}#/pass`);
+  await page.locator('.pass-stamps').waitFor();
   assert.equal(await page.evaluate((id) => sessionStorage.getItem(`${id}.intro`), ID), null, 'not marked as played');
   await page.goto(URL_);
   await page.locator('#intro').waitFor();
@@ -550,19 +829,22 @@ await test('sound: nothing before the first tap; a tap on Petja plays his jingle
   assert.ok(Array.isArray(after.last) && after.last.length >= 3 && after.last.every((x) => x > 0), `vibrated with a pattern (${JSON.stringify(after.last)})`);
   assert.ok(await page.evaluate(() => Kit.sound.unlocked && Kit.sound.context.state === 'running'), 'the tap started the AudioContext');
   assert.ok(await page.evaluate(() => Kit.sound.left()) > 0, 'the voice knows how long to wait');
-  await page.locator('.nav a[href="#/lab"]').click();
+  await page.waitForTimeout(2600); // the jingle is over
+  await page.locator('.nav a[href="#/pass"]').click();
   const before = (await probe(page)).osc;
-  await page.locator('[data-act=pick][data-id=water]').click();
   await page.locator('.langs [data-lang=en]').click();
-  assert.equal((await probe(page)).osc, before, 'picking an element or a language makes no sound');
-  await page.locator('[data-act=pick][data-id=fire]').click();
-  await page.locator('#mixBtn').click();
-  assert.ok((await probe(page)).osc > before, 'a discovery is a moment: success');
+  await page.locator('.nav a[href="#/"]').click();
+  await page.locator('#logBtn').click();
+  await page.locator('.chip[data-km="3"]').click();
+  await page.locator('.km-step[data-step="0.5"]').click();
+  assert.equal((await probe(page)).osc, before, 'a tab, a language, the sheet, a chip and +/− make no sound');
+  await page.locator('#saveBtn').click();
+  await page.waitForFunction((b) => window.__osc > b, before, { timeout: 4000 }); // a walk saved is a moment: steps, then success
 });
 await test('sound: muted means silent and still; the app\'s own vibration setting may still vibrate; never over the voice', { setup: { mute: false } }, async (page) => {
   await page.addInitScript(audioProbe);
   await hub(page);
-  await page.locator('.lab-card .btn').click(); // the first gesture
+  await page.locator('.nav a[href="#/pass"]').click(); // the first gesture
   await page.locator('#muteBtn').click(); // muted now
   const m = await probe(page);
   assert.equal(await page.evaluate(() => Kit.sound.play('win')), 0);
@@ -580,20 +862,23 @@ await test('sound: muted means silent and still; the app\'s own vibration settin
   assert.equal((await probe(page)).osc, t0);
   assert.ok(await page.evaluate(() => Kit.sound.play('jingle', { overSpeech: true })) > 0, 'unless the app asks');
 });
-await test('sound: the sounds page plays every sound of the palette', { setup: { mute: false } }, async (page) => {
+await test('sound: every sound of the palette plays after a tap; a town reached is a win', { setup: { mute: false } }, async (page) => {
   await page.addInitScript(audioProbe);
-  await hub(page);
-  await page.locator('.nav a[href="#/lab"]').click();
-  await page.locator('a[href="#/sounds"]').click();
-  await page.locator('.sound-btn').first().waitFor();
-  const names = await page.locator('.sound-btn').evaluateAll((els) => els.map((e) => e.dataset.name));
-  assert.deepEqual(names.sort(), ['error', 'jingle', 'notice', 'pop', 'success', 'win']);
-  for (const n of names) {
+  await hub(page, on());
+  await page.locator('.nav a[href="#/pass"]').click(); // the first gesture
+  for (const n of ['error', 'jingle', 'notice', 'pop', 'success', 'win']) {
     const before = (await probe(page)).osc;
-    await page.locator(`.sound-btn[data-name=${n}]`).click();
-    assert.ok((await probe(page)).osc > before, `${n} plays`);
+    assert.ok(await page.evaluate((x) => window.Sound.play(x, { again: true, overSpeech: true }), n) > 0, `${n} plays`);
+    assert.ok((await probe(page)).osc > before, `${n} makes notes`);
   }
-  await fits(page, [...SHELL, '.sound-btn'], 'sounds page');
+  await page.evaluate(() => Kit.sound.stop());
+  await page.evaluate(() => { window.__played = []; const p = window.Sound.play; window.Sound.play = (n, o) => { window.__played.push(n); return p(n, o); }; });
+  await page.locator('.nav a[href="#/"]').click();
+  await logWalk(page, 9);
+  const played = await page.evaluate(() => window.__played);
+  assert.ok(played.includes('pop'), `small steps while Petja walks (${played})`);
+  assert.ok(played.includes('win') && !played.includes('success'), `a town reached is a win (${played})`);
+  assert.ok(played.includes('notice'), `the second stamp has its own ding (${played})`);
 });
 await test('sound: no Web Audio at all is a silent no-op, never an error', {}, async (page) => {
   await page.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
@@ -656,11 +941,9 @@ await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloa
     window.__copied = [];
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
   });
-  await hub(page);
+  await hub(page, on());
   await page.locator('.langs [data-lang=en]').click();
-  await page.goto(`${URL_}#/lab`);
-  for (const id of ['water', 'fire']) await page.locator(`[data-act=pick][data-id=${id}]`).click();
-  await page.locator('#mixBtn').click();
+  await logWalk(page, 2.5);
   await page.locator('.share-btn').click();
   await page.locator('.kit-sh-img').waitFor();
   assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
@@ -673,7 +956,7 @@ await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloa
   assert.match(await page.locator('.kit-sh-msg').innerText(), /Image saved and text copied/);
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
-  assert.match(copied[0], /^My lab with Petja: 1\/10 discoveries\n♨️ Steam\nPlay it too on Camí a Lluc: https:\/\/grojasv\.github\.io\/cami-a-lluc\/$/);
+  assert.equal(copied[0], 'Training for Lluc: 2.5 km today\nPetja sets off from Palma. First town: Pont d\'Inca.\n245 days until the walk.\nHow far can you go?\nTrain with Petja too: https://grojasv.github.io/cami-a-lluc/');
   assert.equal(await page.evaluate(async () => { const c = await Kit.share.card({ title: 'x' }); return Kit.share.send(c); }), 'saved', 'send() takes the same fallback');
 });
 await test('share: where the phone can share files, Share sends the PNG through navigator.share', {}, async (page) => {
@@ -682,10 +965,8 @@ await test('share: where the phone can share files, Share sends the PNG through 
     Object.defineProperty(Navigator.prototype, 'canShare', { configurable: true, value: (d) => !!(d && d.files && d.files.length) });
     Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async (d) => { window.__shared.push({ files: (d.files || []).map((f) => [f.name, f.type, f.size]), text: d.text, url: d.url }); } });
   });
-  await hub(page);
-  await page.goto(`${URL_}#/lab`);
-  for (const id of ['earth', 'air']) await page.locator(`[data-act=pick][data-id=${id}]`).click();
-  await page.locator('#mixBtn').click();
+  await hub(page, on());
+  await logWalk(page, 1.5);
   await page.locator('.share-btn').click();
   await page.locator('.kit-sh-share:not([disabled])').click();
   await page.waitForFunction(() => window.__shared.length === 1, null, { timeout: 3000 });
@@ -706,10 +987,8 @@ await test('share: where the phone can share files, Share sends the PNG through 
 });
 for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
   await test('share sheet fits', { width, height, dark, text }, async (page) => {
-    await hub(page);
-    await page.goto(`${URL_}#/lab`);
-    for (const id of ['water', 'water']) await page.locator(`[data-act=pick][data-id=${id}]`).click();
-    await page.locator('#mixBtn').click();
+    await hub(page, on());
+    await logWalk(page, 13, { wait: false });
     await page.locator('.share-btn').click();
     await page.locator('.kit-sh-img').waitFor();
     await page.locator('.kit-sh-img').evaluate((img) => img.decode());
@@ -742,9 +1021,9 @@ await test('updates: no reload on first install, waits while busy, reloads once,
   await ctx.setOffline(true);
   await page.reload();
   await page.locator('.hero').waitFor();
-  await page.goto(`${URL_}#/lab`);
-  await page.locator('.elements .element').first().waitFor();
-  assert.equal(await page.locator('.element').count(), 4, 'offline, the app and its data load from the cache');
+  await page.goto(`${URL_}#/pass`);
+  await page.locator('.pass-stamp').first().waitFor();
+  assert.equal(await page.locator('.pass-stamp').count(), 11, 'offline, the app and its data (the route) load from the cache');
   await ctx.setOffline(false);
 });
 
