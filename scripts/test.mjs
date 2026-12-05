@@ -1,0 +1,493 @@
+// Tests for the pure logic: node scripts/test.mjs. No dependencies, no browser.
+// Pure files are UMD (like mix.js and mascot.js), so Node can require them as they are.
+// Every rule change in a pure file gets a test here.
+import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const Mix = require(join(root, 'mix.js'));
+const Mascot = require(join(root, 'mascot.js'));
+const Season = require(join(root, 'kit/season.js'));
+const Backup = require(join(root, 'kit/backup.js'));
+const News = require(join(root, 'kit/news.js'));
+const I18n = require(join(root, 'kit/i18n.js'));
+const Sound = require(join(root, 'kit/sound.js'));
+const Share = require(join(root, 'kit/share.js'));
+const { inspect, release, bump } = await import('../kit/tools/release.mjs');
+// The skeleton's own tools (the audit, the kit update, docs/KIT.md) are not in an app made by new-app.mjs: their tests run here only.
+const SKELETON = existsSync(join(root, 'scripts/kit-update.mjs')) && existsSync(join(root, 'scripts/audit.mjs')) && existsSync(join(root, 'docs/KIT.md'));
+const { compare: kitCompare, plan: kitPlan } = SKELETON ? await import('./kit-update.mjs') : {};
+const SKELETON_TESTS = /^(audit|kit update|sound: the jingle table)/;
+const mixes = JSON.parse(readFileSync(join(root, 'data/mixes.json'), 'utf8'));
+
+let failed = 0, count = 0;
+function test(name, fn) {
+  if (!SKELETON && SKELETON_TESTS.test(name)) return;
+  count++;
+  try { fn(); } catch (e) { failed++; console.error(`✗ ${name}\n  ${e.message.split('\n').join('\n  ')}`); }
+}
+
+// ---------- the example feature (delete with mix.js) ----------
+test('mix: the order of the two elements does not matter', () => {
+  assert.equal(Mix.key('water', 'fire'), Mix.key('fire', 'water'));
+  assert.equal(Mix.find(mixes, 'fire', 'water').id, 'steam');
+  assert.equal(Mix.find(mixes, 'water', 'fire').id, 'steam');
+});
+test('mix: an element with itself is a mix too', () => {
+  assert.equal(Mix.find(mixes, 'water', 'water').id, 'sea');
+});
+test('mix: an unknown pair gives null', () => {
+  assert.equal(Mix.find(mixes, 'water', 'nope'), null);
+  assert.equal(Mix.find({}, 'water', 'fire'), null);
+});
+test('mix: every pair of elements has exactly one result', () => {
+  const ids = Object.keys(mixes.elements);
+  for (const a of ids) for (const b of ids) assert.ok(Mix.find(mixes, a, b), `${a} + ${b} has no result`);
+  const pairs = (ids.length * (ids.length + 1)) / 2;
+  assert.equal(mixes.results.length, pairs, `${ids.length} elements make ${pairs} pairs`);
+});
+test('record: a new id is added and is fresh; a known one is not; the list given is never changed', () => {
+  const before = ['sea'];
+  const a = Mix.record(before, 'sun');
+  assert.deepEqual(a, { found: ['sea', 'sun'], fresh: true });
+  assert.deepEqual(before, ['sea']);
+  assert.deepEqual(Mix.record(a.found, 'sea'), { found: ['sea', 'sun'], fresh: false });
+  assert.deepEqual(Mix.record(null, 'sea'), { found: ['sea'], fresh: true }); // nothing saved yet
+});
+test('progress: counts found results only once, and ignores ids that left the data', () => {
+  assert.deepEqual(Mix.progress(['sea', 'sea', 'gone'], mixes), { n: 1, total: mixes.results.length });
+  assert.deepEqual(Mix.progress(undefined, mixes), { n: 0, total: mixes.results.length });
+});
+test('blend: the average of two colours', () => {
+  assert.equal(Mix.blend('#000000', '#ffffff'), '#808080');
+  assert.equal(Mix.blend('#54fefe', '#54fefe'), '#54fefe');
+  assert.equal(Mix.blend('#ff0000', '#0000ff'), '#800080');
+});
+
+// ---------- the mascot ----------
+test('mascot: every pose draws, with the parts the app animates, and no text or external assets', () => {
+  for (const pose of Mascot.POSES) {
+    const svg = Mascot.svg(pose);
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+    for (const part of ['mascot-body', 'mascot-eyes', 'mascot-mouth', 'mascot-cork', 'mascot-bubbles']) assert.ok(svg.includes(part), `${pose}: no ${part}`);
+    assert.ok(!/<text|<image|href="http|<script|<style/.test(svg), `${pose}: text, a script, a style or an external asset`);
+  }
+  assert.ok(Mascot.svg('idle').includes('mascot-pupils'), 'idle has pupils that can follow a tap');
+  assert.ok(!Mascot.head('cheer').includes('mascot-arm'), 'the head has no arms');
+});
+test('mascot: an unknown pose falls back to idle, and two flasks on one page do not share a clip path', () => {
+  assert.ok(Mascot.svg('nope').includes('pose-idle'));
+  const id = (s) => s.match(/clipPath id="([^"]+)"/)[1];
+  assert.notEqual(id(Mascot.svg()), id(Mascot.svg()));
+});
+
+// ---------- the kit (pure parts) ----------
+const day = (s) => new Date(`${s}T12:00`);
+test('season: the date picks the costume, the first match wins', () => {
+  const at = (d, o) => Season.pick(day(d), o);
+  assert.equal(at('2026-12-01'), 'christmas');
+  assert.equal(at('2026-12-31'), 'christmas');
+  assert.equal(at('2027-01-06'), 'christmas', 'until Epiphany');
+  assert.equal(at('2027-01-07'), null);
+  assert.equal(at('2027-01-01'), 'newyear', 'New Year beats Christmas');
+  assert.equal(at('2026-04-23'), 'santjordi');
+  assert.equal(at('2026-04-24'), null);
+  assert.equal(at('2026-10-23'), null);
+  assert.equal(at('2026-10-24'), 'halloween');
+  assert.equal(at('2026-10-31'), 'halloween');
+  assert.equal(at('2026-11-01'), null);
+  assert.equal(at('2026-07-01'), 'summer');
+  assert.equal(at('2026-08-31'), 'summer');
+  assert.equal(at('2026-09-01'), null);
+  assert.equal(at('2026-12-05', { birthday: '12-05' }), 'birthday', 'the birthday beats Christmas');
+  assert.equal(at('2026-07-10', { birthday: '2025-07-10' }), 'birthday', 'a full date counts by month and day');
+  assert.equal(at('2026-07-10', { skip: ['summer'] }), null);
+  assert.equal(at('2026-12-05', { birthday: '12-05', skip: ['birthday'] }), 'christmas');
+});
+test('season: every accessory draws as plain SVG, no text, no scripts, no external assets', () => {
+  for (const name of ['santa', 'party', 'partyGold', 'witch', 'rose', 'shades', 'gift', 'balloon', 'balloonGold', 'pumpkin', 'lolly', 'roseStem']) {
+    const a = Season.art(name, '#123456', 4);
+    assert.ok(a.length > 50, `${name} draws`);
+    assert.ok(!/<text|<image|href=|<script|<style|NaN|undefined/.test(a), `${name}: clean`);
+  }
+});
+test('season: place() puts each accessory on its anchor, per pose and per season, and modes decide head or hand', () => {
+  const c = { into: '.body', head: { x: 100, y: 30, w: 50, into: '.cork' }, eyes: { x: 100, y: 118, w: 80 }, hand: { x: 170, y: 180, w: 40 },
+    poses: { cheer: { head: { y: 20, tilt: -8 } } }, seasons: { halloween: { mode: 'beside' } } };
+  const hat = Season.place('christmas', c, 'idle');
+  assert.equal(hat.parts.length, 1);
+  assert.equal(hat.parts[0].into, '.cork', 'the head anchor names its own group');
+  assert.match(hat.parts[0].svg, /translate\(100 30\) rotate\(0\) scale\(0\.5\)/);
+  assert.match(Season.place('christmas', c, 'cheer').parts[0].svg, /translate\(100 20\) rotate\(-8\)/, 'the pose moves it');
+  const glasses = Season.place('summer', c, 'idle');
+  assert.equal(glasses.parts[0].into, '.body', 'sunglasses on the eyes, in the costume\'s group');
+  assert.match(glasses.parts[0].svg, /translate\(100 118\)/);
+  assert.match(Season.place('halloween', c, 'idle').parts[0].svg, /translate\(170 180\)/, 'beside: a pumpkin in the hand, nothing on the head');
+  assert.match(Season.place('summer', { head: c.head, hand: c.hand }, 'idle').parts[0].svg, /translate\(170 180\)/, 'no eyes anchor: an ice lolly in the hand');
+  const rep = Season.place('birthday', { head: c.head, mode: 'replace', hide: '.hat' }, 'idle');
+  assert.deepEqual(rep.hide, ['.hat'], 'replace hides the mascot\'s own hat');
+  const twins = Season.place('christmas', [{ into: '.kid-a', head: { x: 100, y: 40, w: 60 } }, { into: '.kid-b', head: { x: 180, y: 40, w: 60 } }], 'idle');
+  assert.deepEqual(twins.parts.map((p) => p.into), ['.kid-a', '.kid-b'], 'one hat per head');
+  assert.equal(Season.place('nope', c, 'idle').parts.length, 0);
+  assert.match(Season.place('christmas', c, 'idle').parts[0].svg, /stroke-width="7"/, 'the outline matches the mascot: 3.5 units at half scale');
+});
+test('season: the room a costume needs can be set in app.json, per season and per pose', () => {
+  const c = { head: { x: 100, y: 30, w: 50 }, hand: { x: 170, y: 180, w: 40 }, room: { christmas: 0.2 },
+    poses: { cheer: { room: { christmas: 0.3 } } }, seasons: { halloween: { room: 0.25 } } };
+  assert.equal(Season.place('christmas', c, 'idle').room, 0.2, 'per season');
+  assert.equal(Season.place('christmas', c, 'cheer').room, 0.3, 'per pose and season');
+  assert.equal(Season.place('halloween', c, 'idle').room, 0.25, 'in seasons');
+  assert.equal(Season.place('birthday', c, 'idle').room, null, 'a season left out is measured on the page');
+  assert.equal(Season.place('birthday', { ...c, room: 0.1 }, 'idle').room, 0.1, 'a plain number for every season');
+  assert.equal(Season.place('nope', c, 'idle').room, null);
+});
+// A localStorage stand-in for the backup tests.
+function fakeStorage(init = {}) {
+  const m = new Map(Object.entries(init));
+  return { get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), dump: () => Object.fromEntries(m) };
+}
+test('backup: pack takes every key under the prefix, JSON as values and plain strings as they are, and nothing else', () => {
+  const st = fakeStorage({ 'app.found': '["sea"]', 'app.lang': 'es', 'app.mute': 'true', 'app.backupAt': '"2026-01-01"', 'other.x': '1', 'appx.y': '2' });
+  const f = Backup.pack(st, { id: 'app', prefix: 'app', kit: '1.0.0', version: '0.2.0', date: '2026-12-05T10:00:00.000Z' });
+  assert.deepEqual(f, { rvlabs: 'backup', app: 'app', kit: '1.0.0', version: '0.2.0', date: '2026-12-05T10:00:00.000Z', prefix: 'app', data: { found: ['sea'], mute: true }, raw: { lang: 'es' } });
+  assert.deepEqual(Object.keys(Backup.pack(st, { id: 'app', prefix: 'app', keys: ['found'] }).data), ['found'], 'app.json backup.keys narrows it');
+});
+test('backup: check refuses another app, a broken shape and odd keys; accepts an older { app, data } file', () => {
+  assert.equal(Backup.check({ app: 'other', data: {} }, { id: 'app' }).error, 'app');
+  assert.equal(Backup.check(null, { id: 'app' }).error, 'shape');
+  assert.equal(Backup.check({ app: 'app', data: [] }, { id: 'app' }).error, 'shape');
+  assert.equal(Backup.check({ app: 'app', data: { 'a b': 1 } }, { id: 'app' }).error, 'shape');
+  assert.equal(Backup.check({ app: 'app', data: {}, raw: { x: 1 } }, { id: 'app' }).error, 'shape');
+  assert.deepEqual(Backup.check({ app: 'app', version: '0.8.0', at: 'x', data: { log: [], tubs: [] } }, { id: 'app' }), { ok: true, app: 'app', count: 2 });
+});
+test('backup: restore replaces exactly the app\'s keys, round trip is exact, other apps untouched', () => {
+  const st = fakeStorage({ 'app.found': '["sea"]', 'app.lang': 'es', 'app.old': '1', 'app.backupAt': '"x"', 'other.keep': 'yes' });
+  const file = JSON.parse(JSON.stringify(Backup.pack(st, { id: 'app', prefix: 'app' })));
+  const p0 = Backup.plan(st, file, { prefix: 'app' });
+  assert.deepEqual([p0.current, p0.incoming], [3, 3]);
+  st.setItem('app.found', '["sun"]'); st.setItem('app.extra', '5'); st.removeItem('app.lang');
+  const p = Backup.restore(st, file, { prefix: 'app' });
+  assert.deepEqual(p.remove, ['app.extra']);
+  assert.deepEqual(st.dump(), { 'app.found': '["sea"]', 'app.old': '1', 'app.backupAt': '"x"', 'other.keep': 'yes', 'app.lang': 'es' });
+});
+test('backup: a file with extra (data from outside localStorage) passes the check, and extra never reaches localStorage', () => {
+  const file = { rvlabs: 'backup', app: 'app', data: { found: ['sea'] }, extra: { db: [{ id: 1 }] } };
+  assert.deepEqual(Backup.check(file, { id: 'app' }), { ok: true, app: 'app', count: 1 });
+  const st = fakeStorage({});
+  Backup.restore(st, file, { prefix: 'app' });
+  assert.deepEqual(st.dump(), { 'app.found': '["sea"]' });
+});
+test('core: Kit.base never throws, on about:blank or a data: page; Kit.url keeps a path as it is then', () => {
+  const src = readFileSync(join(root, 'kit/core.js'), 'utf8');
+  for (const href of ['about:blank', 'data:text/html,<p>icons</p>']) {
+    const box = { URL, location: { href }, document: { currentScript: null, baseURI: href, documentElement: { lang: 'es' } } };
+    box.self = box;
+    vm.runInNewContext(src, box);
+    assert.equal(box.Kit.base, '', href);
+    assert.equal(box.Kit.url('app.json'), 'app.json');
+  }
+  const box = { URL, location: { href: 'https://x.github.io/app/games/quiz/' }, document: { currentScript: { src: 'https://x.github.io/app/kit/core.js' } } };
+  box.self = box;
+  vm.runInNewContext(src, box);
+  assert.equal(box.Kit.base, 'https://x.github.io/app/', 'from core.js\'s own address, at any depth');
+  assert.equal(box.Kit.url('data/lines.json'), 'https://x.github.io/app/data/lines.json');
+});
+test('news: entries are kit-news-item (not .card unless asked), with an optional subtitle', () => {
+  const box = { Kit: { esc: (x) => String(x), t: (o) => (typeof o === 'string' ? o : o.en), locale: () => 'en-GB', store: () => ({ get: () => 1, set() {} }) } };
+  box.self = box;
+  vm.runInNewContext(readFileSync(join(root, 'kit/news.js'), 'utf8'), box);
+  const items = [{ id: 1, version: '1.0.0', date: '2026-12-05', emoji: '✨', text: { en: 'Hi' } }];
+  assert.match(box.Kit.news.create({ items }).list(), /<li class="kit-news-item">/);
+  assert.match(box.Kit.news.create({ items, itemClass: 'card' }).list(), /<li class="kit-news-item card">/);
+});
+// Runs the audit on a copy of the skeleton's own files, changed by edit(tmp), and returns its JSON and exit code.
+function audit(edit) {
+  const tmp = mkdtempSync(join(tmpdir(), 'rvlabs-audit-'));
+  try {
+    for (const f of ['index.html', 'app.js', 'app.json', 'style.css', 'sw.js', 'CHANGELOG.md', 'README.md']) cpSync(join(root, f), join(tmp, f));
+    mkdirSync(join(tmp, 'scripts'));
+    edit(tmp);
+    let out, code = 0;
+    try { out = execFileSync(process.execPath, [join(root, 'scripts/audit.mjs'), tmp, '--json'], { encoding: 'utf8' }); } catch (e) { out = e.stdout; code = e.status; }
+    const r = JSON.parse(out);
+    return { ...r, code, byId: Object.fromEntries(r.checks.map((c) => [c.id, c])) };
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+const appJsonIn = (tmp, change) => { const f = join(tmp, 'app.json'); writeFileSync(f, JSON.stringify(change(JSON.parse(readFileSync(f, 'utf8'))))); };
+test('audit: a phone test is a browser test; a title without the mascot passes when app.json says so; the smallest screen is in the browser tests', () => {
+  const r = audit((tmp) => {
+    writeFileSync(join(tmp, 'scripts/test-phone.mjs'), "import { chromium } from 'playwright-core';\nfor (const [w, h] of [[360, 640], [390, 844]]) {}\nawait test('x', { width: 640, height: 360 });\n");
+    appJsonIn(tmp, (j) => ({ ...j, title: 'Skeleton' }));
+    writeFileSync(join(tmp, 'index.html'), readFileSync(join(tmp, 'index.html'), 'utf8').replace(/<title>[^<]*<\/title>/, '<title>Skeleton</title>'));
+  });
+  assert.equal(r.byId['pure-tests'].status, 'FAIL', 'test-phone.mjs drives Chrome: it is no pure test');
+  assert.equal(r.byId.title.status, 'PASS', r.byId.title.reason);
+  assert.equal(r.byId['smallest-screen'].status, 'PASS', r.byId['smallest-screen'].reason);
+  assert.equal(r.byId['short-screens'], undefined, 'no check asks for a max-height media query any more');
+  const old = audit((tmp) => writeFileSync(join(tmp, 'scripts/test-browser.mjs'), "import { chromium } from 'playwright-core';\nconst S = [[320, 568], [390, 844], [568, 320]];\n"));
+  assert.equal(old.byId['smallest-screen'].status, 'FAIL', 'the old sizes miss the floor');
+  assert.match(old.byId['smallest-screen'].reason, /360×640 \(portrait\) or 640×360 \(landscape\)/);
+});
+test('audit: app.json accept marks a known difference as ACCEPTED, counted apart; a stale entry is a warning', () => {
+  const r = audit((tmp) => {
+    writeFileSync(join(tmp, 'scripts/test-browser.mjs'), "import { chromium } from 'playwright-core';\n// intro, reducedMotion\nconst S = [[360, 640], [640, 360]];\n");
+    writeFileSync(join(tmp, 'app.js'), readFileSync(join(tmp, 'app.js'), 'utf8').replace(/const STORE = '[^']+'/, "const STORE = 'skel'"));
+    appJsonIn(tmp, (j) => ({ ...j, accept: { 'storage-prefix': 'data stays under skel.; renaming needs a migration', 'html-lang': 'passes anyway', 'no-such-check': 'typo' } }));
+  });
+  const sp = r.byId['storage-prefix'];
+  assert.equal(sp.status, 'ACCEPTED');
+  assert.equal(sp.accepted, 'data stays under skel.; renaming needs a migration');
+  assert.match(sp.reason, /^data stays under skel\.; renaming needs a migration \(found: keys under/, 'the reason, then what the check found');
+  assert.equal(r.accepted, 1);
+  assert.ok(!r.checks.some((c) => c.status === 'FAIL' && c.id === 'storage-prefix'));
+  assert.equal(r.byId['html-lang'].status, 'PASS');
+  assert.deepEqual(r.warnings.map((w) => w.match(/"([^"]+)"/)[1]).sort(), ['html-lang', 'no-such-check'], 'a passing check and an unknown id are warnings');
+  assert.equal(r.warnings.length, 2);
+  const only = audit((tmp) => appJsonIn(tmp, (j) => ({ ...j, accept: { x: 'y' } })));
+  assert.equal(only.byId['app-json'].status, 'PASS', 'app.json takes the accept field');
+  const bad = audit((tmp) => appJsonIn(tmp, (j) => ({ ...j, accept: { 'storage-prefix': '' } })));
+  assert.equal(bad.byId['app-json'].status, 'FAIL', 'an empty reason is not valid');
+});
+test('audit: the exit code ignores accepted checks', () => {
+  // The skeleton's own files fail only checks this copy cannot pass (kit, docs, CI): accept them all and the audit exits 0.
+  const first = audit(() => {});
+  const failing = first.checks.filter((c) => c.status === 'FAIL').map((c) => c.id);
+  assert.ok(failing.length > 0);
+  const r = audit((tmp) => appJsonIn(tmp, (j) => ({ ...j, accept: Object.fromEntries(failing.map((id) => [id, 'not in this copy'])) })));
+  assert.deepEqual([r.fail, r.accepted, r.code], [0, failing.length, 0]);
+});
+test('news: a first visit counts everything as seen, a returning player gets the newest; the changelog Markdown', () => {
+  const items = [{ id: 3 }, { id: 2 }, { id: 1 }];
+  assert.equal(News.firstSeen(items, null, false), 3);
+  assert.equal(News.firstSeen(items, null, true), 2);
+  assert.equal(News.firstSeen(items, 1, true), 1, 'a saved value stays');
+  assert.equal(News.md('## [1.0.0] - x\n- **Bold** and `code` [link](https://a.b)\n\ntext <b>'), '<h3>[1.0.0] - x</h3><ul><li><b>Bold</b> and <code>code</code> link</li></ul><p>text &lt;b&gt;</p>');
+});
+test('i18n: the saved choice, else the phone, else the default', () => {
+  assert.equal(I18n.pick('ca', ['en-GB'], ['es', 'ca', 'en'], 'es'), 'ca');
+  assert.equal(I18n.pick(null, ['fr-FR', 'en-US'], ['es', 'ca', 'en'], 'es'), 'en', 'any of the phone\'s languages');
+  assert.equal(I18n.pick('de', ['fr'], ['ca', 'es', 'en'], 'ca'), 'ca');
+  assert.equal(I18n.pick('"es"', [], ['es'], 'es'), 'es');
+});
+
+// ---------- kit 1.3: the sound identity (kit/sound.js) ----------
+test('sound: notes are named with their octave; A4 is 440 Hz', () => {
+  assert.equal(Sound.note('A4'), 440);
+  assert.equal(Sound.note('A5'), 880);
+  assert.equal(Math.round(Sound.note('C4')), 262);
+  assert.equal(Sound.note('C#4'), Sound.note('Db4'));
+  assert.equal(Sound.note('H2'), null);
+  assert.equal(Sound.note('C'), null, 'the octave is needed');
+});
+test('sound: a jingle is a few readable notes: beats, rests and chords on a tempo', () => {
+  const p = Sound.parse({ notes: 'C5:0.5 E5 r:1/2 G5+C6:2', tempo: 120 });
+  assert.deepEqual(p.problems, []);
+  assert.deepEqual(p.events.map((e) => [e.at, e.d, e.f.length]), [[0, 0.25, 1], [0.25, 0.5, 1], [1, 1, 2]], 'a beat is half a second at 120; the rest takes time and makes no sound');
+  assert.equal(p.length, 2);
+  assert.deepEqual(Sound.parse({ notes: ['C5', 'E5:2'], tempo: 60 }).events.map((e) => e.d), [1, 2], 'a list works as well as a string');
+  assert.equal(Sound.parse({ notes: 'C5' }).events[0].d, 0.3333, 'the default tempo is 180');
+  assert.match(Sound.parse({ notes: 'C5 Q9' }).problems.join(), /Q9: not a note/);
+  assert.match(Sound.parse({ notes: 'C5:0' }).problems.join(), /beats/);
+  assert.match(Sound.parse({ notes: 'C5', tempo: 900 }).problems.join(), /tempo/);
+});
+test('sound: app.json "sound" is checked: jingle length, timbre, transpose, unknown fields', () => {
+  assert.deepEqual(Sound.check(undefined), []);
+  assert.deepEqual(Sound.check(JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound), [], 'Pip\'s own');
+  assert.match(Sound.check({ jingle: { notes: 'C5:16 C5:16', tempo: 60 } }).join(), /lasts 32\.00 s/);
+  assert.match(Sound.check({ jingle: { notes: 'C5:0.25', tempo: 200 } }).join(), /lasts 0\.07 s/);
+  assert.match(Sound.check({ timbre: 'kazoo' }).join(), /not one of soft, glass/);
+  assert.deepEqual(Sound.check({ timbre: { base: 'bell', release: 1.2 } }), []);
+  assert.match(Sound.check({ timbre: { base: 'bell', wave: 'noise' } }).join(), /wave/);
+  assert.match(Sound.check({ transpose: 1.5 }).join(), /transpose/);
+  assert.match(Sound.check({ jingel: {} }).join(), /unknown field jingel/);
+});
+test('sound: every name in the palette plays something; win ends on the jingle; transpose moves the palette', () => {
+  const pip = JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound;
+  for (const name of Sound.NAMES) assert.ok(Sound.plan(name, pip).events.length > 0, name);
+  assert.equal(Sound.plan('tap', pip).events.length, 0, 'no sound for an ordinary tap');
+  const win = Sound.plan('win', pip), jingle = Sound.plan('jingle', pip);
+  assert.ok(win.length > jingle.length);
+  assert.deepEqual(win.events.slice(-jingle.events.length).map((e) => e.f), jingle.events.map((e) => e.f), 'the fanfare ends on the mascot\'s jingle');
+  const up = Sound.plan('success', { transpose: 12 }), base = Sound.plan('success', {});
+  assert.equal(Math.round(up.events[0].f[0]), Math.round(base.events[0].f[0] * 2), 'twelve semitones up is an octave');
+  assert.ok(Sound.plan('jingle', { jingle: { notes: 'nonsense' } }).events.length > 0, 'a broken jingle falls back to the default one');
+});
+test('sound: vibration patterns are short and follow the sound', () => {
+  assert.deepEqual(Sound.pattern('pop'), [12]);
+  for (const name of Sound.NAMES) {
+    const p = Sound.pattern(name, { jingle: { notes: 'C5:0.5 E5:0.5 G5:0.5 C6:1.5', tempo: 180 } });
+    assert.ok(p.length % 2 === 1 && p.every((x) => Number.isInteger(x) && x > 0), `${name}: pulse, gap, pulse… (${p})`);
+    assert.ok(p.reduce((a, b) => a + b, 0) <= 2300, `${name}: about two seconds at most`);
+  }
+  assert.equal(Sound.pattern('jingle', { jingle: { notes: 'C5 E5 G5', tempo: 120 } }).filter((_, i) => i % 2 === 0).length, 3, 'a pulse per note');
+});
+test('sound: the jingle table in docs/KIT.md: Pip\'s and seven suggestions, valid and distinct', () => {
+  const doc = readFileSync(join(root, 'docs/KIT.md'), 'utf8');
+  const block = doc.match(/<!-- jingles -->\s*```json\n([\s\S]*?)```/);
+  assert.ok(block, 'docs/KIT.md has the jingles block');
+  const all = JSON.parse(block[1]);
+  assert.deepEqual(Object.keys(all).sort(), ['bitacora', 'economics-game', 'gym-coach', 'heladero-loco', 'laboratorio-mellis', 'padel-score', 'rvlabs-skeleton', 'school-menu']);
+  assert.deepEqual(all['rvlabs-skeleton'], JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound, 'Pip\'s row is his app.json sound');
+  for (const [app, s] of Object.entries(all)) {
+    assert.deepEqual(Sound.check(s), [], app);
+    const len = Sound.parse(s.jingle).length;
+    assert.ok(len >= 1 && len <= 2, `${app}: ${len} s, 1 to 2 is the brief`);
+  }
+  assert.equal(new Set(Object.values(all).map((s) => s.jingle.notes)).size, 8, 'eight different motifs');
+  assert.ok(!Object.values(all).some((s) => s.jingle.notes === Sound.DEFAULT_JINGLE.notes), 'none is the placeholder');
+});
+
+// ---------- kit 1.3: share cards (kit/share.js), the pure part ----------
+const fakeMeasure = (s, size = 10) => Array.from(String(s)).length * size * 0.55;
+test('share: wrap never cuts text: words move to the next line, a word longer than a line is split', () => {
+  const m = (s) => fakeMeasure(s, 10);
+  const lines = Share.wrap(m, 'the quick brown fox jumps over the lazy dog', 60);
+  assert.ok(lines.length > 1);
+  assert.ok(lines.every((l) => m(l) <= 60), lines.join('|'));
+  assert.equal(lines.join(' '), 'the quick brown fox jumps over the lazy dog', 'nothing lost');
+  const long = Share.wrap(m, 'Supercalifragilisticexpialidocious', 40);
+  assert.equal(long.join(''), 'Supercalifragilisticexpialidocious');
+  assert.ok(long.every((l) => m(l) <= 40));
+  assert.deepEqual(Share.wrap(m, 'a\nb', 100), ['a', 'b'], 'a line break stays');
+});
+test('share: the layout fits everything in every size, long text shrinks the mascot first and then the type', () => {
+  const measure = (s, size, w) => fakeMeasure(s, size) * (w >= 800 ? 1.08 : 1);
+  const short = { title: 'My lab with Pip', value: '7/10', label: 'discoveries', lines: ['💧 Steam', '🌋 Lava'], mascot: true, name: 'RV Labs Skeleton', url: 'grojasv.github.io/rvlabs-skeleton' };
+  const long = { ...short, title: 'A very long headline that goes on and on about the wonderful afternoon in the lab with Pip and friends', value: '123456789012345678', lines: Array(4).fill('A rather long line of text that has to wrap at least once or twice on a card') };
+  for (const [W, H] of Object.values(Share.SIZES)) {
+    for (const spec of [short, long]) {
+      const L = Share.layout(measure, spec, W, H);
+      assert.ok(L.fits, `${W}×${H}`);
+      for (const b of L.blocks) for (const l of b.lines) {
+        assert.ok(measure(l.text, b.size, b.weight) <= L.inner + 0.5, `${W}×${H} ${b.kind}: «${l.text}» is wider than the card`);
+        assert.ok(l.y + b.size / 2 <= L.band.y, `${W}×${H} ${b.kind}: «${l.text}» runs into the footer`);
+      }
+      assert.ok(L.mascot && L.mascot.y >= 0 && L.mascot.y + L.mascot.h <= L.band.y, 'the mascot is on the card');
+      assert.equal(L.blocks.flatMap((b) => b.lines).map((l) => l.text).join(' ').replace(/\s+/g, ''), [spec.title, spec.value, spec.label, ...spec.lines].join('').replace(/\s+/g, ''), 'every word is there');
+    }
+    const a = Share.layout(measure, short, W, H), b = Share.layout(measure, long, W, H);
+    assert.ok(b.mascot.h < a.mascot.h, `${W}×${H}: the mascot made room`);
+  }
+  const a = Share.layout(measure, short, 1080, 1350);
+  assert.equal(a.k, 1, 'a short card keeps the full type size');
+  assert.equal(a.blocks.find((x) => x.kind === 'value').lines.length, 1, 'the big value stays on one line');
+  const noMascot = Share.layout(measure, { ...short, mascot: false }, 1080, 1350);
+  assert.equal(noMascot.mascot, null);
+  assert.equal(noMascot.band.name.text, 'RV Labs Skeleton');
+});
+test('share: card colours keep their contrast, light and dark', () => {
+  const c = { light: '#eef3ff', dark: '#0b0b3d', theme: '#0000a8', og: '#0000a8', ogInk: '#fefe54' };
+  for (const dark of [false, true]) {
+    const p = Share.palette(c, dark);
+    assert.ok(Share.contrast(p.ink, p.bg) >= 7, `ink on bg (${dark ? 'dark' : 'light'})`);
+    assert.ok(Share.contrast(p.accent, p.bg) >= 3, `the big value on bg (${dark ? 'dark' : 'light'}: ${p.accent})`);
+    assert.ok(Share.contrast(p.bandInk, p.band) >= 3, 'the footer');
+  }
+});
+
+// ---------- kit 1.3: releases and kit updates by themselves ----------
+const tmpApps = [];
+// A small app of either shape, on disk: single (app.js) or hub (shared/app.js), with the heading style it uses.
+function fixture({ hub = false, version = '0.3.4', sep = ' - ', id = 'star-cards', kit = null, edit } = {}) {
+  const d = mkdtempSync(join(tmpdir(), 'rvlabs-release-'));
+  tmpApps.push(d);
+  const core = hub ? 'shared/app.js' : 'app.js';
+  if (hub) mkdirSync(join(d, 'shared'));
+  writeFileSync(join(d, 'index.html'), '<!doctype html><title>x</title>');
+  writeFileSync(join(d, 'app.json'), JSON.stringify({ id }));
+  writeFileSync(join(d, core), `(() => {\n  const VERSION = '${version}'; // keep in sync\n  const ID = '${id}';\n})();\n`);
+  writeFileSync(join(d, 'sw.js'), `const CACHE = '${id}-${version}';\nconst SHELL = ['./'];\n`);
+  writeFileSync(join(d, 'CHANGELOG.md'), `# Changelog\n\nIntro.\n\n## [${version}]${sep}2026-12-01\n### Fixed\n- Something.\n\n## [0.0.1]${sep}2026-01-01\n- First.\n`);
+  if (kit) {
+    cpSync(join(root, 'kit'), join(d, 'kit'), { recursive: true });
+    writeFileSync(join(d, 'kit/VERSION'), `${kit}\n`);
+    const m = JSON.parse(readFileSync(join(d, 'kit/MANIFEST.json'), 'utf8'));
+    writeFileSync(join(d, 'kit/MANIFEST.json'), JSON.stringify({ ...m, kit }));
+  }
+  edit?.(d, core);
+  return { d, core, read: (f) => readFileSync(join(d, f), 'utf8') };
+}
+test('release: bump', () => {
+  assert.deepEqual(['patch', 'minor', 'major'].map((k) => bump('1.44.1', k)), ['1.44.2', '1.45.0', '2.0.0']);
+  assert.throws(() => bump('1.2', 'patch'));
+});
+test('release: a single app (app.js) and a hub (shared/app.js), each in its own heading style', () => {
+  for (const [hub, sep] of [[false, ' - '], [true, ' — ']]) {
+    const f = fixture({ hub, sep });
+    assert.deepEqual(inspect(f.d).problems, []);
+    const r = release(f.d, { kind: 'patch', notes: ['**Kit 1.3.0** (from 1.2.1).'], date: '2026-12-06' });
+    assert.deepEqual([r.from, r.to], ['0.3.4', '0.3.5']);
+    assert.deepEqual(r.files.sort(), [f.core, 'CHANGELOG.md', 'sw.js'].sort());
+    assert.match(f.read(f.core), /const VERSION = '0\.3\.5'; \/\/ keep in sync/, 'the comment after it stays');
+    assert.match(f.read('sw.js'), /const CACHE = 'star-cards-0\.3\.5';/);
+    const log = f.read('CHANGELOG.md');
+    assert.ok(log.startsWith(`# Changelog\n\nIntro.\n\n## [0.3.5]${sep}2026-12-06\n### Changed\n- **Kit 1.3.0** (from 1.2.1).\n- Service worker cache \`star-cards-0.3.5\`.\n\n## [0.3.4]${sep}2026-12-01`), log);
+    assert.equal(inspect(f.d).version, '0.3.5', 'the app agrees with itself afterwards');
+  }
+});
+test('release: it fails loudly, and changes nothing, when it would have to guess', () => {
+  const cases = [
+    ['VERSION somewhere unusual', (d, core) => { rmSync(join(d, core)); writeFileSync(join(d, 'version.js'), "const VERSION = '0.3.4';\n"); }, /unusual place/],
+    ['no VERSION at all', (d, core) => writeFileSync(join(d, core), 'const V = 1;\n'), /where does this app keep its version/],
+    ['two VERSION lines', (d, core) => writeFileSync(join(d, core), "const VERSION = '0.3.4';\nconst VERSION = '0.3.4';\n"), /2 VERSION lines/],
+    ['a second VERSION elsewhere', (d) => { mkdirSync(join(d, 'games')); writeFileSync(join(d, 'games/quiz.js'), "const VERSION = '9.9.9';\n"); }, /another VERSION in games\/quiz\.js/],
+    ['a cache that disagrees', (d) => writeFileSync(join(d, 'sw.js'), "const CACHE = 'star-cards-v7';\n"), /sw\.js CACHE is 'star-cards-v7'/],
+    ['a changelog that disagrees', (d) => writeFileSync(join(d, 'CHANGELOG.md'), '## [0.3.3] - 2026-12-01\n'), /newest section is 0\.3\.3/],
+    ['an Unreleased section', (d) => writeFileSync(join(d, 'CHANGELOG.md'), '## [Unreleased]\n- x\n\n## [0.3.4] - 2026-12-01\n'), /Unreleased/],
+    ['no app.json', (d) => rmSync(join(d, 'app.json')), /no app\.json/],
+  ];
+  for (const [what, edit, re] of cases) {
+    const f = fixture({ edit });
+    const before = ['sw.js', 'CHANGELOG.md'].map((x) => f.read(x));
+    assert.throws(() => release(f.d, { kind: 'patch', notes: ['x'] }), re, what);
+    assert.deepEqual(['sw.js', 'CHANGELOG.md'].map((x) => f.read(x)), before, `${what}: nothing written`);
+  }
+  const f = fixture();
+  assert.throws(() => release(f.d, { to: '0.3.4', notes: ['x'] }), /not newer/);
+  assert.throws(() => release(f.d, { kind: 'patch', notes: [] }), /say what changed/);
+  release(f.d, { kind: 'minor', notes: ['x'], dry: true });
+  assert.match(f.read('sw.js'), /0\.3\.4/, 'a dry run writes nothing');
+});
+test('kit update: same major updates, a new major never, an older or equal kit nothing', () => {
+  assert.equal(kitCompare('1.2.1', '1.3.0'), 'update');
+  assert.equal(kitCompare('1.2.1', '1.2.2'), 'update');
+  assert.equal(kitCompare('1.3.0', '1.3.0'), 'none');
+  assert.equal(kitCompare('1.3.1', '1.3.0'), 'ahead');
+  assert.equal(kitCompare('1.9.9', '2.0.0'), 'major');
+  assert.equal(kitCompare(null, '1.3.0'), 'nokit');
+  assert.equal(kitCompare('1.10.0', '1.9.0'), 'ahead', 'numbers, not text');
+  const v = readFileSync(join(root, 'kit/VERSION'), 'utf8').trim();
+  assert.deepEqual(kitPlan(root), { action: 'self', from: v, to: v }, 'the skeleton has nothing to update from');
+});
+test('kit update: an app with an older kit gets the new one and a patch release; a new major changes nothing', () => {
+  const kitNow = readFileSync(join(root, 'kit/VERSION'), 'utf8').trim();
+  const run = (d, ...a) => execFileSync(process.execPath, [join(root, 'scripts/kit-update.mjs'), d, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const kv = (s) => Object.fromEntries(s.trim().split('\n').map((l) => l.split(/=(.*)/s).slice(0, 2)));
+  for (const hub of [false, true]) {
+    const f = fixture({ hub, sep: hub ? ' — ' : ' - ', kit: '1.2.0' });
+    assert.deepEqual(kv(run(f.d, '--plan')), { action: 'update', from: '1.2.0', to: kitNow });
+    const out = kv(run(f.d));
+    assert.equal(out.version, '0.3.5');
+    assert.deepEqual(out.files.split(' ').sort(), [f.core, 'CHANGELOG.md', 'sw.js'].sort());
+    assert.equal(f.read('kit/VERSION').trim(), kitNow, 'the kit is synced');
+    execFileSync(process.execPath, [join(f.d, 'kit/tools/check.mjs')], { stdio: 'ignore' }); // and verifies
+    assert.match(f.read('CHANGELOG.md'), new RegExp(`## \\[0\\.3\\.5\\]${hub ? ' — ' : ' - '}\\d{4}-\\d{2}-\\d{2}\\n### Changed\\n- \\*\\*Kit ${kitNow.replace(/\./g, '\\.')}\\*\\* \\(from 1\\.2\\.0\\)`));
+    assert.deepEqual(kv(run(f.d, '--plan')).action, 'none', 'and the next run finds nothing to do');
+  }
+  const major = fixture({ kit: '0.9.0' });
+  const before = major.read('sw.js');
+  assert.equal(kv(run(major.d)).action, 'major');
+  assert.equal(major.read('kit/VERSION').trim(), '0.9.0', 'a new major version is never applied by itself');
+  assert.equal(major.read('sw.js'), before);
+});
+for (const d of tmpApps) rmSync(d, { recursive: true, force: true });
+
+if (failed) { console.error(`\n✗ ${failed} of ${count} tests failed`); process.exit(1); }
+console.log(`test: ✓ ${count} tests`);
