@@ -259,7 +259,7 @@
       return `<i class="stop ${cls}" style="left:${r2(q.x)}%;top:${r2(q.y)}%"></i>`;
     }).join('');
     // Labels: row 1 the start and the stop reached (yellow), row 2 the next one; Lluc by its dot. Few, so they stay legible.
-    const lab = (s, row, cls = '') => `<span class="rl r${row} ${cls}${xAt(s.km) < 12 ? ' edge' : ''}" style="left:${r2(xAt(s.km))}%">${esc(label(s))}</span>`;
+    const lab = (s, row, cls = '') => `<span class="rl r${row} ${cls}${xAt(s.km) < 24 ? ' edge' : ''}" style="left:${r2(xAt(s.km))}%">${esc(label(s))}</span>`;
     const start = r.stops[0];
     const startOn = !march || upTo >= 0 ? 'on' : '';
     const labels = [

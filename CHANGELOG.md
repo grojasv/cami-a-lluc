@@ -2,6 +2,11 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.1.1] - 2026-12-06
+### Changed
+- The first towns' labels stay inside the route card with large text.
+- Service worker cache `cami-a-lluc-0.1.1`.
+
 ## [0.1.0] - 2026-12-05
 ### Added
 - Home: the countdown to the night walk, the route from Palma to Lluc as a night profile with Llum on it, the town reached,
