@@ -289,8 +289,8 @@
     const lq = at(end.km);
     return `<div class="route-card${march ? ' march' : ''}${sunrise ? ' sunrise' : ''}" data-end="${stopAt}">
       <div class="sky" aria-hidden="true">${STARS.map(([x, y, s], i) => `<i class="star${i % 4 ? '' : ' tw'}" style="left:${x}%;top:${y}%;--s:${s}px;--d:${(i % 5) * 0.7}s"></i>`).join('')}<i class="dawn"></i>${sunrise ? '<i class="sun"></i>' : ''}</div>
-      <div class="chart" role="img" aria-label="${esc(t('routeAria', { town: townOf(at0) }))}">
-        ${pill ? `<span class="count-pill${sub ? ' with-sub' : ''}">${sub ? `<small class="event-line">${esc(sub)}</small>` : ''}<span>${sunrise ? '🌅' : '🌙'} ${esc(pill)}</span></span>` : ''}
+      <div class="chart" role="img" aria-label="${esc([sub, t('routeAria', { town: townOf(at0) })].filter(Boolean).join('. '))}">
+        ${pill ? `<span class="count-pill">${sunrise ? '🌅' : '🌙'} ${esc(pill)}</span>` : ''}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="hill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="hill-a"/><stop offset="1" class="hill-b"/></linearGradient>
             <linearGradient id="dawnLine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="dl-a"/><stop offset="1" class="dl-b"/></linearGradient></defs>
@@ -304,6 +304,7 @@
         ${walker({ k, pose, tap })}
       </div>
       <div class="route-labels" aria-hidden="true">${labels}</div>
+      ${sub ? `<p class="event-line" aria-hidden="true">${esc(sub)}</p>` : ''}
     </div>`;
   }
   // Moves Llum (and the end of the yellow stretch) to k km.
@@ -378,6 +379,9 @@
     if (FORCE_MARCH || ph === 'march') return 'march';
     return ph === 'after' && marchLog().lluc ? 'finished' : 'training';
   }
+  // The event line (what this is, one line at the foot of the route card) shows while Llum is in the first stretch (Palma, Pont d'Inca):
+  // that is when a newcomer reads it, and the screen has room for it.
+  const EVENT_KM = 7.9; // Palma and Pont d'Inca
   function renderHome() {
     homeKey = keyNow();
     const md = mode();
@@ -390,7 +394,7 @@
     view.innerHTML = `
       <section class="hero home">
         <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(k).x)))}%">${esc(lineFor(w.length ? [m, 'hello'] : ['hello']))}</p>
-        ${routeCard({ k, pose, pill: countdown(), sub: Route.phase(r, now()) === 'training' ? t('eventLine') : '' })}
+        ${routeCard({ k, pose, pill: countdown(), sub: Route.phase(r, now()) === 'training' && k <= EVENT_KM ? t('eventLine') : '' })}
       </section>
       ${partial}${whereBlock(p)}
       ${weekBlock(Route.week(r, w, day), Route.streak(r, w, day))}

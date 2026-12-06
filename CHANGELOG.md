@@ -2,6 +2,11 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.1.6] - 2026-12-06
+### Changed
+- The line that says what the event is sits at the foot of the route card (it crowded the countdown and covered Llum with large text) and shows while Llum is at Palma or Pont d'Inca; Llum is always on top on the card, so a tap reaches her; the new browser tests run with reduced motion where the animation is not what they check; CI gets 20 minutes.
+- Service worker cache `cami-a-lluc-0.1.6`.
+
 ## [0.1.5] - 2026-12-06
 ### Changed
 - The night and the result, fixed: a rehearsal with ?march is never kept for the real night (and old rehearsal stamps heal), "Estoy en otra parada" for a missed stop, the undo's toast never covers Saltar; the result shows the km and the week bar filling, Compartir and Listo on screen at 360×640, Llum's line waits for her arrival and follows the language, a past week won never shows today's streak; home says what the event is, Llum floats over the stretch walked, deeper stamp inks at dawn; wording fixes, share cards say "ayer" or the weekday, Mallorcan Catalan throughout.

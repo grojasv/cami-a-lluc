@@ -33,7 +33,7 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 | First open | Straight in: Llum in Palma, the countdown and the button. No questions, no name. |
 | Sharing | Share cards (`Kit.share.open`) after any walk and at each town reached. **No name on the card.** The card carries the app's address. |
 | Short walks | Count for the week only. The screen says so in one line after logging. 2026-12-06: the result shows the km just saved and the week's bar filling from where it was to the new place (no numbers on the bar; at once with reduced motion). A past week won says only that week is won, never today's streak. |
-| Event line | 2026-12-06: over the countdown pill, one line says what this is ("De Palma a Lluc a pie: 45 km de noche"), for a friend arriving from a shared card. Training only. |
+| Event line | 2026-12-06: at the foot of the route card, under the countdown, one line says what this is ("De Palma a Lluc a pie: 45 km de noche"), for a friend arriving from a shared card. Training only, while Llum is at Palma or Pont d'Inca (further on, the screen needs the room at 360×640). Inside the pill it crowded the Lluc label and covered Llum with large text. |
 | Catalan | 2026-12-06: Mallorcan throughout, UI and Llum alike ("Som a…", "Caminam", "Surt cap a Lluc!", "Guarda", "quasi"). |
 | Stamp inks | 2026-12-06: on screen an inked stamp takes `--ink-N` from the page: deep inks on the light (dawn) page, the bright ones at night. Share cards always use the bright ones. |
 | Total | 45 km (measured on the map). The organizers quote 43 and 48; we show the measured one so each town's km is honest. |

@@ -538,7 +538,7 @@ await test('result: Saltar takes the place of the buttons while Llum walks, neve
   assert.equal(await page.locator('#skipBtn').count(), 0);
   assert.ok(await page.locator('#shareBtn').isVisible() && await page.locator('#doneBtn').isVisible(), 'the buttons, once she has arrived');
 });
-for (const text of [100, 130]) await test('result at the floor: Compartir and Listo on screen without scrolling after a walk to a new town', { width: 360, height: 640, text }, async (page) => {
+for (const text of [100, 130]) await test('result at the floor: Compartir and Listo on screen without scrolling after a walk to a new town', { width: 360, height: 640, text, motion: 'reduce' }, async (page) => {
   await hub(page, on());
   await logWalk(page, 14);
   await onScreen(page, '#shareBtn', 'result');
@@ -547,7 +547,7 @@ for (const text of [100, 130]) await test('result at the floor: Compartir and Li
   await logWalk(page, 3, { day: '2026-12-04' });
   await onScreen(page, '#shareBtn', 'result, a short walk');
 });
-await test('result: a past week won says only that week, never today\'s streak', {}, async (page) => {
+await test('result: a past week won says only that week, never today\'s streak', { motion: 'reduce' }, async (page) => {
   await hub(page, on('2026-12-06'));
   await logWalk(page, 8, { day: '2026-11-15' });
   const week = await page.locator('.dl-week').innerText();
@@ -564,7 +564,7 @@ await test('result: a short walk shows its km and the week bar fills from where 
   await page.waitForFunction(() => { const i = document.querySelector('.dl-week .dl-bar i'), b = i.parentElement; return Math.abs(i.getBoundingClientRect().width / b.getBoundingClientRect().width - 0.5) < 0.02; }, null, { timeout: 3000 });
   assert.match(await page.locator('.dl-week').innerText(), /3\skm más para tu semana\./);
 });
-await test('share: a walk from another day says "ayer" or the weekday, never a short "mar"', { setup: { walks: W(['2026-11-20', 9]), walkId: 1 } }, async (page) => {
+await test('share: a walk from another day says "ayer" or the weekday, never a short "mar"', { motion: 'reduce', setup: { walks: W(['2026-11-20', 9]), walkId: 1 } }, async (page) => {
   await page.addInitScript(() => {
     delete Navigator.prototype.share; delete Navigator.prototype.canShare;
     window.__copied = [];
@@ -590,10 +590,15 @@ await test('share: a walk from another day says "ayer" or the weekday, never a s
 // ---------- home: what the event is, the stretch walked, the stamps' inks ----------
 await test('home: one line by the countdown says what the event is, and the button stays on screen at the floor', { width: 360, height: 640 }, async (page) => {
   await hub(page, on());
-  assert.match(await page.locator('.count-pill .event-line').innerText(), /De Palma a Lluc a pie: 45 km de noche/);
+  assert.match(await page.locator(".route-card .event-line").innerText(), /De Palma a Lluc a pie: 45 km de noche/);
   await onScreen(page, '#logBtn', 'home with the event line');
   await page.locator('.langs [data-lang=en]').click();
   assert.match(await page.locator('.event-line').innerText(), /Palma to Lluc on foot: 45 km at night/);
+  assert.match(await page.locator('.chart').getAttribute('aria-label'), /Palma to Lluc on foot/, 'read out with the route');
+  await page.evaluate(([id, s]) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(`${id}.${k}`, JSON.stringify(v)); }, [STORE, MID]);
+  await page.goto(on('2027-02-17'));
+  await page.locator('.where').waitFor();
+  assert.equal(await page.locator('.event-line').count(), 0, 'further along, the line gives its room back');
 });
 for (const [width, height] of [[360, 640], [390, 844]]) for (const dark of [false, true]) await test('home: after a first short walk the yellow stretch shows under Llum', { width, height, dark, setup: { walks: W([DAY, 2.5]), walkId: 1 } }, async (page) => {
   await hub(page, on());
