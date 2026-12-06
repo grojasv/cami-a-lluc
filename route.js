@@ -155,15 +155,31 @@
   }
 
   // ---------- the night ----------
+  const STAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+  // A rehearsal: march mode forced (?march) while the clock is outside the march window. Its stamps never reach marchLog.
+  const rehearsal = (route, now, forced) => !!forced && phase(route, now) !== 'march';
+  // The log of the night with only what counts: known stops stamped 'YYYY-MM-DDTHH:MM' inside the edition's window (the march
+  // date 18:00 to 14:00 the next day). A stamp from any other time (a rehearsal kept by an older version) is ignored, so a
+  // phone that has one heals by itself. anyTime: a rehearsal's own log, which lives outside the window by definition.
+  function nightLog(route, marchLog, anyTime) {
+    const log = marchLog && typeof marchLog === 'object' ? marchLog : {}, out = {};
+    for (const s of route.stops) {
+      const at = log[s.id];
+      if (typeof at === 'string' && STAMP_RE.test(at) && (anyTime || phase(route, at) === 'march')) out[s.id] = at;
+    }
+    return out;
+  }
   // March mode goes through every stop, Palma included (the start is stamped too). The last stop tapped is the furthest
   // one in the log, and the next is the one after it (a stop forgotten on the way is skipped, never asked again).
-  // { last: stop | null, next: stop | null, done: true once Lluc is stamped, count: stops stamped }
-  function marchState(route, marchLog) {
-    const log = marchLog || {};
+  // { last: stop | null, next: stop | null, done: true once Lluc is stamped, count: stops stamped,
+  //   ahead: the stops after the last one (the next included), skipped: the stops before the last one left unstamped }
+  function marchState(route, marchLog, anyTime) {
+    const log = nightLog(route, marchLog, anyTime);
     const tapped = route.stops.filter((s) => log[s.id]);
     const last = tapped.length ? tapped[tapped.length - 1] : null;
-    const nx = last ? route.stops[route.stops.indexOf(last) + 1] || null : route.stops[0];
-    return { last, next: nx, done: !nx, count: tapped.length };
+    const i = last ? route.stops.indexOf(last) : -1;
+    const nx = route.stops[i + 1] || null;
+    return { last, next: nx, done: !nx, count: tapped.length, ahead: route.stops.slice(i + 1), skipped: route.stops.slice(0, Math.max(0, i)).filter((s) => !log[s.id]) };
   }
 
   // ---------- the walks ----------
@@ -196,7 +212,7 @@
   const Route = {
     longest, reached, next, fresh, stamps, progress, near,
     weekKm, weekGoal, week, weekWord, streak, weekStart,
-    daysLeft, targetDate, mood, phase, marchState,
+    daysLeft, targetDate, mood, phase, marchState, nightLog, rehearsal,
     parseKm, add, remove, totalKm,
     training, stop, isDay, addDays, between, weekday,
   };

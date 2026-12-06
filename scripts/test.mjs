@@ -646,7 +646,7 @@ test('route: phase is training, then the march from 18:00 to 14:00 the next day,
   assert.equal(Route.phase(route, new Date(2027, 7, 8, 14, 0)), 'after');
 });
 test('route: marchState walks the stops in order from Palma to Lluc', () => {
-  assert.deepEqual(Route.marchState(route, {}), { last: null, next: route.stops[0], done: false, count: 0 });
+  assert.deepEqual(Route.marchState(route, {}), { last: null, next: route.stops[0], done: false, count: 0, ahead: route.stops, skipped: [] });
   assert.deepEqual(Route.marchState(route, undefined).next.id, 'palma');
   const s = Route.marchState(route, { palma: '2027-08-07T23:00', pontdinca: '2027-08-07T23:55' });
   assert.equal(s.last.id, 'pontdinca');
@@ -657,6 +657,33 @@ test('route: marchState walks the stops in order from Palma to Lluc', () => {
   assert.equal(end.last.id, 'lluc');
   assert.equal(end.next, null);
   assert.equal(end.done, true);
+});
+test('route: marchState lists the stops ahead and the ones skipped on the way', () => {
+  const s = Route.marchState(route, { palma: '2027-08-07T23:00', santamaria: '2027-08-08T02:00' });
+  assert.deepEqual(s.skipped.map((x) => x.id), ['pontdinca', 'figueral'], 'jumped over: left unstamped');
+  assert.deepEqual(s.ahead.map((x) => x.id), ['consell', 'binissalem', 'lloseta', 'selva', 'caimari', 'coll', 'lluc']);
+  assert.equal(s.count, 2);
+  assert.deepEqual(Route.marchState(route, { lluc: '2027-08-08T09:00' }).ahead, [], 'nothing ahead at Lluc');
+  assert.deepEqual(Route.marchState(route, {}).skipped, [], 'nothing skipped before the start');
+  assert.deepEqual(Route.marchState(route, { pontdinca: '2027-08-07T23:40' }).skipped.map((x) => x.id), ['palma'], 'the start forgotten');
+});
+test('route: only stamps inside the edition\'s window count; a rehearsal stamp from December heals away', () => {
+  const log = { palma: '2026-12-06T19:00', pontdinca: '2027-08-07T23:55', figueral: '2027-08-08T14:00', santamaria: '2027-08-07T17:59', consell: 'bad', nope: '2027-08-07T23:00' };
+  assert.deepEqual(Route.nightLog(route, log), { pontdinca: '2027-08-07T23:55' }, '18:00 on the march date to 14:00 the next day, known stops only');
+  const ms = Route.marchState(route, { palma: '2026-12-06T19:00' });
+  assert.equal(ms.last, null, 'a rehearsal stamp kept by an older version is ignored');
+  assert.equal(ms.next.id, 'palma', 'the night starts at the Plaça Güell again');
+  assert.equal(Route.marchState(route, { palma: '2026-12-06T19:00', lluc: '2026-12-06T19:05' }).done, false, 'nor does it finish the night');
+  assert.deepEqual(Route.nightLog(route, null), {});
+  assert.deepEqual(Route.nightLog(route, { palma: '2026-12-06T19:00' }, true), { palma: '2026-12-06T19:00' }, 'a rehearsal reads its own log at any time');
+  assert.equal(Route.marchState(route, { palma: '2026-12-06T19:00' }, true).last.id, 'palma');
+});
+test('route: march mode forced outside the window is a rehearsal; inside it is the real night', () => {
+  assert.equal(Route.rehearsal(route, '2026-12-06T19:00', true), true);
+  assert.equal(Route.rehearsal(route, '2027-08-07T23:00', true), false, '?march on the night itself');
+  assert.equal(Route.rehearsal(route, '2027-08-08T14:00', true), true, 'after the window');
+  assert.equal(Route.rehearsal(route, '2026-12-06T19:00', false), false, 'not forced: no march mode at all');
+  assert.equal(Route.rehearsal(route, new Date(2027, 7, 7, 18, 0), true), false, 'a local Date');
 });
 test('route: parseKm takes 0.1 to 60 with one decimal, comma or dot', () => {
   assert.equal(Route.parseKm('5'), 5);

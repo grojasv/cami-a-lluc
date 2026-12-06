@@ -2,6 +2,11 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.1.5] - 2026-12-06
+### Changed
+- The night and the result, fixed: a rehearsal with ?march is never kept for the real night (and old rehearsal stamps heal), "Estoy en otra parada" for a missed stop, the undo's toast never covers Saltar; the result shows the km and the week bar filling, Compartir and Listo on screen at 360×640, Llum's line waits for her arrival and follows the language, a past week won never shows today's streak; home says what the event is, Llum floats over the stretch walked, deeper stamp inks at dawn; wording fixes, share cards say "ayer" or the weekday, Mallorcan Catalan throughout.
+- Service worker cache `cami-a-lluc-0.1.5`.
+
 ## [0.1.4] - 2026-12-06
 ### Fixed
 - A seasonal hat (or a raised arm) never covers Llum's bubble: where she stands high on the card, the card takes more sky on top, in every season, pose and size.

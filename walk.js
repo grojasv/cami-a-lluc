@@ -14,7 +14,7 @@
     daysLeft: { es: 'Faltan {n} días', ca: 'Falten {n} dies', en: '{n} days to go' },
     daysLeft1: { es: 'Falta 1 día', ca: 'Falta 1 dia', en: '1 day to go' },
     marchToday: { es: '¡La marcha es hoy!', ca: 'La marxa és avui!', en: 'The walk is today!' },
-    afterMarch: { es: '¡Hasta la próxima marcha!', ca: 'Fins a la propera marxa!', en: 'See you at the next walk!' },
+    afterMarch: { es: '¡Hasta la próxima marcha!', ca: 'Fins a la pròxima marxa!', en: 'See you at the next walk!' },
     routeAria: { es: 'La ruta de Palma a Lluc. Llum está en {town}.', ca: 'La ruta de Palma a Lluc. Na Llum és a {town}.', en: 'The route from Palma to Lluc. Llum is at {town}.' },
     atPalma: { es: 'Estás en Palma, en la Plaça Güell', ca: 'Ets a Palma, a la Plaça Güell', en: 'You are in Palma, at Plaça Güell' },
     reachedTown: { es: 'Has llegado a {town}', ca: 'Has arribat a {town}', en: 'You have reached {town}' },
@@ -26,7 +26,7 @@
     wkZero: { es: 'Por empezar', ca: 'Per començar', en: 'Not started yet' },
     wkStarted: { es: 'Semana empezada', ca: 'Setmana començada', en: 'Week started' },
     wkHalf: { es: 'Más de la mitad', ca: 'Més de la meitat', en: 'Past halfway' },
-    wkAlmost: { es: 'Ya casi', ca: 'Ja gairebé', en: 'Nearly there' },
+    wkAlmost: { es: 'Ya casi', ca: 'Ja quasi', en: 'Nearly there' },
     wkWon: { es: '¡Semana ganada!', ca: 'Setmana guanyada!', en: 'Week won!' },
     streak1: { es: '1 semana', ca: '1 setmana', en: '1 week' },
     streakN: { es: '{n} semanas', ca: '{n} setmanes', en: '{n} weeks' },
@@ -43,13 +43,18 @@
     otherDay: { es: 'Otro día', ca: 'Un altre dia', en: 'Another day' },
     whichDay: { es: '¿Qué día?', ca: 'Quin dia?', en: 'Which day?' },
     dayBad: { es: 'Elige hoy o un día pasado.', ca: 'Tria avui o un dia passat.', en: 'Pick today or a past day.' },
-    save: { es: 'Guardar', ca: 'Desa', en: 'Save' },
+    save: { es: 'Guardar', ca: 'Guarda', en: 'Save' },
+    // what the event is, by the countdown (a friend opening a shared link sees it first)
+    eventLine: { es: 'De Palma a Lluc a pie: 45 km de noche', ca: 'De Palma a Lluc a peu: 45 km de nit', en: 'Palma to Lluc on foot: 45 km at night' },
     // the result
-    doneWeekWon: { es: '¡Semana ganada! Racha de {n}.', ca: 'Setmana guanyada! Ratxa de {n}.', en: 'Week won! Streak of {n}.' },
-    doneWeekAdds: { es: 'Suma a tu semana.', ca: 'Suma a la teva setmana.', en: 'It adds to your week.' },
-    doneWeekPast: { es: 'Suma a la semana del {date}.', ca: 'Suma a la setmana del {date}.', en: 'It adds to the week of {date}.' },
-    doneStay: { es: 'Sigues en {town}. Para {next} hace falta una de {km} km.', ca: 'Continues a {town}. Per a {next} en cal una de {km} km.', en: 'Still at {town}. {next} takes a {km} km walk.' },
-    doneStayLast: { es: 'Sigues en {town}. Solo queda la noche de verdad.', ca: 'Continues a {town}. Només queda la nit de veritat.', en: 'Still at {town}. Only the real night is left.' },
+    doneWeekWon1: { es: '¡Semana ganada con {km}! Racha de 1 semana.', ca: 'Setmana guanyada amb {km}! Ratxa d’1 setmana.', en: 'Week won with {km}! Streak: 1 week.' },
+    doneWeekWonN: { es: '¡Semana ganada con {km}! Racha de {n} semanas.', ca: 'Setmana guanyada amb {km}! Ratxa de {n} setmanes.', en: 'Week won with {km}! Streak: {n} weeks.' },
+    doneWeekWonPast: { es: '{km} y la semana del {date}, ganada.', ca: '{km} i la setmana del {date}, guanyada.', en: '{km}, and the week of {date} is won.' },
+    doneWeekAdds: { es: '{km} más para tu semana.', ca: '{km} més per a la teva setmana.', en: '{km} more for your week.' },
+    doneWeekPast: { es: '{km} más para la semana del {date}.', ca: '{km} més per a la setmana del {date}.', en: '{km} more for the week of {date}.' },
+    doneStay: { es: 'Sigues en {town}. Para {next} hace falta una de {km} km.', ca: 'Encara ets a {town}. Per a {next} en cal una de {km} km.', en: 'Still in {town}. {next} takes a {km} km walk.' },
+    doneStayLast: { es: 'Sigues en {town}. Solo queda la noche de verdad.', ca: 'Encara ets a {town}. Només queda la nit de veritat.', en: 'Still in {town}. Only the real night is left.' },
+    onWay: { es: 'Allá voy, paso a paso…', ca: 'Allà vaig, passa a passa…', en: 'On my way, step by step…' },
     doneTown: { es: '¡Has llegado a {town}!', ca: 'Has arribat a {town}!', en: 'You made it to {town}!' },
     doneTowns: { es: '¡Has llegado a {town}! {n} sellos de golpe.', ca: 'Has arribat a {town}! {n} segells de cop.', en: 'You made it to {town}! {n} stamps at once.' },
     share: { es: 'Compartir', ca: 'Comparteix', en: 'Share' },
@@ -57,6 +62,8 @@
     // share cards
     shWalkTitle: { es: 'Entrenando para ir a Lluc', ca: 'Entrenant per anar a Lluc', en: 'Training for Lluc' },
     shToday: { es: 'hoy', ca: 'avui', en: 'today' },
+    shYesterday: { es: 'ayer', ca: 'ahir', en: 'yesterday' },
+    shOnDay: { es: 'el {day}', ca: 'el {day}', en: 'on {day}' },
     shWhere: { es: 'Llum ya está en {town}. Siguiente: {next}.', ca: 'Na Llum ja és a {town}. Següent: {next}.', en: 'Llum is at {town} now. Next: {next}.' },
     shStart: { es: 'Llum sale de Palma. Primer pueblo: {next}.', ca: 'Na Llum surt de Palma. Primer poble: {next}.', en: 'Llum sets off from Palma. First town: {next}.' },
     shLast: { es: 'Llum ya está en {town}. Solo queda la noche de verdad.', ca: 'Na Llum ja és a {town}. Només queda la nit de veritat.', en: 'Llum is at {town}. Only the real night is left.' },
@@ -74,18 +81,18 @@
     stampOff: { es: '{town}: con una caminata de {km} km', ca: '{town}: amb una caminada de {km} km', en: '{town}: with a {km} km walk' },
     stampNight: { es: '{town}: la noche de la marcha', ca: '{town}: la nit de la marxa', en: '{town}: the night of the walk' },
     totWalks: { es: 'Caminatas', ca: 'Caminades', en: 'Walks' },
-    totKm: { es: 'Km en total', ca: 'Km en total', en: 'Km in all' },
+    totKm: { es: 'Km en total', ca: 'Km en total', en: 'Total km' },
     totLong: { es: 'La más larga', ca: 'La més llarga', en: 'Longest' },
     totStreak: { es: 'Semanas de racha', ca: 'Setmanes de ratxa', en: 'Weeks in a row' },
     walksTitle: { es: 'Tus caminatas', ca: 'Les teves caminades', en: 'Your walks' },
     noWalks: { es: 'Todavía no hay ninguna. La primera está a un toque, en Camí.', ca: 'Encara no n’hi ha cap. La primera és a un toc, a Camí.', en: 'None yet. The first one is a tap away, on Camí.' },
-    delLabel: { es: 'Borrar la caminata del {date}', ca: 'Esborra la caminada del {date}', en: 'Delete the walk of {date}' },
+    delLabel: { es: 'Borrar la caminata del {date}', ca: 'Esborra la caminada del {date}', en: 'Delete the walk from {date}' },
     delAsk: { es: '¿Borrar esta caminata? Los sellos se quedan.', ca: 'Vols esborrar aquesta caminada? Els segells es queden.', en: 'Delete this walk? Your stamps stay.' },
     delYes: { es: 'Sí, borrar', ca: 'Sí, esborra', en: 'Yes, delete' },
     delNo: { es: 'No, déjala', ca: 'No, deixa-la', en: 'No, keep it' },
-    deleted: { es: 'Caminata borrada. Los sellos siguen en su sitio.', ca: 'Caminada esborrada. Els segells continuen al seu lloc.', en: 'Walk deleted. Your stamps stay where they are.' },
+    deleted: { es: 'Caminata borrada. Los sellos siguen en su sitio.', ca: 'Caminada esborrada. Els segells segueixen al seu lloc.', en: 'Walk deleted. Your stamps stay where they are.' },
     // what a backup holds (kit/backup.js)
-    bkWalks: { es: '{n} caminatas, {km} km en total', ca: '{n} caminades, {km} km en total', en: '{n} walks, {km} km in all' },
+    bkWalks: { es: '{n} caminatas, {km} km en total', ca: '{n} caminades, {km} km en total', en: '{n} walks, {km} km in total' },
     bkWalk1: { es: '1 caminata, {km} km', ca: '1 caminada, {km} km', en: '1 walk, {km} km' },
     bkNone: { es: 'Ninguna caminata todavía', ca: 'Cap caminada encara', en: 'No walks yet' },
     bkTown: { es: 'Llum ha llegado a {town}', ca: 'Na Llum ha arribat a {town}', en: 'Llum has reached {town}' },
@@ -94,9 +101,15 @@
     shFromPalma: { es: 'desde Palma', ca: 'des de Palma', en: 'from Palma' },
     // march mode: the night itself
     marchPill: { es: 'La noche de la marcha', ca: 'La nit de la marxa', en: 'The night of the walk' },
-    marchAt: { es: 'Estoy en {town}', ca: 'Sóc a {town}', en: 'I am at {town}' },
-    marchAtStart: { es: 'Estoy en la Plaça Güell', ca: 'Sóc a la Plaça Güell', en: 'I am at Plaça Güell' },
-    marchBtnHint: { es: 'Toca al llegar: se guarda la hora.', ca: 'Toca en arribar: es desa l’hora.', en: 'Tap when you get there: the time is saved.' },
+    marchAt: { es: 'Estoy en {town}', ca: 'Som a {town}', en: 'I am at {town}' },
+    marchAtStart: { es: 'Estoy en la Plaça Güell', ca: 'Som a la Plaça Güell', en: 'I am at Plaça Güell' },
+    marchBtnHint: { es: 'Toca al llegar: se guarda la hora.', ca: 'Toca en arribar: es guarda l’hora.', en: 'Tap when you get there: the time is saved.' },
+    marchOther: { es: 'Estoy en otra parada', ca: 'Som a una altra parada', en: 'I am at another stop' },
+    otherTitle: { es: '¿En qué parada estás?', ca: 'A quina parada ets?', en: 'Which stop are you at?' },
+    otherHint: { es: 'Las paradas que te saltes se quedan sin sellar.', ca: 'Les parades que et botis queden sense segell.', en: 'Any stop you skip stays unstamped.' },
+    notStamped: { es: 'sin sellar', ca: 'sense segell', en: 'not stamped' },
+    rehearsalPill: { es: 'Ensayo de la noche', ca: 'Assaig de la nit', en: 'Night rehearsal' },
+    rehearsalHint: { es: 'Es un ensayo: nada de esto se guarda para la noche.', ca: 'És un assaig: res d’això es guarda per a la nit.', en: 'Just a rehearsal: nothing here is kept for the night.' },
     undoBtn: { es: 'Deshacer: {town}', ca: 'Desfés: {town}', en: 'Undo: {town}' },
     undone: { es: 'Hecho: {town} vuelve a estar sin sellar.', ca: 'Fet: {town} torna a estar sense segell.', en: 'Done: {town} is unstamped again.' },
     mwStart: { es: 'A punto de salir', ca: 'A punt de sortir', en: 'About to set off' },
@@ -113,12 +126,12 @@
     tonight: { es: 'Esta noche', ca: 'Aquesta nit', en: 'Tonight' },
     tonightNone: { es: 'Aún no hay sellos. El primero, en la salida.', ca: 'Encara no hi ha segells. El primer, a la sortida.', en: 'No stamps yet. The first one is at the start.' },
     shareStop: { es: 'Compartir: {town} a las {time}', ca: 'Comparteix: {town} a les {time}', en: 'Share: {town} at {time}' },
-    shAtTitle: { es: 'Ya estoy en {town}', ca: 'Ja sóc a {town}', en: 'I am at {town} now' },
-    shStartTitle: { es: '¡Salgo hacia Lluc!', ca: 'Surto cap a Lluc!', en: 'Off to Lluc!' },
+    shAtTitle: { es: 'Ya estoy en {town}', ca: 'Ja som a {town}', en: 'I am at {town} now' },
+    shStartTitle: { es: '¡Salgo hacia Lluc!', ca: 'Surt cap a Lluc!', en: 'Off to Lluc!' },
     shStartLabel: { es: 'salida desde la Plaça Güell', ca: 'sortida des de la Plaça Güell', en: 'setting off from Plaça Güell' },
     shAtTime: { es: 'A las {time}, de noche y a pie.', ca: 'A les {time}, de nit i a peu.', en: 'At {time}, at night, on foot.' },
     shLeft: { es: 'Faltan {km} km para Lluc.', ca: 'Falten {km} km per a Lluc.', en: '{km} km to go to Lluc.' },
-    shTonight: { es: 'Esta noche camino de Palma a Lluc.', ca: 'Aquesta nit camino de Palma a Lluc.', en: 'Tonight I walk from Palma to Lluc.' },
+    shTonight: { es: 'Esta noche camino de Palma a Lluc.', ca: 'Aquesta nit camín de Palma a Lluc.', en: 'Tonight I walk from Palma to Lluc.' },
     llucTitle: { es: '¡He llegado a Lluc!', ca: 'He arribat a Lluc!', en: 'I made it to Lluc!' },
     llucFrom: { es: 'de Palma a Lluc', ca: 'de Palma a Lluc', en: 'from Palma to Lluc' },
     llucKm: { es: '{km} km a pie, toda la noche.', ca: '{km} km a peu, tota la nit.', en: '{km} km on foot, all night long.' },
@@ -153,7 +166,14 @@
   const today = () => isoDay(now());
   const FORCE_MARCH = params.has('march'); // ?march: march mode on any day and any host (to try it before the night)
   const walks = () => { const w = store.get('walks', []); return Array.isArray(w) ? w : []; };
-  const marchLog = () => store.get('marchLog', {}) || {};
+  // ?march outside the march window is a rehearsal: its stamps live in memory only (gone on reload) and never touch marchLog,
+  // so trying it in December never spoils the real night. The real log only ever counts the stamps inside the window.
+  const rehearsing = () => Route.rehearsal(R(), now(), FORCE_MARCH);
+  let rehearsalLog = {};
+  const realLog = () => Route.nightLog(R(), store.get('marchLog', {}));
+  const marchLog = () => (rehearsing() ? Route.nightLog(R(), rehearsalLog, true) : realLog());
+  const setMarchLog = (log) => { if (rehearsing()) rehearsalLog = log; else store.set('marchLog', log); };
+  const marchState = (log) => Route.marchState(R(), log, rehearsing());
   if (!store.get('since')) store.set('since', today()); // the first open: Llum gets sleepy a week after it with no walk
 
   // ---------- words and numbers ----------
@@ -246,7 +266,7 @@
   // The route card: the night sky (with no moon of its own: Llum is the moon), the profile (the stretch reached in yellow, Lluc in sunrise orange), the stops, a few labels,
   // and Llum standing on the line at k km. march: { last, next } (Route.marchState) draws the night instead: every stop is real,
   // the yellow stretch is what has been walked tonight, and sunrise: true paints the dawn over Lluc.
-  function routeCard({ k, pose = 'idle', tap = true, pill = '', march = null, sunrise = false }) {
+  function routeCard({ k, pose = 'idle', tap = true, pill = '', sub = '', march = null, sunrise = false }) {
     const r = R(), tr = Route.training(r), end = r.stops[r.stops.length - 1], lastT = lastTraining();
     const at0 = march ? march.last || r.stops[0] : Route.reached(r, k);
     const nx = march ? march.next : tr[tr.indexOf(at0) + 1] || null;
@@ -270,7 +290,7 @@
     return `<div class="route-card${march ? ' march' : ''}${sunrise ? ' sunrise' : ''}" data-end="${stopAt}">
       <div class="sky" aria-hidden="true">${STARS.map(([x, y, s], i) => `<i class="star${i % 4 ? '' : ' tw'}" style="left:${x}%;top:${y}%;--s:${s}px;--d:${(i % 5) * 0.7}s"></i>`).join('')}<i class="dawn"></i>${sunrise ? '<i class="sun"></i>' : ''}</div>
       <div class="chart" role="img" aria-label="${esc(t('routeAria', { town: townOf(at0) }))}">
-        ${pill ? `<span class="count-pill">${sunrise ? '🌅' : '🌙'} ${esc(pill)}</span>` : ''}
+        ${pill ? `<span class="count-pill${sub ? ' with-sub' : ''}">${sub ? `<small class="event-line">${esc(sub)}</small>` : ''}<span>${sunrise ? '🌅' : '🌙'} ${esc(pill)}</span></span>` : ''}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="hill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="hill-a"/><stop offset="1" class="hill-b"/></linearGradient>
             <linearGradient id="dawnLine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="dl-a"/><stop offset="1" class="dl-b"/></linearGradient></defs>
@@ -305,14 +325,16 @@
   }
   // state: 'on' (inked, with the day), 'off' (dashed, with the km), 'night' (dashed, the night of the march). Plain SVG text, so the
   // share card can draw it too.
-  function stampSvg(s, { state = 'on', day = '', size, sub: subText = '' } = {}) {
-    const ink = state === 'on' ? INKS[s.n % INKS.length] : 'currentColor';
+  // On screen an inked stamp takes its colour from the page (--ink-N: darker at dawn, bright at night); card: true (the share
+  // card, always night blue) writes the bright ink itself.
+  function stampSvg(s, { state = 'on', day = '', size, sub: subText = '', card = false } = {}) {
+    const ink = state === 'on' && card ? INKS[s.n % INKS.length] : 'currentColor';
     const name = s.n === 0 ? 'Palma' : s.name, ls = splitName(name), fs = ls.some((x) => x.length > 11) ? 12.5 : 14;
     const sub = subText || (state === 'on' ? (day ? fmtDay(day, { day: 'numeric', month: 'short' }) : t('startStamp')) : state === 'night' ? t('marchNight') : `${fmtKm(s.km)} km`);
     const subLs = sub.length > 14 ? splitName(sub) : [sub];
     const y0 = 54 - (ls.length - 1) * 8 - (subLs.length - 1) * 5;
     const dash = state === 'on' ? '' : ' stroke-dasharray="5 5"';
-    return `<svg class="stamp-svg ${state}" viewBox="0 0 120 120"${size ? ` width="${size}" height="${size}"` : ''} aria-hidden="true">
+    return `<svg class="stamp-svg ${state}${state === 'on' ? ` ink-${s.n % INKS.length}` : ''}" viewBox="0 0 120 120"${size ? ` width="${size}" height="${size}"` : ''} aria-hidden="true">
       <g fill="none" stroke="${ink}"${dash}><circle cx="60" cy="60" r="55" stroke-width="4"/><circle cx="60" cy="60" r="46" stroke-width="1.5"/></g>
       <g text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" fill="${ink}">
         ${ls.map((x, i) => `<text x="60" y="${y0 + i * 16}" font-size="${fs}" font-weight="900">${esc(x)}</text>`).join('')}
@@ -363,12 +385,12 @@
     if (md === 'finished') return renderFinished();
     const r = R(), w = walks(), day = today(), p = Route.progress(r, w), { m, pose } = mood();
     const k = standAt(w);
-    const log = marchLog(), ms = Route.marchState(r, log);
+    const log = marchLog(), ms = marchState(log);
     const partial = Route.phase(r, now()) === 'after' && ms.last ? `<p class="keep-line card"><span aria-hidden="true">🌙</span> ${rich('keepPartial', { town: B(townOf(ms.last)), km: fmtKm(ms.last.km) })}</p>` : '';
     view.innerHTML = `
       <section class="hero home">
         <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(k).x)))}%">${esc(lineFor(w.length ? [m, 'hello'] : ['hello']))}</p>
-        ${routeCard({ k, pose, pill: countdown() })}
+        ${routeCard({ k, pose, pill: countdown(), sub: Route.phase(r, now()) === 'training' ? t('eventLine') : '' })}
       </section>
       ${partial}${whereBlock(p)}
       ${weekBlock(Route.week(r, w, day), Route.streak(r, w, day))}
@@ -462,11 +484,25 @@
     store.set('stamps', Route.stamps(r, res.walks, store.get('stamps', {}) || {}));
     const walk = res.walks[res.walks.length - 1];
     const wb = Route.week(r, before, d), wa = Route.week(r, res.walks, d);
-    last = { walk, before, after: res.walks, fresh: Route.fresh(r, before, res.walks), weekWon: wa.won && !wb.won, thisWeek: Route.weekStart(d) === Route.weekStart(day), streak: Route.streak(r, res.walks, day), shown: false };
+    last = { walk, before, after: res.walks, fresh: Route.fresh(r, before, res.walks), weekWon: wa.won && !wb.won, thisWeek: Route.weekStart(d) === Route.weekStart(day),
+      streak: Route.streak(r, res.walks, day), fill0: wb.fill, fill1: wa.fill, shown: false };
     last.pools = last.fresh.length ? ['town', 'logged'] : last.weekWon ? ['weekWon', 'logged'] : km < Route.progress(r, res.walks).longest ? ['short', 'logged'] : ['logged'];
     last.vars = last.fresh.length ? { name: last.fresh[last.fresh.length - 1].name } : null;
+    // Llum's line is picked once (its pool and place in it) and said in the language on screen, so a language switch follows.
+    const pool = firstPool(last.pools), list = pool && data.lines[pool];
+    last.pick = pool ? { pool, i: Math.floor(Math.random() * ((list[App.lang] || list.es).length)) } : null;
     return true;
   }
+  // The result's line in the language on screen (the pools have the same number of lines in every language).
+  function resultLine(L) {
+    if (!L.pick) return t('hello');
+    const list = data.lines[L.pick.pool], pool = (list[App.lang] && list[App.lang].length ? list[App.lang] : list.es);
+    return Kit.fill(pool[L.pick.i % pool.length], L.vars);
+  }
+
+  // The bottom nav's height, for what must stay above it (the result's buttons): it grows with the player's text size.
+  const navEl = $('nav');
+  if (navEl && window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--nav-h', `${navEl.offsetHeight}px`)).observe(navEl);
 
   // ---------- the result ----------
   // A show that can be cut short: stage.sleep(ms) waits (0 with reduced motion), stage.skip() ends every wait at once, so the
@@ -483,9 +519,10 @@
     return st;
   }
   let showing = null; // the show on screen, for the skip control
+  const hideToast = () => { const el = $('toast'); if (el) el.hidden = true; };
   acts.skip = () => showing?.skip();
   view.addEventListener('click', (e) => { if (showing && !e.target.closest('a, button, input, [data-act]')) showing.skip(); });
-  const skipBtn = () => `<button type="button" class="skip-btn" id="skipBtn" data-act="skip">${esc(t('skip'))} <span aria-hidden="true">⏭</span></button>`;
+  const skipBtn = (cls = '') => `<button type="button" class="skip-btn ${cls}" id="skipBtn" data-act="skip">${esc(t('skip'))} <span aria-hidden="true">⏭</span></button>`;
   // Llum walks from k0 to k1 km on the card with small steps (none with reduced motion or once skipped).
   async function walkAlong(card, k0, k1, st, alive) {
     if (k1 <= k0 || st.quiet()) return;
@@ -503,11 +540,15 @@
       requestAnimationFrame(frame);
     });
   }
+  // The week's line, with the km just saved: a week won this week says the streak; a past week won says only that week.
   function weekText(L) {
-    if (L.weekWon) return esc(t('doneWeekWon', { n: L.streak }));
-    if (L.thisWeek) return esc(t('doneWeekAdds'));
-    return esc(t('doneWeekPast', { date: fmtDay(Route.weekStart(L.walk.d), { day: 'numeric', month: 'long' }) }));
+    const km = B(`${fmtKm(L.walk.km)}\u00a0km`), date = fmtDay(Route.weekStart(L.walk.d), { day: 'numeric', month: 'long' });
+    if (L.weekWon && L.thisWeek) return L.streak > 1 ? rich('doneWeekWonN', { km, n: L.streak }) : rich('doneWeekWon1', { km });
+    if (L.weekWon) return rich('doneWeekWonPast', { km, date });
+    if (L.thisWeek) return rich('doneWeekAdds', { km });
+    return rich('doneWeekPast', { km, date });
   }
+  const barFill = (f) => (f > 0 ? r2(Math.max(0.05, f)) : 0);
   function routeText(L) {
     const p = Route.progress(R(), L.after);
     if (L.fresh.length > 1) return rich('doneTowns', { town: B(p.stop.name), n: L.fresh.length });
@@ -518,20 +559,21 @@
   function renderDone() {
     const L = last, r = R(), anim = !L.shown && !calm();
     const k0 = standAt(L.before), k1 = standAt(L.after);
-    if (!L.text) L.text = lineFor(L.pools, L.vars);
+    // While Llum walks, the bubble says she is on her way; the line for the arrival waits until she gets there.
     view.innerHTML = `
       <section class="hero result">
-        ${anim ? skipBtn() : ''}
-        <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(k1).x)))}%">${esc(L.text)}</p>
+        <p class="bubble${anim ? ' on-way' : ''}" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(anim ? k0 : k1).x)))}%">${esc(anim ? t('onWay') : resultLine(L))}</p>
         ${routeCard({ k: anim ? k0 : k1, pose: anim ? 'walk' : 'cheer', tap: false })}
       </section>
       <ul class="done-lines">
-        <li class="dl dl-week${anim ? ' pending' : ''}" id="dlWeek"><span class="dl-ic" aria-hidden="true">${L.weekWon ? '🔥' : '👟'}</span><span>${weekText(L)}</span></li>
+        <li class="dl dl-week${anim ? ' pending' : ''}" id="dlWeek"><span class="dl-ic" aria-hidden="true">${L.weekWon ? '🔥' : '👟'}</span>
+          <span class="dl-body"><span>${weekText(L)}</span><span class="bar dl-bar" role="img" aria-label="${esc(`${t('weekLabel')}: ${t(weekState({ fill: L.fill1, won: L.fill1 >= 1 }))}`)}"><i style="--from:${barFill(L.fill0)};--fill:${barFill(L.fill1)}"></i></span></span></li>
         <li class="dl dl-route${anim ? ' pending' : ''}" id="dlRoute"><span class="dl-ic" aria-hidden="true">🌙</span><span>${routeText(L)}</span></li>
       </ul>
       ${L.fresh.length ? `<div class="new-stamps n${Math.min(L.fresh.length, 3)}" id="newStamps">${L.fresh.map((s, i) => `<figure class="new-stamp${anim ? ' pending' : ' inked'}" data-i="${i}" role="img" aria-label="${esc(t('stampOn', { town: s.name, date: kindDate(L.walk.d) }))}">
         <div class="stamp-ink">${stampSvg(s, { state: 'on', day: L.walk.d })}</div></figure>`).join('')}</div>` : ''}
-      <div class="done-actions">
+      <div class="done-actions${anim ? ' showing' : ''}">
+        ${anim ? skipBtn('in-row') : ''}
         <button type="button" class="btn go-btn share-btn" id="shareBtn" data-act="shareLast"><span aria-hidden="true">📤</span> ${esc(t('share'))}</button>
         <a class="btn ghost" id="doneBtn" href="#/">${esc(t('done'))}</a>
       </div>`;
@@ -544,6 +586,7 @@
     App.busy(true, 'walk'); // an update waits until the celebration is over
     const st = stage(), sleep = st.sleep;
     showing = st;
+    hideToast();
     try {
       const card = view.querySelector('.route-card');
       let w = $('walker');
@@ -555,7 +598,9 @@
       w = $('walker');
       w.classList.add('arrive');
       play(L.fresh.length ? 'win' : 'success');
-      show(L.text); // the line, spoken (the bubble shows it already)
+      $('bubble')?.classList.remove('on-way');
+      $('bubble')?.style.setProperty('--tail', `${r2(Math.max(10, Math.min(90, at(k1).x)))}%`);
+      show(resultLine(L)); // the arrival line, in the bubble and spoken
       for (const id of ['dlWeek', 'dlRoute']) { $(id)?.classList.remove('pending'); await sleep(450); }
       for (const [i, s] of L.fresh.entries()) {
         await sleep(i ? 700 : 300);
@@ -570,6 +615,7 @@
     } finally {
       if (showing === st) showing = null;
       $('skipBtn')?.remove();
+      view.querySelector('.done-actions')?.classList.remove('showing');
       App.busy(false, 'walk');
     }
   }
@@ -586,7 +632,7 @@
     const pw = stamp ? 128 : 144, cx = Math.max(pw / 2 + 2, Math.min(S - pw / 2 - 2, sx(at(k).x))), foot = yOn(cx);
     const llum = (window.Mascot ? Mascot.svg(pose) : '').replace('<svg ', `<svg x="${r2(cx - pw / 2)}" y="${r2(foot - pw * 1.03)}" width="${pw}" height="${r2(pw * 1.1)}" `);
     const end = pts[pts.length - 1];
-    const st = stamp ? `<g transform="translate(${cx > S / 2 ? 10 : S - 106} 10) rotate(-12 48 48)">${stampSvg(stamp.stop, { state: 'on', day: stamp.day, sub: stamp.sub, size: 96 }).replace('<svg ', '<svg x="0" y="0" ')}</g>` : '';
+    const st = stamp ? `<g transform="translate(${cx > S / 2 ? 10 : S - 106} 10) rotate(-12 48 48)">${stampSvg(stamp.stop, { state: 'on', day: stamp.day, sub: stamp.sub, size: 96, card: true }).replace('<svg ', '<svg x="0" y="0" ')}</g>` : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" class="mascot-svg pose-${pose}">
       <defs><linearGradient id="cardSky" x1="0" x2="0" y1="0" y2="1">${(sunrise ? ['#2a2a72', '#b0558f', '#ff9a4d'] : ['#060d29', '#16226a', '#2d2a66']).map((c, i) => `<stop offset="${[0, 0.7, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>
         <radialGradient id="cardDawn"><stop offset="0" stop-color="#ff9a4d" stop-opacity="0.65"/><stop offset="1" stop-color="#ff9a4d" stop-opacity="0"/></radialGradient>
@@ -610,6 +656,13 @@
   // The card is always night blue. The kit is asked for its light drawing with night colours, because its dark one puts a light halo
   // around the whole picture (made for a bare mascot): the picture here is framed and gives Llum her own halo.
   const CARD = { bg: '#0b1437', ink: '#f3f5ff', accent: '#ffd75e', muted: '#a9b2e0', band: '#16215a', bandInk: '#ffd75e', glow: '#3d55c9' };
+  // When a walk was, in words a friend reads at once: "hoy", "ayer", "el martes" (this past week), "el 16 de febrero" (before).
+  function walkDay(d) {
+    const ago = Route.between(d, today());
+    if (ago <= 0) return t('shToday');
+    if (ago === 1) return t('shYesterday');
+    return t('shOnDay', { day: fmtDay(d, ago < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' }) });
+  }
   const days = () => { const n = Route.daysLeft(R(), today()); return n === 1 ? t('shDays1') : t('shDays', { n }); };
   // A card for a walk, or for a town reached (stop given). No name on it: the walk, where Llum is, the days left, a dare.
   async function shareCard({ walk, stop } = {}) {
@@ -623,9 +676,8 @@
         mascot: scene({ k: stop.km, stamp: { stop, day: (store.get('stamps', {}) || {})[stop.id] || today() } }), file: `cami-a-lluc-${stop.id}.png` };
     } else {
       const where = !p.next ? t('shLast', { town: p.stop.name }) : p.stop.n === 0 ? t('shStart', { next: p.next.name }) : t('shWhere', { town: p.stop.name, next: p.next.name });
-      const isToday = !walk || walk.d === today();
       o = { title: t('shWalkTitle'), value: `${fmtKm(walk ? walk.km : p.longest)} km`, // the big value on one line, the day under it
-        label: walk ? (isToday ? t('shToday') : shortDay(walk.d)) : '', lines: [where, days(), t('shDare')], mascot: scene({ k: standAt(w) }) };
+        label: walk ? walkDay(walk.d) : '', lines: [where, days(), t('shDare')], mascot: scene({ k: standAt(w) }) };
     }
     o.text = [`${o.title}: ${[o.value, o.label].filter(Boolean).join(' ')}`, ...o.lines, t('shJoin', { url })].join('\n');
     return Kit.share.open({ ...o, pose: 'cheer', theme: 'light', colors: CARD });
@@ -640,7 +692,7 @@
   // ---------- the Pasagüell ----------
   let asking = null; // the walk whose delete is being confirmed
   function renderPass() {
-    const r = R(), w = walks(), day = today(), log = marchLog();
+    const r = R(), w = walks(), day = today(), log = realLog(); // the real night only, never a rehearsal
     const stamps = Route.stamps(r, w, store.get('stamps', {}) || {}); // the saved days, plus any walk the list has that they miss
     const list = [...w].sort((a, b) => (b.d === a.d ? b.id - a.id : b.d < a.d ? -1 : 1));
     // A training stop is inked by its training stamp, or on the night when it was tapped in march mode (its card is then the night's).
@@ -660,7 +712,7 @@
       <h1 class="title">📘 ${esc(t('tabPass'))}</h1>
       <p class="muted pass-hint">${esc(t('passHint'))}</p>
       <ul class="pass-stamps" aria-label="${esc(t('stampsTitle'))}">${r.stops.map(stampOf).join('')}</ul>
-      ${night ? `<h2 class="sec">🌙 ${esc(t('marchPill'))}</h2>${stampList(log)}` : ''}
+      ${night ? `<h2 class="sec">🌙 ${esc(t('marchPill'))}</h2>${stampList(log, Route.marchState(r, log))}` : ''}
       <ul class="totals">
         <li><b>${w.length}</b><span>${esc(t('totWalks'))}</span></li>
         <li><b>${esc(fmtKm(total))}</b><span>${esc(t('totKm'))}</span></li>
@@ -721,12 +773,14 @@
     <circle cx="50" cy="82" r="38" fill="#ffd75e" stroke="#ff9a4d" stroke-width="5"/><circle cx="50" cy="82" r="28" fill="none" stroke="#b86a00" stroke-width="2" stroke-dasharray="3 4"/>
     <text x="50" y="89" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="900" fill="#7a4f00">LLUC</text></svg>`;
   // Tonight's stamps, newest first, each with its time and its card.
-  function stampList(log) {
-    const done = R().stops.filter((s) => log[s.id]);
-    if (!done.length) return `<p class="card muted march-none">${esc(t('tonightNone'))}</p>`;
-    return `<ol class="march-log">${done.reverse().map((s) => `<li><time datetime="${esc(log[s.id])}">${esc(hhmm(log[s.id]))}</time>
+  // A stop jumped over on the way (marchState's skipped) shows in its place, unstamped.
+  function stampList(log, ms) {
+    const rows = R().stops.filter((s) => log[s.id] || ms.skipped.includes(s));
+    if (!rows.length) return `<p class="card muted march-none">${esc(t('tonightNone'))}</p>`;
+    return `<ol class="march-log">${rows.reverse().map((s) => (log[s.id] ? `<li><time datetime="${esc(log[s.id])}">${esc(hhmm(log[s.id]))}</time>
       <span class="ml-town">${esc(townOf(s))}</span><span class="ml-km">${esc(fmtKm(s.km))} km</span>
-      <button type="button" class="icon-btn ml-share" data-act="marchShare" data-id="${s.id}" aria-label="${esc(t('shareStop', { town: townOf(s), time: hhmm(log[s.id]) }))}">📤</button></li>`).join('')}</ol>`;
+      <button type="button" class="icon-btn ml-share" data-act="marchShare" data-id="${s.id}" aria-label="${esc(t('shareStop', { town: townOf(s), time: hhmm(log[s.id]) }))}">📤</button></li>`
+      : `<li class="ml-skipped"><span class="ml-dash" aria-hidden="true">–</span><span class="ml-town">${esc(townOf(s))}</span><span class="ml-km">${esc(t('notStamped'))}</span></li>`)).join('')}</ol>`;
   }
   const llucCard = (log, cls = '') => `<section class="lluc-card card ${cls}" id="llucCard">
       <div class="medal">${MEDAL}</div>
@@ -738,20 +792,22 @@
     </section>`;
   // from: the state before a stamp ({ k, ms, text }) while Llum walks to the new stop.
   function renderMarch({ from = null } = {}) {
-    const r = R(), log = marchLog(), ms = Route.marchState(r, log), k = ms.last ? ms.last.km : 0, fin = ms.done;
+    const r = R(), log = marchLog(), ms = marchState(log), k = ms.last ? ms.last.km : 0, fin = ms.done;
     const kk = from ? from.k : k, ms0 = from ? from.ms : ms;
     const text = from ? from.text : lineFor(fin ? ['lluc', 'march'] : ['march']);
     const u = undo && undo.until > Date.now() && ms.last && ms.last.id === undo.id;
-    const resting = !!from || Date.now() < lockUntil;
+    const resting = !!from || Date.now() < lockUntil, rehearsal = rehearsing();
+    const others = ms.ahead.length > 1; // a stop further on than the expected one: the night goes on when one is missed
     view.innerHTML = `
       <section class="hero home march-hero">
         ${from ? skipBtn() : ''}
         <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(kk).x)))}%">${esc(text)}</p>
-        ${routeCard({ k: kk, pose: from ? 'walk' : ms.last ? 'cheer' : 'stretch', tap: !from, pill: t('marchPill'), march: ms0, sunrise: fin && !from })}
+        ${routeCard({ k: kk, pose: from ? 'walk' : ms.last ? 'cheer' : 'stretch', tap: !from, pill: t(rehearsal ? 'rehearsalPill' : 'marchPill'), march: ms0, sunrise: fin && !from })}
       </section>
       ${fin ? '' : `<button type="button" class="btn go-btn march-btn" id="marchBtn" data-act="marchStamp"${resting ? ' disabled' : ''} aria-describedby="marchHint">
         <span aria-hidden="true">📍</span> <span>${esc(ms.next.n === 0 ? t('marchAtStart') : t('marchAt', { town: ms.next.name }))}</span></button>
-        <p class="march-hint muted" id="marchHint">${esc(t('marchBtnHint'))}</p>`}
+        <p class="march-hint muted${rehearsal ? ' rehearsal' : ''}" id="marchHint">${esc(t(rehearsal ? 'rehearsalHint' : 'marchBtnHint'))}</p>
+        ${others ? `<button type="button" class="link march-other" id="otherStop" data-act="marchOther"${resting ? ' disabled' : ''}>${esc(t('marchOther'))}</button>` : ''}`}
       ${u ? `<button type="button" class="btn ghost undo-btn" id="undoBtn" data-act="marchUndo"><span aria-hidden="true">↩</span> ${esc(t('undoBtn', { town: townOf(ms.last) }))}</button>` : ''}
       ${fin ? llucCard(log, from ? 'pending' : '') : `<section class="march-now card">
         <p class="mn-word">${esc(t(marchWord(ms)))}</p>
@@ -759,12 +815,12 @@
         <p class="mn-next">${ms.last ? rich('marchNext', { next: B(townOf(ms.next)), km: fmtKm(round1(ms.next.km - k)) }) : esc(t('marchNextStart'))}</p>
       </section>`}
       <h2 class="sec">${esc(t('tonight'))}</h2>
-      ${stampList(log)}`;
-    if (resting && !from) setTimeout(() => { const b = $('marchBtn'); if (b && !marching) b.disabled = false; }, lockUntil - Date.now());
+      ${stampList(log, ms)}`;
+    if (resting && !from) setTimeout(() => { for (const b of [$('marchBtn'), $('otherStop')]) if (b && !marching) b.disabled = false; }, lockUntil - Date.now());
   }
   // After the night, with Lluc stamped: the finished route, the medal and a keepsake line.
   function renderFinished() {
-    const r = R(), log = marchLog(), ms = Route.marchState(r, log);
+    const r = R(), log = marchLog(), ms = marchState(log);
     view.innerHTML = `
       <section class="hero home">
         <p class="bubble" id="bubble" style="--tail:88%">${esc(lineFor(['lluc', 'march']))}</p>
@@ -775,18 +831,31 @@
       ${App.newsCard()}
       ${App.homeCards.map((f) => f()).join('')}`;
   }
-  acts.marchStamp = () => {
+  acts.marchStamp = () => stampStop();
+  // "Estoy en otra parada": the stops further on, in a sheet; the ones jumped over stay unstamped.
+  acts.marchOther = () => {
     if (marching || Date.now() < lockUntil) return;
-    const r = R(), before = marchLog(), ms0 = Route.marchState(r, before);
-    if (!ms0.next) return;
-    const s = ms0.next;
-    store.set('marchLog', { ...before, [s.id]: stampTime() });
+    const ms = marchState(marchLog());
+    const sheet = Kit.sheet.open({ title: t('otherTitle'), className: 'other-sheet',
+      body: `<p class="muted other-hint">${esc(t('otherHint'))}</p><div class="other-stops">${ms.ahead.slice(1).map((s) => `<button type="button" class="btn ghost other-stop" data-act="marchStampAt" data-id="${s.id}"><span>${esc(townOf(s))}</span> <span class="muted">${esc(fmtKm(s.km))} km</span></button>`).join('')}</div>` });
+    otherSheet = sheet;
+  };
+  let otherSheet = null;
+  acts.marchStampAt = (el) => { otherSheet?.close(); otherSheet = null; stampStop(el.dataset.id); };
+  // Stamps the next stop, or the one given (further on), with the time.
+  function stampStop(id) {
+    if (marching || Date.now() < lockUntil) return;
+    const before = marchLog(), ms0 = marchState(before);
+    const s = id ? ms0.ahead.find((x) => x.id === id) : ms0.next;
+    if (!s) return;
+    setMarchLog({ ...before, [s.id]: stampTime() });
     undo = { id: s.id, until: Date.now() + UNDO_MS };
     lockUntil = Date.now() + LOCK_MS;
     clearTimeout(undoTimer);
     undoTimer = setTimeout(() => { undo = null; $('undoBtn')?.remove(); }, UNDO_MS);
+    hideToast(); // a toast (an undo's) never sits over the skip control
     marchShow(s, ms0, before);
-  };
+  }
   // Llum walks the stretch, arrives and says a line; at Lluc the sunrise, the medal and the final card.
   async function marchShow(s, ms0, before) {
     const r = R(), st = stage(), k0 = ms0.last ? ms0.last.km : 0;
@@ -799,7 +868,7 @@
       w = view.querySelector('.walker');
       await walkAlong(view.querySelector('.route-card'), k0, s.km, st, alive);
       if (!alive()) return;
-      const ms = Route.marchState(r, marchLog()), fin = ms.done;
+      const ms = marchState(marchLog()), fin = ms.done;
       view.querySelector('.route-card').outerHTML = routeCard({ k: s.km, pose: 'cheer', pill: t('marchPill'), march: ms, sunrise: fin });
       w = view.querySelector('.walker');
       w.classList.add('arrive');
@@ -817,23 +886,26 @@
       marching = null;
       $('skipBtn')?.remove();
       $('llucCard')?.classList.remove('pending');
-      const b = $('marchBtn');
-      if (b) setTimeout(() => { if (b.isConnected && !marching) b.disabled = false; }, Math.max(0, lockUntil - Date.now()));
+      for (const b of [$('marchBtn'), $('otherStop')]) if (b) setTimeout(() => { if (b.isConnected && !marching) b.disabled = false; }, Math.max(0, lockUntil - Date.now()));
       App.busy(false, 'march');
     }
   }
   acts.marchUndo = () => {
     if (marching || !undo) return;
-    const r = R(), log = { ...marchLog() }, ms = Route.marchState(r, log), s = ms.last;
-    if (s && s.id === undo.id) { delete log[s.id]; store.set('marchLog', log); }
+    const r = R(), log = { ...marchLog() }, ms = marchState(log), s = ms.last;
+    if (s && s.id === undo.id) { delete log[s.id]; setMarchLog(log); }
     undo = null; clearTimeout(undoTimer); lockUntil = 0;
     renderMarch();
     if (s) App.toast(t('undone', { town: townOf(s) }), { pose: 'think' });
   };
   // A card for a stop stamped on the night: "Ya estoy en {town}" with the time, the km walked and left; Lluc's is the final one.
-  acts.marchShare = (el) => { const s = R().stops.find((x) => x.id === el.dataset.id); if (s && marchLog()[s.id]) marchCard(s); };
-  async function marchCard(stop) {
-    const r = R(), log = marchLog(), time = hhmm(log[stop.id]), day = log[stop.id].slice(0, 10);
+  acts.marchShare = (el) => {
+    const log = el.closest('.pass-stamps') || document.body.dataset.route === 'pass' ? realLog() : marchLog(); // the Pasagüell keeps the real night only
+    const s = R().stops.find((x) => x.id === el.dataset.id);
+    if (s && log[s.id]) marchCard(s, log);
+  };
+  async function marchCard(stop, log = marchLog()) {
+    const r = R(), time = hhmm(log[stop.id]), day = log[stop.id].slice(0, 10);
     const app = await Kit.app().catch(() => ({}));
     const url = app.url || 'https://grojasv.github.io/cami-a-lluc/';
     let o;

@@ -48,6 +48,8 @@
   --kit-card: var(--card-solid);
   --kit-edge: var(--edge);
   --kit-radius: 24px;
+  /* the stamps' inks: deep enough to read on the pale dawn page; the bright ones are for the night (and the share cards) */
+  --ink-0: #9a6a00; --ink-1: #0b7d5e; --ink-2: #b8500e; --ink-3: #6a45d0; --ink-4: #2763c4; --ink-5: #c0386a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -66,6 +68,7 @@
     --bar: rgb(11 20 55 / 90%);
     --shadow: 0 10px 30px rgb(0 0 0 / 30%);
     --halo: drop-shadow(0 0 1.5px #c8d6ff) drop-shadow(0 0 1px #c8d6ff);
+    --ink-0: #ffd75e; --ink-1: #6fe3c1; --ink-2: #ff9a4d; --ink-3: #b79bff; --ink-4: #7fb2ff; --ink-5: #ff8fb0;
   }
 }
 :root[data-theme="dark"] {
@@ -84,6 +87,7 @@
   --bar: rgb(11 20 55 / 90%);
   --shadow: 0 10px 30px rgb(0 0 0 / 30%);
   --halo: drop-shadow(0 0 1.5px #c8d6ff) drop-shadow(0 0 1px #c8d6ff);
+  --ink-0: #ffd75e; --ink-1: #6fe3c1; --ink-2: #ff9a4d; --ink-3: #b79bff; --ink-4: #7fb2ff; --ink-5: #ff8fb0;
 }
 
 * { box-sizing: border-box; }
@@ -183,6 +187,9 @@ button { font: inherit; color: inherit; }
 /* the pill sits under the climb to the Coll, bottom right of the chart: Llum walks on the line above it and never covers it */
 .count-pill { position: absolute; right: 8px; bottom: 6px; z-index: 3; white-space: nowrap; font-weight: 900; font-size: 0.8rem; padding: 4px 11px; border-radius: 999px;
   background: var(--pill-bg); color: var(--sky-ink); border: 1px solid rgb(255 255 255 / 22%); backdrop-filter: blur(4px); }
+/* what the event is, over the countdown: a friend opening a shared link reads it first */
+.count-pill.with-sub { display: flex; flex-direction: column; align-items: flex-end; border-radius: 14px; padding: 3px 10px 4px; line-height: 1.2; max-width: calc(100% - 16px); }
+.event-line { font-size: 0.66rem; font-weight: 800; color: var(--sky-muted); white-space: normal; text-align: right; }
 .chart { position: relative; height: clamp(126px, 25dvh, 200px); }
 .chart > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hill { fill: url(#hill); } .hill-a { stop-color: var(--hill-a); } .hill-b { stop-color: var(--hill-b); }
@@ -201,10 +208,11 @@ button { font: inherit; color: inherit; }
 .rl.edge { transform: translateX(-12px); }
 .rl.r2::before { content: "→ "; opacity: 0.7; }
 .lluc-l { font-size: 0.74rem; color: var(--sun-ink); transform: translate(-100%, 9px); padding-right: 2px; z-index: 1; }
-.walker { --pw: clamp(68px, 21vw, 100px); position: absolute; z-index: 2; width: var(--pw);
+/* Llum floats a little over the line (she is the moon): the yellow stretch walked shows under her boots, even after a first short walk */
+.walker { --pw: clamp(56px, 16vw, 80px); --float: calc(var(--pw) * 0.2); position: absolute; z-index: 2; width: var(--pw);
   left: clamp(0px, calc(var(--x) - var(--pw) / 2), calc(100% - var(--pw)));
-  top: calc(var(--y) - var(--pw) * 1.03 - var(--kit-hat-room-px, 0px)); padding-top: var(--kit-hat-room-px, 0px); }
-.walker::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -6px; height: 16px; border-radius: 50%;
+  top: calc(var(--y) - var(--pw) * 1.03 - var(--float) - var(--kit-hat-room-px, 0px)); padding-top: var(--kit-hat-room-px, 0px); }
+.walker::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: calc(-4px - var(--float)); height: 10px; border-radius: 50%;
   background: radial-gradient(closest-side, var(--done-glow), transparent); pointer-events: none; }
 .walker.arrive svg { animation: hop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
 
@@ -254,6 +262,12 @@ button { font: inherit; color: inherit; }
 .dl-route { background: var(--where-bg); border-color: var(--where-edge); }
 .dl-week b { color: var(--mint-ink); } .dl-route b { color: var(--lamp-ink); }
 .dl-ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; background: rgb(255 255 255 / 14%); }
+.dl-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.dl-week b { font-weight: 900; }
+/* the week's bar on the result: it fills from where the week was to where the walk takes it (no numbers on it) */
+.dl-bar { margin-top: 0; height: 10px; }
+.dl-bar i { animation: fill-from 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.25s; }
+.dl.pending .dl-bar i { animation: none; width: calc(var(--from) * 100%); }
 .pending { opacity: 0; transform: translateY(8px); }
 .new-stamps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr)); gap: 10px; margin-top: 12px; }
 .new-stamps.n1 { grid-template-columns: minmax(0, 150px); justify-content: center; }
@@ -261,7 +275,16 @@ button { font: inherit; color: inherit; }
 .stamp-ink { max-width: 120px; margin: 0 auto; transform: rotate(-6deg); }
 .stamp-ink svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgb(255 215 94 / 25%)); }
 .new-stamp.thump .stamp-ink { animation: thump 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.stamp-svg.ink-0 { color: var(--ink-0); } .stamp-svg.ink-1 { color: var(--ink-1); } .stamp-svg.ink-2 { color: var(--ink-2); }
+.stamp-svg.ink-3 { color: var(--ink-3); } .stamp-svg.ink-4 { color: var(--ink-4); } .stamp-svg.ink-5 { color: var(--ink-5); }
 .done-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 14px; }
+/* the result's buttons stay on screen above the bottom nav (sticky), whatever the text size; walk.js keeps --nav-h */
+.done-actions { position: sticky; bottom: calc(var(--nav-h, 64px) + 8px); z-index: 4; }
+.done-actions .ghost { background: var(--card-solid); }
+.done-actions > .share-btn { grid-area: 1 / 1; } .done-actions > #doneBtn { grid-area: 1 / 2; }
+/* while Llum walks, Saltar takes the buttons' place (so it never covers them, nor the install button under them) */
+.done-actions.showing > .share-btn, .done-actions.showing > #doneBtn { visibility: hidden; }
+.skip-btn.in-row { position: static; transform: none; grid-area: 1 / 1 / 2 / -1; z-index: 1; width: 100%; min-height: 54px; border-radius: 20px; }
 .done-actions .go-btn { min-height: 54px; font-size: 1.1rem; }
 .done-actions .ghost { min-height: 54px; border-radius: 20px; padding-inline: 22px; }
 
@@ -302,6 +325,14 @@ button { font: inherit; color: inherit; }
 .march-btn > span:last-child { text-wrap: balance; }
 .march-btn[disabled] { opacity: 0.55; }
 .march-hint { margin: 6px 0 0; text-align: center; font-size: 0.82rem; font-weight: 700; }
+.march-other { display: block; margin: 2px auto 0; min-height: 44px; padding: 6px 12px; font-weight: 800; font-size: 0.92rem; }
+.march-other[disabled] { opacity: 0.45; pointer-events: none; }
+.march-hint.rehearsal { color: var(--sun-ink); }
+.other-hint { margin: 0 0 10px; font-weight: 700; }
+.other-stops { display: grid; gap: 8px; }
+.other-stop { justify-content: space-between; width: 100%; min-height: 52px; border-radius: 16px; }
+.march-log li.ml-skipped { opacity: 0.75; border-style: dashed; min-height: 48px; }
+.ml-dash { font-weight: 900; font-size: 1.15rem; color: var(--muted); text-align: center; min-width: 2.6em; }
 .undo-btn { display: flex; width: 100%; margin-top: 14px; min-height: 52px; border-radius: 18px; font-size: 1rem; border-width: 2px; }
 .march-now { margin-top: 12px; background: var(--where-bg); border-color: var(--where-edge); }
 .mn-word { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--lamp-ink); }
@@ -360,7 +391,7 @@ button { font: inherit; color: inherit; }
 .foot .ver a:hover { text-decoration: underline; }
 .foot .lab { opacity: 0.75; } /* the quiet RV Labs link: never louder than the app */
 .install-help { max-width: 34ch; margin-inline: auto; }
-.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(92vw, 440px);
+.toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(92vw, 440px);
   display: flex; align-items: center; gap: 10px; background: var(--card-solid); border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--shadow); padding: 8px 12px; font-weight: 800; }
 .toast.show { animation: toast-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .toast-head { flex: 0 0 44px; filter: var(--halo); } .toast-head svg { display: block; width: 100%; height: auto; }
@@ -415,6 +446,17 @@ button { font: inherit; color: inherit; }
   #logBtn { margin-top: 10px; min-height: 52px; font-size: 1.12rem; }
   .title { font-size: 1.4rem; }
   .sec { margin: 16px 0 8px; }
+  /* the result at the floor: a shorter sky, tighter lines and smaller stamps, so Compartir and Listo show without scrolling */
+  .result .chart { height: clamp(88px, 14dvh, 120px); }
+  .result .bubble { margin-bottom: 7px; }
+  .done-lines { margin-top: 8px; gap: 6px; }
+  .dl { padding: 6px 10px; gap: 8px; }
+  .dl-ic { width: 28px; height: 28px; font-size: 0.95rem; }
+  .dl-body { gap: 4px; }
+  .new-stamps { margin-top: 8px; }
+  .stamp-ink { max-width: 86px; }
+  .done-actions { margin-top: 10px; }
+  .done-actions .go-btn, .done-actions .ghost, .skip-btn.in-row { min-height: 50px; }
   .foot { padding-top: 16px; }
 }
 @media (min-height: 701px) { .route-card { --pt: 12px; } } /* a little sky over Llum's head (and a hat) on taller phones */
@@ -438,6 +480,7 @@ button { font: inherit; color: inherit; }
 @keyframes hop { 40% { transform: translateY(-14px) scale(1.02, 0.98); } 70% { transform: translateY(0) scale(1.06, 0.93); } }
 @keyframes pop { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
 @keyframes fill-in { from { width: 0; } }
+@keyframes fill-from { from { width: calc(var(--from) * 100%); } }
 @keyframes shine { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
 @keyframes thump { 0% { transform: scale(2.3) rotate(-24deg); opacity: 0; } 55% { transform: scale(0.9) rotate(-4deg); opacity: 1; } 75% { transform: scale(1.04) rotate(-7deg); } 100% { transform: rotate(-6deg); } }
 @keyframes toast-in { from { transform: translate(-50%, 30px); opacity: 0; } }

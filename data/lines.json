@@ -1,7 +1,7 @@
 {
   "hello": {
     "es": ["¡Hola! Soy Llum, tu luna con botas. ¿Vamos a Lluc?","¡Buenas! Ya tengo las botitas puestas y la luz encendida.","¡Hola de nuevo! Te estaba esperando despierta, como siempre.","Aquí estoy, redonda y brillante, con ganas de camino.","¡Hola! Lluc nos espera, sin prisa pero sin pausa.","¿Qué tal? Yo, recién salida de detrás de una nube.","¡Hola, compañía! Esta noche alumbro yo el camino."],
-    "ca": ["Hola! Sóc na Llum, la teva lluna amb botes. Anam a Lluc?","Ei, hola! Ja duc les botetes posades i el llum encès.","Hola de nou! T'esperava desperta, com sempre.","Som aquí, rodona i lluent, amb ganes de camí.","Hola! Lluc ens espera, a poc a poc i bona lletra.","Què tal? Jo, acabada de sortir de darrere un núvol.","Hola, companyia! Aquesta nit faig llum jo al camí."],
+    "ca": ["Hola! Som na Llum, la teva lluna amb botes. Anam a Lluc?","Ei, hola! Ja duc les botetes posades i el llum encès.","Hola de nou! T'esperava desperta, com sempre.","Som aquí, rodona i lluent, amb ganes de camí.","Hola! Lluc ens espera, a poc a poc i bona lletra.","Què tal? Jo, acabada de sortir de darrere un núvol.","Hola, companyia! Aquesta nit faig llum jo al camí."],
     "en": ["Hi! I am Llum, your moon in boots. Off to Lluc?","Hello! Little boots on, and my light switched on.","Hello again! I waited up for you, as always.","Here I am, round and shiny, itching for the road.","Hi! Lluc is waiting. Slow and steady gets us there.","How are you? I just popped out from behind a cloud.","Hello, friend! Tonight I light the road."]
   },
   "poke": {
@@ -16,12 +16,12 @@
   },
   "ready": {
     "es": ["Estoy estirando los rayos. ¿Salimos a dar una vuelta?","Mis botitas piden calle. ¿Les hacemos caso?","Un paseíto corto también vale. Yo me apunto.","¡Arriba! El camino está ahí fuera, y yo lo alumbro.","Ya me he atado las botas. Cuando quieras, salimos.","Hoy tiene pinta de día caminable, ¿no crees?"],
-    "ca": ["Estic estirant els raigs. Sortim a fer una volta?","Les meves botetes demanen carrer. Les feim cas?","Una passejada curta també val. Jo m'hi apunt.","Idò, amunt! El camí és allà fora, i jo hi faig llum.","Ja m'he cordat les botes. Quan vulguis, sortim.","Avui fa cara de dia caminable, no trobes?"],
+    "ca": ["Estic estirant els raigs. Sortim a fer una volta?","Les meves botetes demanen carrer. Els feim cas?","Una passejada curta també val. Jo m'hi apunt.","Idò, amunt! El camí és allà fora, i jo hi faig llum.","Ja m'he cordat les botes. Quan vulguis, sortim.","Avui fa cara de dia caminable, no trobes?"],
     "en": ["Stretching my moonbeams. Fancy a little stroll?","My little boots are asking for the street. Shall we listen?","A short walk counts too. Count me in.","Up we get! The road is out there, and I light it.","Boots laced already. Ready when you are.","Today looks very walkable, don't you think?"]
   },
   "sleepy": {
     "es": ["Ay, hola. Me había dormido soñando con caminos.","Llevo unos días detrás de las nubes. ¡Qué ganas de verte!","Mi luz bosteza. Un paseíto la despertaría.","Sin prisa. Cuando te apetezca, aquí tienes tu luna.","Me he echado una siesta larguísima. ¿Estiramos juntos?","El camino no se va a ninguna parte. Yo tampoco."],
-    "ca": ["Ai, hola. M'havia adormit somiant camins.","Fa dies que som darrere els núvols. Quines ganes de veure't!","La meva llum badalla. Una passejadeta la despertaria.","Sense pressa. Quan et vingui de gust, aquí tens la teva lluna.","He fet una becaina llarguíssima. Estirem plegats?","El camí no se'n va enlloc. Jo tampoc."],
+    "ca": ["Ai, hola. M'havia adormit somiant camins.","Fa dies que som darrere els núvols. Quines ganes de veure't!","La meva llum badalla. Una passejadeta la despertaria.","Sense pressa. Quan et vingui de gust, aquí tens la teva lluna.","He fet una becaina llarguíssima. Estiram plegats?","El camí no se'n va enlloc. Jo tampoc."],
     "en": ["Oh, hello. I dozed off dreaming of roads.","Days behind the clouds. So good to see you!","My light is yawning. A little stroll would wake it.","No rush. Whenever you feel like it, your moon is here.","I had the longest nap. Shall we stretch together?","The road is not going anywhere. Neither am I."]
   },
   "near": {
@@ -30,9 +30,9 @@
     "en": ["I see the next town's lights! Just around the bend.","One little push and we get a new stamp.","I can see the bell tower from up here. So close!","My little boots are trembling. The next town is right there!"]
   },
   "logged": {
-    "es": ["¡Apuntado! Hasta las estrellas lo celebran.","¡Hecho! Otro paseo que llevo en las botitas.","¡Toma ya! Este paseo ya es nuestro.","Guardado. Cada paso nos acerca a Lluc.","¡Bien caminado! Te aplaudo con mis manitas de luna.","¡Paseo al saco! Y yo, brillando de fiesta."],
-    "ca": ["Apuntat! Fins i tot les estrelles ho celebren.","Fet! Una altra caminada que duc a les botetes.","Ja ho tenim! Aquesta caminada ja és nostra.","Desat. Cada passa ens acosta a Lluc.","Ben caminat! T'aplaudesc amb les meves manetes de lluna.","Caminada al sac! I jo, brillant de festa."],
-    "en": ["Logged! Even the stars are celebrating.","Done! Another walk in my little boots.","Yes! This walk is ours now.","Saved. Every step brings us closer to Lluc.","Nicely walked! I am clapping my little moon hands.","Walk in the bag! And I am glowing with joy."]
+    "es": ["¡Apuntado! Hasta las estrellas lo celebran.","¡Hecho! Otro paseo que llevo en las botitas.","¡Toma ya! Este paseo ya es nuestro.","Guardado. Cada paso nos acerca a Lluc.","¡Bien caminado! Te aplaudo con mis manitas de luna.","¡Menudo paseo! Y yo, brillando de fiesta."],
+    "ca": ["Apuntat! Fins i tot les estrelles ho celebren.","Fet! Una altra caminada que duc a les botetes.","Ja ho tenim! Aquesta caminada ja és nostra.","Guardat. Cada passa ens acosta a Lluc.","Ben caminat! T'aplaudesc amb les meves manetes de lluna.","Quina caminada! I jo, brillant de festa."],
+    "en": ["Logged! Even the stars are celebrating.","Done! Another walk in my little boots.","Yes! This walk is ours now.","Saved. Every step brings us closer to Lluc.","Nicely walked! I am clapping my little moon hands.","What a walk! And I am glowing with joy."]
   },
   "short": {
     "es": ["Corto, pero cuenta. La semana lo nota.","Cada paso suma, también los pequeñitos.","Paseo corto, semana más llena. ¡Me vale!","Hoy no hay pueblo nuevo, pero la barra sube.","Pasito a pasito se llena la semana."],
@@ -42,7 +42,7 @@
   "weekWon": {
     "es": ["¡Semana ganada! Esta noche brillo como nunca.","¡Barra llena! Me pongo de puntillas en mis botitas.","¡Semana conseguida! Eres una máquina de caminar.","¡Semana redonda! Como yo. Lluc está cada vez más cerca.","¡Lo has vuelto a hacer! Semana en el bolsillo."],
     "ca": ["Setmana guanyada! Aquesta nit brill com mai.","Barra plena! Em pos de puntetes damunt les botetes.","Setmana aconseguida! Ets una màquina de caminar.","Setmana rodona! Com jo. Lluc és cada cop més a prop.","Ho has tornat a fer! Setmana a la butxaca."],
-    "en": ["Week won! Tonight I shine like never before.","Bar full! I am on tiptoe in my little boots.","Week done! You are a walking machine.","A week as round as me! Lluc gets closer and closer.","You did it again! Week in the pocket."]
+    "en": ["Week won! Tonight I shine like never before.","Bar full! I am on tiptoe in my little boots.","Week done! You are a walking machine.","A week as round as me! Lluc gets closer and closer.","You did it again! Another week done and dusted."]
   },
   "town": {
     "es": ["¡Llegamos a {name}! Sello en el pasaporte.","¡{name} a la vista! Lo alumbro yo, por si acaso.","¡Hola, {name}! Venimos andando desde Palma.","¡{name}! Otro sello más para nuestro pasaporte.","Hemos llegado a {name}. ¡Mis botitas aplauden!","¡{name} en el bote! Desde aquí arriba se ve precioso."],

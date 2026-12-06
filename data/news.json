@@ -1,5 +1,16 @@
 [
   {
+    "id": 2,
+    "version": "0.1.5",
+    "date": "2026-12-06",
+    "emoji": "🌙",
+    "text": {
+      "es": "Mejoras para la noche: puedes ensayarla sin que cuente, y si te saltas una parada, sella la siguiente con «Estoy en otra parada». Al guardar una caminata ves sus km y cómo se llena tu semana.",
+      "ca": "Millores per a la nit: la pots assajar sense que compti, i si et botes una parada, segella la següent amb «Som a una altra parada». En guardar una caminada veus els seus km i com s’omple la teva setmana.",
+      "en": "Better nights: rehearse without it counting, and if you miss a stop, stamp the next one with \"I am at another stop\". When you save a walk you see its km and your week filling up."
+    }
+  },
+  {
     "id": 1,
     "version": "0.1.0",
     "date": "2026-12-05",

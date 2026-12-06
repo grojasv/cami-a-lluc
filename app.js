@@ -8,7 +8,7 @@
 //   App.need('file', fallback)                a data/file.json to load before the first render
 //   Object.assign(App.T, { key: { es, ca, en } })  strings
 window.App = (() => {
-  const VERSION = '0.1.4'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '0.1.5'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree, and --write sets them).
   const ID = 'cami-a-lluc'; // the repo name: intro key, cache name, URL
   const STORE = 'cami-a-lluc'; // the storage prefix: the repo name too, unless an older app keeps its own
@@ -19,8 +19,8 @@ window.App = (() => {
   const T = {
     tabHome: { es: 'Camí', ca: 'Camí', en: 'Camí' },
     mute: { es: 'Sonido', ca: 'So', en: 'Sound' },
-    mascotLabel: { es: 'Llum, la luna: tócala para que hable', ca: 'Na Llum, la lluna: toca-la perquè parli', en: 'Llum, the moon: tap to hear her talk' },
-    hello: { es: '¡Hola! Soy Llum. ¿Caminamos hacia Lluc?', ca: 'Hola! Sóc na Llum. Caminem cap a Lluc?', en: 'Hi! I am Llum. Shall we walk to Lluc?' },
+    mascotLabel: { es: 'Llum, la luna: tócala para que hable', ca: 'Na Llum, la lluna: toca-la perquè xerri', en: 'Llum, the moon: tap to hear her talk' },
+    hello: { es: '¡Hola! Soy Llum. ¿Caminamos hacia Lluc?', ca: 'Hola! Som na Llum. Caminam cap a Lluc?', en: 'Hi! I am Llum. Shall we walk to Lluc?' },
     updated: { es: '¡Nueva versión {v}! Mira las novedades.', ca: 'Versió nova {v}! Mira les novetats.', en: 'New version {v}! Have a look at what’s new.' },
   };
 

@@ -32,11 +32,15 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 | Behind | Kind. When a town's target date has passed, the date shown quietly becomes a later Saturday. Never "late", never red. |
 | First open | Straight in: Llum in Palma, the countdown and the button. No questions, no name. |
 | Sharing | Share cards (`Kit.share.open`) after any walk and at each town reached. **No name on the card.** The card carries the app's address. |
-| Short walks | Count for the week only. The screen says so in one line after logging. |
+| Short walks | Count for the week only. The screen says so in one line after logging. 2026-12-06: the result shows the km just saved and the week's bar filling from where it was to the new place (no numbers on the bar; at once with reduced motion). A past week won says only that week is won, never today's streak. |
+| Event line | 2026-12-06: over the countdown pill, one line says what this is ("De Palma a Lluc a pie: 45 km de noche"), for a friend arriving from a shared card. Training only. |
+| Catalan | 2026-12-06: Mallorcan throughout, UI and Llum alike ("Som a…", "Caminam", "Surt cap a Lluc!", "Guarda", "quasi"). |
+| Stamp inks | 2026-12-06: on screen an inked stamp takes `--ink-N` from the page: deep inks on the light (dawn) page, the bright ones at night. Share cards always use the bright ones. |
 | Total | 45 km (measured on the map). The organizers quote 43 and 48; we show the measured one so each town's km is honest. |
 | March date | `2027-08-07` in `data/route.json`, unconfirmed (first Saturday of August). One place to change it. |
 | Rewards | Stamps only, no gear (2026-12-05). Llum is drawn with `Mascot.svg(pose)`, never dressed by progress. |
-| March mode | Home becomes the night while `phase` is `march` or with `?march`. One big button stamps the next stop with the time; Palma is the first tap. A mis-tap is fixed with **Deshacer** for the last stamp (2 minutes), not a confirm before each stamp: tired walkers learn to tap through confirms, and an undo costs nothing when the tap was right. After a stamp the button rests 1.5 s, so a double tap never stamps two stops. No GPS, no wake lock, no permissions. A stop forgotten on the way is skipped, never asked again. |
+| March mode | Home becomes the night while `phase` is `march` or with `?march`. One big button stamps the next stop with the time; Palma is the first tap. A mis-tap is fixed with **Deshacer** for the last stamp (2 minutes), not a confirm before each stamp: tired walkers learn to tap through confirms, and an undo costs nothing when the tap was right. After a stamp the button rests 1.5 s, so a double tap never stamps two stops. No GPS, no wake lock, no permissions. A stop forgotten on the way is skipped, never asked again. 2026-12-06: under the big button (always the expected stop) a quiet **"Estoy en otra parada"** lists the stops further on; choosing one stamps it and leaves the ones jumped over unstamped ("sin sellar" in tonight's list, dashed in the Pasagüell). Undo works the same. |
+| Rehearsal | 2026-12-06: `?march` outside the march window is a **rehearsal**: the pill says "Ensayo de la noche", the hint under the button says nothing is kept, and its stamps live in memory only (gone on reload), never in `marchLog`. Only stamps inside the window (the march date 18:00 to 14:00 the next day) count anywhere, so a rehearsal stamp kept by 0.1.x heals by itself. |
 | Night time | The total on the Lluc card runs from the first stamp of the night (the Plaça Güell unless it was forgotten) to the Lluc stamp, in minutes. |
 | After the night | With Lluc stamped: Home keeps the finished route at sunrise, the medal and a keepsake line with the date and the time taken (walking can still be logged). With stamps but no Lluc: the training look with one kind line saying how far the night went. With none: the training look; the pill says "¡Hasta la próxima marcha!", never a negative count. |
 | Dropped | Strength exercises, the hikes list, fitness levels, steps, phases (all from the legacy app). |
@@ -74,6 +78,9 @@ Stops 9 and 10 have `"march": true`: never reached by training.
   least 14 days ahead (never past the march).
 - `mood(walks, today)`: `fresh` (walked today or yesterday), `ready` (2 to 4 days), `sleepy` (5 or more, or never after the first week).
 - `phase(route, now)`: `training`, `march` (from 18:00 on the march date to 14:00 the next day), `after`.
+- `nightLog(route, log, anyTime)`: the log with only known stops stamped inside the window (anyTime: a rehearsal's own log).
+  `marchState(route, log, anyTime)` reads through it and also gives `ahead` (the stops after the last one) and `skipped`.
+  `rehearsal(route, now, forced)`: march mode forced outside the window.
 - Km input: 0.1 to 60, one decimal, comma or dot.
 
 ## Screens
@@ -81,7 +88,8 @@ Stops 9 and 10 have `"march": true`: never reached by training.
   "Has llegado a {town}" and the next town with "una caminata de {km} km" and its date; the week bar (no numbers) with the streak;
   the big button **He caminado hoy**. One screen at 360×640 with the button visible.
 - **Log** (a sheet from the button): km field with big +/− and quick chips, optional other day, Save. Then the **result**: Llum walks
-  the stretch on the route with steps and sound, arrives, and two lines say what happened to the week and to the route; a new town shows its stamp thumping in. A tap anywhere (or **Saltar**) ends the show at once, with the same end state. A **Share** button opens the card.
+  the stretch on the route with steps and sound (her bubble says she is on her way; the line for the arrival waits until she gets there, and
+  follows a language switch), arrives, and two lines say what happened to the week (with the km and the bar) and to the route; a new town shows its stamp thumping in. A tap anywhere (or **Saltar**, which takes the place of the buttons while she walks) ends the show at once, with the same end state. A **Share** button opens the card. Share and Done stay on screen above the bottom nav at 360×640, at any text size (sticky).
 - **Pasagüell** (`#/pass`, tab): the stamps as a passport page (reached ones inked and dated, the others dashed with their km) first,
   on screen at 360×640; the night's stamps with their times once there are any; then the totals and the walks (newest first, deletable).
 - **March mode** (replaces Home while `phase` is `march`; `?march` forces it, on any host): the same route card, now for the night (all
@@ -121,7 +129,7 @@ Same number of lines per language; 12 words at most, no emoji, symbols or digits
 | `lang`, `mute`, `newsSeen`, `lastVersion` | the shell's |
 | `walks` | `[{ "id": 1, "d": "2026-12-05", "km": 5.2 }]`, ids never reused |
 | `stamps` | `{ "pontdinca": "2026-12-12" }`: the day each training stop was first reached (kept when a walk is deleted) |
-| `marchLog` | `{ "consell": "2027-08-08T02:10" }`: the stops tapped on the night, local time to the minute (the undo window lives in memory only) |
+| `marchLog` | `{ "consell": "2027-08-08T02:10" }`: the stops tapped on the night, local time to the minute (the undo window lives in memory only). Entries outside the window are ignored and dropped on the next stamp. A rehearsal never writes here. |
 | `walkId` | the last walk id given, so ids are never reused even after a delete |
 | `since` | the day the app was first opened (for the mood before any walk) |
 
@@ -129,7 +137,7 @@ Clarifications from building the screens:
 - Where Llum stands comes from the walks (the longest one), so deleting the longest walk moves Llum back; the stamps in `stamps`
   stay inked.
 - Palma is the starting point: its stamp, like Coll and Lluc, is inked only on the night (`marchLog`), never by training.
-- The walk share card shows the km as the big value with "hoy" (or the date) as its label; the town card shows the town's km with the
+- The walk share card shows the km as the big value with "hoy", "ayer", "el martes" (the past week) or "el 16 de febrero" as its label (2026-12-06: a short "mar" read as "mar", the sea); the town card shows the town's km with the
   label "desde Palma" (a 14 km walk may ink three towns, so a bare number confused).
 - `?today=YYYY-MM-DDTHH:MM` also fixes the time (the clock then runs on from the page's opening): march mode and its stamps in tests.
 - `?today=YYYY-MM-DD` fixes the day for tests and screenshots, on localhost and 127.0.0.1 only.
