@@ -8,7 +8,7 @@
 //   App.need('file', fallback)                a data/file.json to load before the first render
 //   Object.assign(App.T, { key: { es, ca, en } })  strings
 window.App = (() => {
-  const VERSION = '0.1.6'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '0.1.7'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree, and --write sets them).
   const ID = 'cami-a-lluc'; // the repo name: intro key, cache name, URL
   const STORE = 'cami-a-lluc'; // the storage prefix: the repo name too, unless an older app keeps its own
@@ -180,21 +180,57 @@ window.App = (() => {
     });
     return top;
   }
+  // The card never jumps (0.1.6): a screen gets its sky before its first frame; where Llum is about to walk, walk.js draws hidden
+  // copies of her (.walker.ghost) at the highest point of the stretch, in the poses she walks and arrives in (with room for the
+  // arrival's hop), so the sky is all there before she moves. A card redrawn on the same screen (her arrival, a stamp, a language)
+  // starts from the sky it had and only grows, gently (the --lift transition in style.css, none with reduced motion). Only where
+  // she needs more room at that very moment (a higher pose on a tap) does it grow at once, so nothing of her ever covers a word.
+  const sky = { card: null, hash: '', lift: 0, fresh: true };
+  function setLift(card, px, instant) {
+    const v = `${Math.max(0, px)}px`;
+    if (card.style.getPropertyValue('--lift') === v) return;
+    if (instant) card.style.transition = 'none';
+    card.style.setProperty('--lift', v);
+    if (instant) { getComputedStyle(card).getPropertyValue('--lift'); card.style.removeProperty('transition'); }
+  }
   function clearBubble() {
-    const bubble = $('bubble'), card = view.querySelector('.route-card'), walker = card?.querySelector('.walker'), svg = walker?.querySelector('svg');
-    if (!bubble || !svg || !svg.viewBox?.baseVal?.width) return;
-    card.style.removeProperty('--lift');
-    const top = drawnTop(svg);
-    if (top === Infinity) return;
-    const box = walker.getBoundingClientRect(), pad = parseFloat(getComputedStyle(walker).paddingTop) || 0;
-    const y = box.top + pad + top * (walker.clientWidth / svg.viewBox.baseVal.width);
-    const lift = Math.ceil(bubble.getBoundingClientRect().bottom + 6 - y); // 6: a small gap, and her 4 px bob
-    if (lift > 0) card.style.setProperty('--lift', `${lift}px`);
+    const bubble = $('bubble'), card = view.querySelector('.route-card');
+    if (!bubble || !card) return;
+    const now = parseFloat(getComputedStyle(card).getPropertyValue('--lift')) || 0; // the sky it has at this moment, mid-change too
+    const under = bubble.getBoundingClientRect().bottom;
+    let need = 0, here = 0;
+    card.querySelectorAll('.walker').forEach((walker) => {
+      const svg = walker.querySelector('svg');
+      if (!svg?.viewBox?.baseVal?.width) return;
+      const top = drawnTop(svg);
+      if (top === Infinity) return;
+      const box = walker.getBoundingClientRect(), pad = parseFloat(getComputedStyle(walker).paddingTop) || 0;
+      const y = box.top + pad + top * (walker.clientWidth / svg.viewBox.baseVal.width);
+      const ghost = walker.classList.contains('ghost');
+      const lift = Math.ceil(now + under + (ghost ? 20 : 6) - y); // 6: a small gap, and her 4 px bob; 20: and her 14 px hop on arrival
+      need = Math.max(need, lift);
+      if (!ghost) here = Math.max(here, lift);
+    });
+    if (sky.fresh) setLift(card, need, true); // a new screen: its sky from the first frame
+    else {
+      need = Math.max(need, sky.lift); // the same screen: never less sky than it had
+      if (here > now) setLift(card, here, true); // she needs more room right now
+      setLift(card, need, false);
+    }
+    Object.assign(sky, { card, hash: location.hash, lift: need, fresh: false });
+  }
+  function newCard() { // straight after a change to the screen, before it is painted
+    const card = view.querySelector('.route-card');
+    if (!card) { sky.card = null; return; }
+    if (card === sky.card) return;
+    sky.fresh = !(sky.card && sky.hash === location.hash); // a redraw of the same screen keeps its sky
+    if (!sky.fresh) setLift(card, sky.lift, true); // and grows from it (at once: the screen may have been measured already)
+    sky.card = card;
   }
   let clearing = 0;
   const later = () => { cancelAnimationFrame(clearing); clearing = requestAnimationFrame(clearBubble); };
-  new MutationObserver(() => { heading(); later(); }).observe(view, { childList: true, subtree: true });
-  addEventListener('resize', () => setTimeout(later, 60)); // after the kit has measured the hat again for the new size
+  new MutationObserver(() => { heading(); newCard(); later(); }).observe(view, { childList: true, subtree: true });
+  addEventListener('resize', () => setTimeout(() => { sky.fresh = true; later(); }, 60)); // after the kit has measured the hat again for the new size
   document.fonts?.ready.then(later);
 
   // ---------- updates: the kit checks on return and reloads once, never while busy (App.busy) ----------

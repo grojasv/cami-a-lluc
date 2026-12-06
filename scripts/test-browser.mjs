@@ -1409,6 +1409,53 @@ for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [844, 390
     assert.ok(Math.abs((parseFloat(after) || 0) - (parseFloat(lift) || 0)) <= 6, `a tap on Llum moves the card only for a higher pose (${lift} → ${after})`);
   });
 }
+// The card never jumps (0.1.6): Llum walks up to a higher town (past the 28 km hill on the result, up to the Coll at night) with a
+// hat on, and every painted frame is recorded: from one frame to the next the card's height and the top of what is under the
+// bubble (the card's top, from the bubble's) move by 4 px at most from the screen's first frame (the night: from the tap's redraw) (the sky is there before she moves, or grows gently), and her hat never reaches the bubble.
+const UP_FRAMES = () => {
+  window.__frames = [];
+  const sample = () => {
+    const card = document.querySelector('.route-card'), b = document.getElementById('bubble'), svg = card?.querySelector('.walker svg');
+    if (!card || !b || !svg) return;
+    let top = Infinity;
+    svg.querySelectorAll('path, ellipse, circle, polygon').forEach((el) => { if (el.closest('.mascot-glow, .mascot-shadow, defs')) return; const r = el.getBoundingClientRect(); if (r.height) top = Math.min(top, r.top); });
+    window.__frames.push({ result: !!document.querySelector('.result'), walking: !!document.getElementById('skipBtn'), h: card.getBoundingClientRect().height, y: card.getBoundingClientRect().top - b.getBoundingClientRect().top, gap: top - b.getBoundingClientRect().bottom });
+  };
+  const loop = () => { requestAnimationFrame(loop); setTimeout(sample, 0); }; // just after each frame is painted
+  requestAnimationFrame(loop);
+};
+for (const [width, height] of [[360, 640], [640, 360]]) {
+  await test('arrival: the route card grows before Llum walks up, or gently, never with a jump, and her hat stays under the bubble', { width, height, setup: { walks: W(['2027-06-01', 20]), walkId: 1 } }, async (page) => {
+    const check = async (where, from) => {
+      const fr = (await page.evaluate(() => window.__frames)).slice(from);
+      assert.ok(fr.length > 60, `${where}: frames recorded (${fr.length})`);
+      for (let i = 1; i < fr.length; i++) {
+        assert.ok(Math.abs(fr[i].h - fr[i - 1].h) <= 4, `${where}: the card jumps ${Math.round(fr[i - 1].h)} → ${Math.round(fr[i].h)} px between two frames`);
+        assert.ok(Math.abs(fr[i].y - fr[i - 1].y) <= 4, `${where}: the card moves ${Math.round(fr[i - 1].y)} → ${Math.round(fr[i].y)} px under the bubble between two frames`);
+      }
+      const gap = Math.min(...fr.map((f) => f.gap));
+      assert.ok(gap >= 0, `${where}: Llum's hat reaches ${Math.round(-gap)}px into the bubble`);
+    };
+    await hub(page, `${URL_}?today=2027-07-05&season=christmas`);
+    await page.locator('#logBtn').click();
+    await page.locator('#kmIn').fill('35');
+    await page.evaluate(UP_FRAMES);
+    await page.locator('#saveBtn').click();
+    await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
+    await check('the result, 20 to 35 km', await page.evaluate(() => window.__frames.findIndex((f) => f.result)));
+    const night = { palma: '2027-08-07T23:04', pontdinca: '2027-08-07T23:52', figueral: '2027-08-08T00:41', santamaria: '2027-08-08T01:39', consell: '2027-08-08T02:30', binissalem: '2027-08-08T03:08', lloseta: '2027-08-08T04:20', selva: '2027-08-08T05:31', caimari: '2027-08-08T06:09' };
+    await page.evaluate(([id, log]) => localStorage.setItem(`${id}.marchLog`, JSON.stringify(log)), [STORE, night]);
+    await page.goto(NIGHT('', '2027-08-08T06:30').replace('?march', '?season=christmas&march'));
+    await page.locator('#marchBtn:not([disabled])').waitFor();
+    await page.waitForTimeout(300);
+    await page.evaluate(UP_FRAMES);
+    await page.locator('#marchBtn').click();
+    await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
+    await page.waitForTimeout(600); // and the gentle growth after the arrival, if any
+    // from the tap's redraw on (the tap may give the bubble the height of her arrival line at once: a tap's own change, not hers)
+    await check('the night, Caimari to the Coll', await page.evaluate(() => window.__frames.findIndex((f) => f.walking)));
+  });
+}
 await test('headings: every screen has exactly one h1, the app\'s name where the screen has no title of its own', { motion: 'reduce', setup: MID }, async (page) => {
   const h1 = () => page.evaluate(() => [...document.querySelectorAll('h1')].map((h) => h.textContent.trim()));
   await hub(page, on('2027-02-17'));

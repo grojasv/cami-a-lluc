@@ -263,10 +263,17 @@
       ? `<button type="button" class="mascot walker" id="heroMascot" data-act="mascot" aria-label="${esc(t('mascotLabel'))}" style="${style}">${svg}</button>`
       : `<div class="mascot walker" id="walker" style="${style}">${svg}</div>`;
   }
+  // Llum's room for the walk ahead: hidden copies of her at the highest point of the stretch from k0 to k1, in the poses she walks
+  // and arrives in, so the card takes all the sky she will need before she moves (app.js, clearBubble) and never grows under her.
+  function ahead([k0, k1]) {
+    const k = [k0, k1, ...R().profile.map(([km]) => km).filter((km) => km > k0 && km < k1)].reduce((a, b) => (at(b).y < at(a).y ? b : a));
+    const p = at(k), svg = (pose) => (window.Mascot ? Mascot.svg(pose) : '');
+    return ['walk', 'cheer'].map((pose) => `<div class="mascot walker ghost" aria-hidden="true" style="--x:${r2(p.x)}%;--y:${r2(p.y)}%">${svg(pose)}</div>`).join('');
+  }
   // The route card: the night sky (with no moon of its own: Llum is the moon), the profile (the stretch reached in yellow, Lluc in sunrise orange), the stops, a few labels,
   // and Llum standing on the line at k km. march: { last, next } (Route.marchState) draws the night instead: every stop is real,
   // the yellow stretch is what has been walked tonight, and sunrise: true paints the dawn over Lluc.
-  function routeCard({ k, pose = 'idle', tap = true, pill = '', sub = '', march = null, sunrise = false }) {
+  function routeCard({ k, pose = 'idle', tap = true, pill = '', sub = '', march = null, sunrise = false, to = null }) {
     const r = R(), tr = Route.training(r), end = r.stops[r.stops.length - 1], lastT = lastTraining();
     const at0 = march ? march.last || r.stops[0] : Route.reached(r, k);
     const nx = march ? march.next : tr[tr.indexOf(at0) + 1] || null;
@@ -301,7 +308,7 @@
         </svg>
         ${dots}
         <span class="rl lluc-l" style="left:${r2(lq.x)}%;top:${r2(lq.y)}%">${esc(label(end))}</span>
-        ${walker({ k, pose, tap })}
+        ${walker({ k, pose, tap })}${to != null && to > k ? ahead([k, to]) : ''}
       </div>
       <div class="route-labels" aria-hidden="true">${labels}</div>
       ${sub ? `<p class="event-line" aria-hidden="true">${esc(sub)}</p>` : ''}
@@ -526,6 +533,16 @@
   const hideToast = () => { const el = $('toast'); if (el) el.hidden = true; };
   acts.skip = () => showing?.skip();
   view.addEventListener('click', (e) => { if (showing && !e.target.closest('a, button, input, [data-act]')) showing.skip(); });
+  // The bubble keeps the height of the line Llum says on arrival (or of the one it shows, if longer), so nothing under it moves then.
+  function holdBubble(next) {
+    const b = $('bubble');
+    if (!b) return;
+    const was = b.textContent, h0 = b.offsetHeight;
+    b.textContent = next;
+    const h1 = b.offsetHeight;
+    b.textContent = was;
+    b.style.minHeight = `${Math.max(h0, h1)}px`;
+  }
   const skipBtn = (cls = '') => `<button type="button" class="skip-btn ${cls}" id="skipBtn" data-act="skip">${esc(t('skip'))} <span aria-hidden="true">⏭</span></button>`;
   // Llum walks from k0 to k1 km on the card with small steps (none with reduced motion or once skipped).
   async function walkAlong(card, k0, k1, st, alive) {
@@ -567,7 +584,7 @@
     view.innerHTML = `
       <section class="hero result">
         <p class="bubble${anim ? ' on-way' : ''}" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(anim ? k0 : k1).x)))}%">${esc(anim ? t('onWay') : resultLine(L))}</p>
-        ${routeCard({ k: anim ? k0 : k1, pose: anim ? 'walk' : 'cheer', tap: false })}
+        ${routeCard({ k: anim ? k0 : k1, pose: anim ? 'walk' : 'cheer', tap: false, to: anim ? k1 : null })}
       </section>
       <ul class="done-lines">
         <li class="dl dl-week${anim ? ' pending' : ''}" id="dlWeek"><span class="dl-ic" aria-hidden="true">${L.weekWon ? '🔥' : '👟'}</span>
@@ -581,6 +598,7 @@
         <button type="button" class="btn go-btn share-btn" id="shareBtn" data-act="shareLast"><span aria-hidden="true">📤</span> ${esc(t('share'))}</button>
         <a class="btn ghost" id="doneBtn" href="#/">${esc(t('done'))}</a>
       </div>`;
+    if (anim) holdBubble(resultLine(L));
     if (!L.shown) { L.shown = true; celebrate(L, { anim, k0, k1 }); }
   }
   routes.done = { tab: 'home', render() { if (!last) { location.replace('#/'); return; } renderDone(); } };
@@ -806,7 +824,7 @@
       <section class="hero home march-hero">
         ${from ? skipBtn() : ''}
         <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(kk).x)))}%">${esc(text)}</p>
-        ${routeCard({ k: kk, pose: from ? 'walk' : ms.last ? 'cheer' : 'stretch', tap: !from, pill: t(rehearsal ? 'rehearsalPill' : 'marchPill'), march: ms0, sunrise: fin && !from })}
+        ${routeCard({ k: kk, pose: from ? 'walk' : ms.last ? 'cheer' : 'stretch', tap: !from, pill: t(rehearsal ? 'rehearsalPill' : 'marchPill'), march: ms0, sunrise: fin && !from, to: from ? from.to : null })}
       </section>
       ${fin ? '' : `<button type="button" class="btn go-btn march-btn" id="marchBtn" data-act="marchStamp"${resting ? ' disabled' : ''} aria-describedby="marchHint">
         <span aria-hidden="true">📍</span> <span>${esc(ms.next.n === 0 ? t('marchAtStart') : t('marchAt', { town: ms.next.name }))}</span></button>
@@ -868,7 +886,9 @@
     let w = null;
     const alive = () => !!w && w.isConnected;
     try {
-      renderMarch({ from: { k: k0, ms: ms0, text: $('bubble')?.textContent || '' } });
+      const arrival = lineFor(marchState(marchLog()).done ? ['lluc', 'march'] : ['march']); // what she says on arrival
+      renderMarch({ from: { k: k0, to: s.km, ms: ms0, text: $('bubble')?.textContent || '' } });
+      holdBubble(arrival);
       w = view.querySelector('.walker');
       await walkAlong(view.querySelector('.route-card'), k0, s.km, st, alive);
       if (!alive()) return;
@@ -878,7 +898,7 @@
       w.classList.add('arrive');
       play(fin ? 'win' : 'success');
       if (!st.quiet()) App.fx?.burst(w, { n: 10, colors: ['#ffd75e', '#6fe3c1', '#ff9a4d', '#fff'] });
-      show(lineFor(fin ? ['lluc', 'march'] : ['march']), { pose: 'cheer' });
+      show(arrival, { pose: 'cheer' });
       if (fin) {
         await st.sleep(700);
         const card = $('llucCard');

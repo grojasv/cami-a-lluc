@@ -178,8 +178,10 @@ button { font: inherit; color: inherit; }
 .mascot.wiggle svg { animation: wiggle 0.5s ease; }
 
 /* ---------- the route card: the night sky, the profile, Llum on it ---------- */
-/* --pt: the sky over the line; --lift: more of it when Llum (with a hat) would reach the bubble above (app.js, clearBubble) */
-.route-card { position: relative; padding-top: calc(var(--pt, 0px) + var(--lift, 0px)); border-radius: 22px; background: var(--sky); box-shadow: var(--shadow), 0 0 0 1px var(--edge); padding-bottom: 6px; color: var(--sky-ink); }
+/* --pt: the sky over the line; --lift: more of it when Llum (with a hat) would reach the bubble above (app.js, clearBubble). A
+   registered length, so a change of it grows the card gently (none with reduced motion: the rule at the end) */
+@property --lift { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.route-card { position: relative; padding-top: calc(var(--pt, 0px) + var(--lift, 0px)); transition: --lift 0.45s ease-in-out; border-radius: 22px; background: var(--sky); box-shadow: var(--shadow), 0 0 0 1px var(--edge); padding-bottom: 6px; color: var(--sky-ink); }
 .sky { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .star { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--star); opacity: var(--star-op); }
 .star.tw { animation: twinkle-star 3s ease-in-out infinite; animation-delay: var(--d); box-shadow: 0 0 4px var(--star); }
@@ -214,6 +216,7 @@ button { font: inherit; color: inherit; }
 .walker::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: calc(-4px - var(--float)); height: 10px; border-radius: 50%;
   background: radial-gradient(closest-side, var(--done-glow), transparent); pointer-events: none; }
 .walker.arrive svg { animation: hop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.walker.ghost { visibility: hidden; pointer-events: none; } /* where she is about to walk: only measured (app.js, clearBubble) */
 
 /* ---------- home: where you are (yellow), the week (green), the button ---------- */
 .where { margin-top: 12px; background: var(--where-bg); border-color: var(--where-edge); padding: 11px 14px 12px; }

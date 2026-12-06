@@ -131,8 +131,8 @@
     const lx = -3.5 * d * BOOT_K, ly = -29 * BOOT_K, a = (tilt * Math.PI) / 180;
     return [x + lx * Math.cos(a) - ly * Math.sin(a), y + lx * Math.sin(a) + ly * Math.cos(a)];
   }
-  // The legs: thin and bendy, from under the moon into the boots, with a little knee. Their ink edge is a little wider than the
-  // arms' (6 against 4), so they still read on the light theme when Llum is small on the route.
+  // The legs: thin and bendy, from under the moon into the boots, with a little knee. Their ink edge (and the arms') is 6 wider
+  // than the colour, not 4, so they still read on the light theme when Llum is small on the route.
   function legs(p) {
     const [rx, ry] = p.body;
     const hips = [[CX - rx * 0.3, CY + ry * 0.8], [CX + rx * 0.3, CY + ry * 0.8]];
@@ -146,8 +146,8 @@
   // ---------- the arms ----------
   function arms(p) {
     const mitten = (h) => `<ellipse cx="${h[0]}" cy="${h[1]}" rx="8.5" ry="8" fill="${C.hand}" ${stroke(3.5)}/><path d="M${h[0] - 3.5},${h[1] - 3} Q${h[0] - 1},${h[1] - 5.5} ${h[0] + 2},${h[1] - 4.5}" fill="none" stroke="${C.white}" stroke-width="2" stroke-linecap="round"/>`;
-    return `<g class="mascot-arm mascot-arm-l">${limb(p.arms.l[0], 4.5)}${mitten(p.arms.l[1])}</g>
-      <g class="mascot-arm mascot-arm-r">${limb(p.arms.r[0], 4.5)}${mitten(p.arms.r[1])}</g>`;
+    return `<g class="mascot-arm mascot-arm-l">${limb(p.arms.l[0], 4.5, C.moon, 6)}${mitten(p.arms.l[1])}</g>
+      <g class="mascot-arm mascot-arm-r">${limb(p.arms.r[0], 4.5, C.moon, 6)}${mitten(p.arms.r[1])}</g>`;
   }
 
   // ---------- the moon ----------

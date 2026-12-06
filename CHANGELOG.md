@@ -2,6 +2,12 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.1.7] - 2026-12-06
+### Fixed
+- When Llum walks up to a higher town (the result, a stamp on the night), the route card has the sky she needs before she moves, or grows gently: it never jumps, nothing under it moves when she arrives (the bubble keeps the height of her arrival line), and her hat never reaches the bubble on the way. No animation with reduced motion.
+- Llum's arms get the same wider ink edge as her legs, so they read on the light theme when she is small; link preview, docs/mascot.svg and README phones made again.
+- Service worker cache `cami-a-lluc-0.1.7`.
+
 ## [0.1.6] - 2026-12-06
 ### Changed
 - The line that says what the event is sits at the foot of the route card (it crowded the countdown and covered Llum with large text) and shows while Llum is at Palma or Pont d'Inca; Llum is always on top on the card, so a tap reaches her; the new browser tests run with reduced motion where the animation is not what they check; CI gets 20 minutes.
