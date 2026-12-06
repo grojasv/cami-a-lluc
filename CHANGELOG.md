@@ -2,6 +2,15 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.3.0] - 2026-12-06
+### Changed
+- **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).
+- The icon is drawn by the kit's shared recipe (`kit/tools/icons.mjs`): Llum's real face, bigger, on one flat night blue (`#2b3967`), with a thicker outline; no rays, no stars and no glow round her. A maskable set of its own in 192 and 512, fitted inside the safe circle.
+- `docs/mascot.svg` is in the frame all the RV Labs apps share (238 × 220, the feet on one line); Llum stands 180 high in it, not the usual 186, so the stars over her head fit the frame.
+- On the dark theme Llum wears the kit's thin warm rim (`--kit-rim`) instead of the blurred blue halo. The share card keeps its own halo.
+- The name under the icon is now `Lluc` (it was `Camí a Lluc`, which a launcher cut); an iPhone is told it too (`apple-mobile-web-app-title`).
+- Service worker cache `cami-a-lluc-0.3.0`.
+
 ## [0.2.0] - 2026-12-06
 ### Added
 - Challenge links: every training card's link carries your town (?reto=); a friend who opens it sees a faint second Llum waiting there and "Alguien te espera en {town}", the result celebrates catching up (a new caught pool of Llum's lines, 44 Spanish clips recorded) and its card "¡Te he alcanzado en {town}!" goes back round with their own town.

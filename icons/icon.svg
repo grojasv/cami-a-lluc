@@ -1,17 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-<rect width="512" height="512" fill="#0b1437"/>
-<polygon points="256,256 656.0,256.0 642.4,359.5" fill="#2d3553"/><polygon points="256,256 602.4,456.0 538.8,538.8" fill="#2d3553"/><polygon points="256,256 456.0,602.4 359.5,642.4" fill="#2d3553"/><polygon points="256,256 256.0,656.0 152.5,642.4" fill="#2d3553"/><polygon points="256,256 56.0,602.4 -26.8,538.8" fill="#2d3553"/><polygon points="256,256 -90.4,456.0 -130.4,359.5" fill="#2d3553"/><polygon points="256,256 -144.0,256.0 -130.4,152.5" fill="#2d3553"/><polygon points="256,256 -90.4,56.0 -26.8,-26.8" fill="#2d3553"/><polygon points="256,256 56.0,-90.4 152.5,-130.4" fill="#2d3553"/><polygon points="256,256 256.0,-144.0 359.5,-130.4" fill="#2d3553"/><polygon points="256,256 456.0,-90.4 538.8,-26.8" fill="#2d3553"/><polygon points="256,256 602.4,56.0 642.4,152.5" fill="#2d3553"/>
-<path d="M70,73 Q70,82 79,82 Q70,82 70,91 Q70,82 61,82 Q70,82 70,73 Z" fill="#fff6d2"/><path d="M440,63 Q440,70 447,70 Q440,70 440,77 Q440,70 433,70 Q440,70 440,63 Z" fill="#fff6d2"/><path d="M455,421 Q455,430 464,430 Q455,430 455,439 Q455,430 446,430 Q455,430 455,421 Z" fill="#fff6d2"/><path d="M62,414 Q62,420 68,420 Q62,420 62,426 Q62,420 56,420 Q62,420 62,414 Z" fill="#fff6d2"/><path d="M256,25 Q256,30 261,30 Q256,30 256,35 Q256,30 251,30 Q256,30 256,25 Z" fill="#fff6d2"/><path d="M30,245 Q30,250 35,250 Q30,250 30,255 Q30,250 25,250 Q30,250 30,245 Z" fill="#fff6d2"/><path d="M482,244 Q482,250 488,250 Q482,250 482,256 Q482,250 476,250 Q482,250 482,244 Z" fill="#fff6d2"/>
-<svg x="21" y="21" width="470" height="470" xmlns="http://www.w3.org/2000/svg" viewBox="26 22 148 148" class="mascot-svg mascot-head pose-idle" role="img" aria-label="Llum">
+<style>.mascot-deco,.mascot-shadow,.mascot-spark,.mascot-steam,.mascot-confetti,.mascot-dots,.mascot-drop,.mascot-glow,.mascot-puffs,.mascot-puff,.mascot-zzz,.mascot-mark,.mascot-bubbles{display:none!important}</style>
+<defs><filter id="edge" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="4.69"/>
+<feComponentTransfer result="grown"><feFuncA type="linear" slope="14" intercept="-1.1"/></feComponentTransfer>
+<feFlood flood-color="#14124a"/><feComposite in2="grown" operator="in"/>
+<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="512" height="512" fill="#2b3967"/>
+<g filter="url(#edge)"><svg x="18.28" y="18.28" width="475.44" height="475.44" overflow="visible" xmlns="http://www.w3.org/2000/svg" viewBox="26 22 148 148" class="mascot-svg mascot-head pose-idle" role="img" aria-label="Llum">
     <g class="mascot-pose">
     <g class="mascot-body">
-      <radialGradient id="mglow0"><stop offset="0.5" stop-color="#ffe27a" stop-opacity="0.6"/><stop offset="0.75" stop-color="#ffe27a" stop-opacity="0.2"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
-      <circle class="mascot-glow" cx="100" cy="96" r="74" fill="url(#mglow0)"/>
+      <radialGradient id="mglow0-i"><stop offset="0.5" stop-color="#ffe27a" stop-opacity="0.6"/><stop offset="0.75" stop-color="#ffe27a" stop-opacity="0.2"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+      <circle class="mascot-glow" cx="100" cy="96" r="74" fill="url(#mglow0-i)"/>
       
       
-      <clipPath id="mclip0"><ellipse cx="100" cy="96" rx="64" ry="61"/></clipPath>
+      <clipPath id="mclip0-i"><ellipse cx="100" cy="96" rx="64" ry="61"/></clipPath>
       <ellipse cx="100" cy="96" rx="64" ry="61" fill="#f5c457"/>
-      <g clip-path="url(#mclip0)">
+      <g clip-path="url(#mclip0-i)">
         <ellipse cx="104" cy="101" rx="64" ry="61" fill="#eaa83f" opacity="0.55" transform="translate(6 6)"/>
         <ellipse cx="93" cy="88" rx="64" ry="61" fill="#f5c457"/>
         <ellipse cx="91" cy="85" rx="61" ry="58" fill="#ffe58f"/>
@@ -42,5 +46,5 @@
       <path d="M94,135 Q100,131 106,135 Q100,140 94,135 Z" fill="#ff7aa8"/></g>
     </g>
     <g class="mascot-puffs"></g>
-    </g></svg>
+    </g></svg></g>
 </svg>

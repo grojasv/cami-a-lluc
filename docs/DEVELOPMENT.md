@@ -39,11 +39,13 @@ CI (`.github/workflows/test.yml`) runs the kit check and `npm test` on every pus
 
 ## Images
 ```bash
-npm run icons    # icons/ and docs/mascot.svg from mascot.js (--svg-only skips the PNGs)
+npm run icons    # icons/ and docs/mascot.svg from mascot.js, by the kit's shared recipe (kit/tools/icons.mjs)
 npm run og       # icons/og.png, the link preview, from app.json (name, pitch, colors.og, colors.ogInk)
 node kit/tools/costumes.mjs --out costumes.png   # the mascot in every seasonal costume and pose, light and dark
 npm run shots    # docs/phones.png: screenshots at 390×844, framed (scripts/frame.mjs)
 ```
+The icon is Llum's real face (`Mascot.head('idle')`, without her glow) on one flat night blue, `app.json` `colors.icon`, with a maskable set of its own;
+`docs/mascot.svg` is the 238 × 220 frame all the RV Labs apps share. The name under the icon on a phone is `Lluc` (`app.json` `short`).
 
 
 ## The kit in other apps

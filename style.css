@@ -67,7 +67,7 @@
     --todo: rgb(255 255 255 / 45%); --done: #ffd75e; --done-glow: rgb(255 215 94 / 70%); --dot-bg: #121d58; --pill-bg: rgb(255 255 255 / 12%); --on-glow: none;
     --bar: rgb(11 20 55 / 90%);
     --shadow: 0 10px 30px rgb(0 0 0 / 30%);
-    --halo: drop-shadow(0 0 1.5px #c8d6ff) drop-shadow(0 0 1px #c8d6ff);
+    --halo: var(--kit-rim);
     --ink-0: #ffd75e; --ink-1: #6fe3c1; --ink-2: #ff9a4d; --ink-3: #b79bff; --ink-4: #7fb2ff; --ink-5: #ff8fb0;
   }
 }
@@ -86,7 +86,7 @@
   --todo: rgb(255 255 255 / 45%); --done: #ffd75e; --done-glow: rgb(255 215 94 / 70%); --dot-bg: #121d58; --pill-bg: rgb(255 255 255 / 12%); --on-glow: none;
   --bar: rgb(11 20 55 / 90%);
   --shadow: 0 10px 30px rgb(0 0 0 / 30%);
-  --halo: drop-shadow(0 0 1.5px #c8d6ff) drop-shadow(0 0 1px #c8d6ff);
+  --halo: var(--kit-rim);
   --ink-0: #ffd75e; --ink-1: #6fe3c1; --ink-2: #ff9a4d; --ink-3: #b79bff; --ink-4: #7fb2ff; --ink-5: #ff8fb0;
 }
 
