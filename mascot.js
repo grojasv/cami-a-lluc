@@ -54,8 +54,8 @@
     }
     return `<polygon class="${cls}" points="${p.join(' ')}" fill="${fill}" ${stroke(2.5)}/>`;
   }
-  // A limb: an ink line under a coloured one, so it reads as a soft noodle with an outline.
-  const limb = (d, w = 4.5, color = C.moon) => `<path d="${d}" fill="none" ${stroke(w + 4)}/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // A limb: an ink line under a coloured one, so it reads as a soft noodle with an outline (edge: how much wider the ink line is).
+  const limb = (d, w = 4.5, color = C.moon, edge = 4) => `<path d="${d}" fill="none" ${stroke(w + edge)}/><path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
   // ---------- the poses ----------
   // body: the moon's radii (a little squash and stretch); arms: [path from the shoulder, the mitten]; boots: [x, y, facing, tilt];
@@ -131,14 +131,15 @@
     const lx = -3.5 * d * BOOT_K, ly = -29 * BOOT_K, a = (tilt * Math.PI) / 180;
     return [x + lx * Math.cos(a) - ly * Math.sin(a), y + lx * Math.sin(a) + ly * Math.cos(a)];
   }
-  // The legs: thin and bendy, from under the moon into the boots, with a little knee.
+  // The legs: thin and bendy, from under the moon into the boots, with a little knee. Their ink edge is a little wider than the
+  // arms' (6 against 4), so they still read on the light theme when Llum is small on the route.
   function legs(p) {
     const [rx, ry] = p.body;
     const hips = [[CX - rx * 0.3, CY + ry * 0.8], [CX + rx * 0.3, CY + ry * 0.8]];
     return p.boots.map((b, i) => {
       const [hx, hy] = hips[i], [fx, fy] = collar(b), side = i ? 1 : -1;
       const kx = (hx + fx) / 2 + side * 9, ky = (hy + fy) / 2 - 2;
-      return `<g class="mascot-leg mascot-leg-${i ? 'r' : 'l'}">${limb(`M${f1(hx)},${f1(hy)} Q${f1(kx)},${f1(ky)} ${f1(fx)},${f1(fy)}`, 5.2)}</g>`;
+      return `<g class="mascot-leg mascot-leg-${i ? 'r' : 'l'}">${limb(`M${f1(hx)},${f1(hy)} Q${f1(kx)},${f1(ky)} ${f1(fx)},${f1(fy)}`, 5.2, C.moon, 6)}</g>`;
     }).join('') + p.boots.map(boot).join('');
   }
 

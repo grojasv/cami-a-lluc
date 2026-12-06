@@ -8,7 +8,7 @@
 //   App.need('file', fallback)                a data/file.json to load before the first render
 //   Object.assign(App.T, { key: { es, ca, en } })  strings
 window.App = (() => {
-  const VERSION = '0.1.3'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '0.1.4'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree, and --write sets them).
   const ID = 'cami-a-lluc'; // the repo name: intro key, cache name, URL
   const STORE = 'cami-a-lluc'; // the storage prefix: the repo name too, unless an older app keeps its own
@@ -137,16 +137,65 @@ window.App = (() => {
 
   // ---------- shell: footer (version, What's new, More, RV Labs, install), mute, language ----------
   const footer = Kit.footer.mount(foot, { name: NAME, version: VERSION, news: { href: '#/news', unseen: () => news.unseen() } });
+  // The Sound button: a drawn speaker in the text colour (an emoji speaker was too dark to see on the night blue), crossed out
+  // while muted. Its label says "Sound", so it is pressed while the sound is on.
+  const SPEAKER = '<path d="M3.5 9.2h3.6L12 5v14l-4.9-4.2H3.5z" fill="currentColor"/>';
+  const ICON_ON = `${SPEAKER}<path d="M15.6 9.1a4 4 0 0 1 0 5.8M18.2 6.5a7.6 7.6 0 0 1 0 11"/>`;
+  const ICON_OFF = `${SPEAKER}<path d="M16 9.5l5 5M21 9.5l-5 5"/>`;
   function renderMute() {
     const b = $('muteBtn'), m = window.Sound?.muted;
-    b.textContent = m ? '🔇' : '🔊';
+    b.innerHTML = `<svg class="mute-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${m ? ICON_OFF : ICON_ON}</svg>`;
+    b.classList.toggle('off', !!m);
     b.setAttribute('aria-label', t('mute'));
-    b.setAttribute('aria-pressed', m ? 'true' : 'false');
+    b.setAttribute('aria-pressed', m ? 'false' : 'true');
   }
   const langs = document.querySelector('.langs');
   L.switcher(langs);
   L.onChange(() => { renderMute(); route(); }); // the footer redraws itself on a language change
   window.addEventListener('hashchange', route);
+
+  // ---------- every screen, after it is drawn: one h1, and room over Llum for a hat ----------
+  // A screen with no heading of its own (home, the night, the result) gets the app's name as a heading for screen readers, so
+  // every page has exactly one h1 (conventions). It is added straight away, before the screen is painted.
+  function heading() {
+    if (view.firstElementChild && !view.querySelector('h1')) view.insertAdjacentHTML('afterbegin', `<h1 class="sr">${esc(NAME)}</h1>`);
+  }
+  // Llum stands on the route's line, which can be high on the card, and a seasonal hat (or a raised arm) adds to her height: where
+  // her top would come up into the bubble over the card, the card gets that much more sky on top (--lift), so nothing of her ever
+  // covers a word, in any season, pose or size. Measured on the drawing itself (not its glow), after the costume is on, from the
+  // SVG's own geometry, so her bob, a wiggle or a hop at that moment never moves the card.
+  function drawnTop(svg) { // the highest drawn point, in the SVG's units (its viewBox starts at 0)
+    let top = Infinity;
+    svg.querySelectorAll('path, ellipse, circle, polygon, rect').forEach((el) => {
+      if (el.closest('.mascot-glow, .mascot-shadow, defs, clipPath, radialGradient')) return;
+      let b;
+      try { b = el.getBBox(); } catch { return; }
+      if (!b.width && !b.height) return;
+      let m = new DOMMatrix();
+      for (let e = el; e && e !== svg; e = e.parentNode) {
+        const tr = e.transform?.baseVal?.consolidate();
+        if (tr) m = DOMMatrix.fromMatrix(tr.matrix).multiply(m);
+      }
+      for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]) top = Math.min(top, m.transformPoint(new DOMPoint(x, y)).y);
+    });
+    return top;
+  }
+  function clearBubble() {
+    const bubble = $('bubble'), card = view.querySelector('.route-card'), walker = card?.querySelector('.walker'), svg = walker?.querySelector('svg');
+    if (!bubble || !svg || !svg.viewBox?.baseVal?.width) return;
+    card.style.removeProperty('--lift');
+    const top = drawnTop(svg);
+    if (top === Infinity) return;
+    const box = walker.getBoundingClientRect(), pad = parseFloat(getComputedStyle(walker).paddingTop) || 0;
+    const y = box.top + pad + top * (walker.clientWidth / svg.viewBox.baseVal.width);
+    const lift = Math.ceil(bubble.getBoundingClientRect().bottom + 6 - y); // 6: a small gap, and her 4 px bob
+    if (lift > 0) card.style.setProperty('--lift', `${lift}px`);
+  }
+  let clearing = 0;
+  const later = () => { cancelAnimationFrame(clearing); clearing = requestAnimationFrame(clearBubble); };
+  new MutationObserver(() => { heading(); later(); }).observe(view, { childList: true, subtree: true });
+  addEventListener('resize', () => setTimeout(later, 60)); // after the kit has measured the hat again for the new size
+  document.fonts?.ready.then(later);
 
   // ---------- updates: the kit checks on return and reloads once, never while busy (App.busy) ----------
   Kit.update.start();

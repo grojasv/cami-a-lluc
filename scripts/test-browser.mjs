@@ -714,9 +714,14 @@ await test('shell: footer, What\'s new, mute, install help, mascot', {}, async (
   assert.ok(await page.locator('.news li.kit-news-item').count() > 0 && !(await page.locator('.news li.card').count()), 'What\'s new entries carry the kit\'s own class, not the app\'s .card');
   await page.goto(URL_);
   assert.equal(await page.locator('.news-card').count(), 0, 'seen news leave the hub');
-  assert.equal(await page.locator('#muteBtn').getAttribute('aria-pressed'), 'true');
+  // The button says "Sound": pressed while the sound is on, a drawn speaker in the text colour (no emoji, which was too dark at night).
+  const muteIcon = () => page.locator('#muteBtn').evaluate((b) => ({ text: b.textContent.trim(), svg: !!b.querySelector('svg.mute-ic'), lines: b.querySelectorAll('svg path').length, stroke: b.querySelector('svg')?.getAttribute('stroke') }));
+  assert.equal(await page.locator('#muteBtn').getAttribute('aria-pressed'), 'false', 'muted: the Sound button is not pressed');
+  assert.deepEqual(await muteIcon(), { text: '', svg: true, lines: 2, stroke: 'currentColor' }, 'muted: a crossed-out speaker, drawn');
   await page.locator('#muteBtn').click();
   assert.equal(await stored(page, 'mute'), false, 'one tap unmutes, saved');
+  assert.equal(await page.locator('#muteBtn').getAttribute('aria-pressed'), 'true', 'sound on: pressed');
+  assert.equal((await muteIcon()).svg, true);
   await page.locator('#muteBtn').click();
   assert.equal(await stored(page, 'mute'), true);
   assert.ok(await page.locator('#installHelp').isHidden());
@@ -1191,6 +1196,85 @@ for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844
 }
 
 // ---------- updates and offline (a real service worker) ----------
+// ---------- the polish of 0.1.4: hats clear of the bubble, one h1, 44 px taps, Llum's own icons ----------
+// A hat never covers a word: Llum stands high on the card at Caimari and at the Coll, and the hat adds to her height; the card
+// then takes more sky on top, so the highest drawn point of her (hat included) stays under the bubble. Every season with something
+// on her head, at the floor in both orientations and on the wider landscape phone.
+const HIGH = { walks: W(['2027-07-03', 35]), walkId: 1 };
+const COLL = { marchLog: Object.fromEntries(Object.entries(FULL.marchLog).filter(([k]) => k !== 'lluc')) };
+for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [844, 390, 100], [360, 640, 130]]) {
+  await test('hats: in every season and pose Llum stays under the bubble, never over its words', { width, height, text, motion: 'reduce' }, async (page) => {
+    for (const [where, seed, extra] of [['Caimari', HIGH, ''], ['the Coll at night', COLL, '&march'], ['Lluc at night', FULL, '&march'], ['Palma', {}, '']]) {
+      for (const season of ['christmas', 'newyear', 'birthday', 'halloween', 'santjordi', 'none']) {
+        await page.goto('about:blank');
+        await page.goto(`${URL_}?today=2027-07-05&season=${season}${extra}`);
+        await page.evaluate(([id, s]) => { localStorage.clear(); sessionStorage.setItem(`${id}.intro`, '1'); localStorage.setItem(`${id}.mute`, 'true'); for (const [k, v] of Object.entries(s)) localStorage.setItem(`${id}.${k}`, JSON.stringify(v)); }, [STORE, seed]);
+        await page.reload();
+        await page.locator('.walker svg').waitFor();
+        if (season !== 'none') await page.locator('.walker .kit-costume').waitFor({ state: 'attached' });
+        await page.waitForTimeout(120); // the measure runs on the next frame
+        const gap = await page.evaluate(() => {
+          const b = document.getElementById('bubble').getBoundingClientRect(), svg = document.querySelector('.walker svg');
+          let top = Infinity;
+          svg.querySelectorAll('path, ellipse, circle, polygon').forEach((el) => { if (el.closest('.mascot-glow, .mascot-shadow, defs')) return; const r = el.getBoundingClientRect(); if (r.height) top = Math.min(top, r.top); });
+          return Math.round(top - b.bottom);
+        });
+        assert.ok(gap >= 0, `${where}, ${season}: Llum reaches ${-gap}px into the bubble`);
+      }
+    }
+    await page.goto(`${URL_}?today=2027-07-05&season=christmas`);
+    await page.locator('.walker .kit-costume').waitFor({ state: 'attached' });
+    await page.waitForTimeout(120);
+    const lift = await page.locator('.route-card').evaluate((c) => c.style.getPropertyValue('--lift'));
+    await page.locator('#heroMascot').click(); // a new line and pose: the card stays where it is
+    await page.waitForTimeout(120);
+    const after = await page.locator('.route-card').evaluate((c) => c.style.getPropertyValue('--lift'));
+    assert.ok(Math.abs((parseFloat(after) || 0) - (parseFloat(lift) || 0)) <= 6, `a tap on Llum moves the card only for a higher pose (${lift} → ${after})`);
+  });
+}
+await test('headings: every screen has exactly one h1, the app\'s name where the screen has no title of its own', { motion: 'reduce', setup: MID }, async (page) => {
+  const h1 = () => page.evaluate(() => [...document.querySelectorAll('h1')].map((h) => h.textContent.trim()));
+  await hub(page, on('2027-02-17'));
+  assert.deepEqual(await h1(), ['Camí a Lluc'], 'home');
+  await page.locator('#logBtn').click(); await page.locator('#kmIn').fill('21'); await page.locator('#saveBtn').click();
+  await page.locator('.result').waitFor();
+  assert.deepEqual(await h1(), ['Camí a Lluc'], 'the result');
+  await page.goto(on('2027-02-17', '#/pass')); await page.locator('.pass-stamps').waitFor();
+  assert.equal((await h1()).length, 1, 'the Pasagüell has its own');
+  await page.goto(on('2027-02-17', '#/news')); await page.locator('.news').waitFor();
+  assert.equal((await h1()).length, 1, 'What\'s new has its own');
+  await page.goto(`${URL_}?today=2027-02-17&march`); await page.locator('#marchBtn').waitFor();
+  assert.deepEqual(await h1(), ['Camí a Lluc'], 'march mode');
+  await page.locator('#marchBtn').click(); await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
+  assert.deepEqual(await h1(), ['Camí a Lluc'], 'march mode, redrawn after a stamp');
+});
+// How big a tap a finger finds, the way the skeleton's audit measures it: from the middle outwards with elementFromPoint.
+const tapSize = (page, sel) => page.locator(sel).evaluateAll((els) => els.map((el) => {
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === el || el.contains(e)); };
+  const reach = (dx, dy) => { let n = 0; while (n < 60 && hit(cx + dx * (n + 1), cy + dy * (n + 1))) n++; return n; };
+  return [el.textContent.trim().slice(0, 12) || el.getAttribute('aria-label'), reach(-1, 0) + reach(1, 0) + 1, reach(0, -1) + reach(0, 1) + 1];
+}));
+for (const [width, height, text] of [[360, 640, 100], [390, 844, 100], [360, 640, 130]]) {
+  await test('taps: the top bar, the nav and the log sheet\'s controls take a tap of about 44 px', { width, height, text, setup: MID }, async (page) => {
+    await hub(page, on('2027-02-17'));
+    const small = (list) => list.filter(([, w, h]) => w < 42 || h < 42);
+    assert.deepEqual(small([...await tapSize(page, '.brand'), ...await tapSize(page, '#muteBtn'), ...await tapSize(page, '.langs button'), ...await tapSize(page, '.nav a')]), [], 'top bar and nav');
+    await page.locator('#logBtn').click(); await page.locator('#otherDay').waitFor();
+    assert.deepEqual(small([...await tapSize(page, '#otherDay'), ...await tapSize(page, '.chip'), ...await tapSize(page, '.km-step')]), [], 'log sheet');
+    await page.goto('about:blank'); // a fresh page: the sheet is gone
+    await page.goto(on('2027-02-17', '#/pass'));
+    await page.locator('.walk-del').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); // clear of the bottom nav
+    assert.deepEqual(small((await tapSize(page, '.walk-del')).slice(0, 1)), [], 'Pasagüell');
+  });
+}
+await test('icons: the Camí tab and "where you are" show the moon, Llum, not a boot', { setup: MID }, async (page) => {
+  await hub(page, on('2027-02-17'));
+  assert.equal((await page.locator('.nav a[href="#/"] span').innerText()).trim(), '🌙');
+  assert.equal((await page.locator('.where-ic').innerText()).trim(), '🌙');
+  assert.ok(!(await page.evaluate(() => document.body.innerText)).includes('🥾'), 'no boot left from the earlier mascot');
+});
+
 await test('updates: no reload on first install, waits while busy, reloads once, works offline', { sw: true }, async (page, ctx) => {
   bumped = false;
   await hub(page);

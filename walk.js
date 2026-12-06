@@ -337,7 +337,7 @@
       const date = Route.targetDate(r, nx, today());
       sub = `${rich(at0.n === 0 ? 'firstTown' : 'nextTown', { next: B(nx.name), km: fmtKm(nx.km) })}${date ? ` <span class="kind">${esc(t('kindDate', { date: kindDate(date) }))}</span>` : ''}`;
     }
-    return `<section class="where card"><h2 class="where-title"><span class="where-ic" aria-hidden="true">🥾</span> <span>${title}</span></h2><p class="where-next">${sub}</p></section>`;
+    return `<section class="where card"><h2 class="where-title"><span class="where-ic" aria-hidden="true">🌙</span> <span>${title}</span></h2><p class="where-next">${sub}</p></section>`;
   }
   const WEEK_WORD = { zero: 'wkZero', started: 'wkStarted', half: 'wkHalf', almost: 'wkAlmost', won: 'wkWon' };
   const weekState = (wk) => WEEK_WORD[Route.weekWord(wk)];
@@ -377,7 +377,7 @@
       ${App.homeCards.map((f) => f()).join('')}`;
   }
   routes.home = { render: renderHome, tab: 'home' };
-  tabs[0].icon = '🥾';
+  tabs[0].icon = '🌙';
   tabs.push({ id: 'pass', hash: '#/pass', icon: '📘', label: 'tabPass' });
 
   // ---------- the log sheet ----------
@@ -527,7 +527,7 @@
       </section>
       <ul class="done-lines">
         <li class="dl dl-week${anim ? ' pending' : ''}" id="dlWeek"><span class="dl-ic" aria-hidden="true">${L.weekWon ? '🔥' : '👟'}</span><span>${weekText(L)}</span></li>
-        <li class="dl dl-route${anim ? ' pending' : ''}" id="dlRoute"><span class="dl-ic" aria-hidden="true">🥾</span><span>${routeText(L)}</span></li>
+        <li class="dl dl-route${anim ? ' pending' : ''}" id="dlRoute"><span class="dl-ic" aria-hidden="true">🌙</span><span>${routeText(L)}</span></li>
       </ul>
       ${L.fresh.length ? `<div class="new-stamps n${Math.min(L.fresh.length, 3)}" id="newStamps">${L.fresh.map((s, i) => `<figure class="new-stamp${anim ? ' pending' : ' inked'}" data-i="${i}" role="img" aria-label="${esc(t('stampOn', { town: s.name, date: kindDate(L.walk.d) }))}">
         <div class="stamp-ink">${stampSvg(s, { state: 'on', day: L.walk.d })}</div></figure>`).join('')}</div>` : ''}

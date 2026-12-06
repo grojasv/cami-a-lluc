@@ -2,6 +2,17 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.1.4] - 2026-12-06
+### Fixed
+- A seasonal hat (or a raised arm) never covers Llum's bubble: where she stands high on the card, the card takes more sky on top, in every season, pose and size.
+- Every screen has exactly one h1 (the app's name, for screen readers, where a screen has no title of its own).
+- The top bar's language buttons, the brand, the Sound button and the log sheet's "Another day" take a tap of about 44 px (the language buttons are a little wider; the rest look the same).
+- The Sound button is a drawn speaker in the text colour (the emoji was too dark on the night blue); it is pressed while the sound is on, as its label says.
+- The Camí tab, the "where you are" card and the result's route line show the moon instead of a boot left from the earlier mascot.
+- Llum's thin legs have a slightly wider ink edge, so they read on the light theme when she is small; icons, link preview and README phones made again.
+- app.json shelf blurb matches the RV Labs website.
+- Service worker cache `cami-a-lluc-0.1.4`.
+
 ## [0.1.3] - 2026-12-06
 ### Changed
 - **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
