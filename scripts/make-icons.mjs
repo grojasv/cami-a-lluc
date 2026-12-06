@@ -1,6 +1,6 @@
 // Builds the app icons and the README mascot from mascot.js: node scripts/make-icons.mjs [--svg-only]
 // Writes icons/icon.svg (the favicon), icons/favicon-32.png, icon-192.png, icon-512.png, apple-touch-icon.png (180, opaque),
-// icons/maskable-512.png (the flask inside the maskable safe circle) and docs/mascot.svg (the whole mascot, for the README).
+// icons/maskable-512.png (Llum inside the maskable safe circle) and docs/mascot.svg (the whole mascot, for the README).
 // The background is app.json colors.icon (default colors.theme). The PNGs are drawn by Google Chrome through playwright-core.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -11,26 +11,27 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const Mascot = require(join(root, 'mascot.js'));
 const app = existsSync(join(root, 'app.json')) ? JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')) : null;
-const ICON_BG = app ? app.colors.icon || app.colors.theme : '#0000a8', RING = '#ffd75e', INK = '#14124a';
+const ICON_BG = app ? app.colors.icon || app.colors.theme : '#0000a8';
 // The rays are the background mixed with a little white, so they follow any background colour.
 const RAYS = `#${[1, 3, 5].map((i) => Math.round(parseInt(ICON_BG.slice(i, i + 2), 16) * 0.86 + 255 * 0.14).toString(16).padStart(2, '0')).join('')}`;
 mkdirSync(join(root, 'icons'), { recursive: true });
 mkdirSync(join(root, 'docs'), { recursive: true });
 
-// Rays around the centre, a ring, and the mascot's head. `head` is its size in px on the 512 canvas:
-// 450 fills the icon (readable at 16 px); 330 keeps it inside the maskable safe circle (radius 205).
+// Faint rays and a few stars round the centre, and Llum's face with her own glow (no ring: she is the light).
+// `head` is its size in px on the 512 canvas: 470 fills the icon (readable at 16 px); 330 keeps it inside the maskable safe circle (radius 205).
 function icon(head) {
   let rays = '';
   for (let i = 0; i < 24; i += 2) {
     const p = (a) => `${(256 + 400 * Math.cos(a)).toFixed(1)},${(256 + 400 * Math.sin(a)).toFixed(1)}`;
     rays += `<polygon points="256,256 ${p((i * Math.PI) / 12)} ${p(((i + 1) * Math.PI) / 12)}" fill="${RAYS}"/>`;
   }
-  const r = head * 0.47; // a halo round the whole boot (the head is wider than it is tall)
+  const STARS = [[70, 82, 9], [440, 70, 7], [455, 430, 9], [62, 420, 6], [256, 30, 5], [30, 250, 5], [482, 250, 6]];
+  const star = ([x, y, r]) => `<path d="M${x},${y - r} Q${x},${y} ${x + r},${y} Q${x},${y} ${x},${y + r} Q${x},${y} ${x - r},${y} Q${x},${y} ${x},${y - r} Z" fill="#fff6d2"/>`;
   const svg = Mascot.head('idle').replace('<svg ', `<svg x="${256 - head / 2}" y="${256 - head / 2}" width="${head}" height="${head}" `);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
 <rect width="512" height="512" fill="${ICON_BG}"/>
 ${rays}
-<circle cx="256" cy="256" r="${r.toFixed(0)}" fill="${RING}" stroke="${INK}" stroke-width="${Math.max(4, head / 60).toFixed(0)}"/>
+${STARS.map(star).join('')}
 ${svg}
 </svg>
 `;

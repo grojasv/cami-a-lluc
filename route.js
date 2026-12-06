@@ -70,7 +70,7 @@
     }
     return out;
   }
-  // Where Petja stands in training: the stop reached, the next one, the km still missing to it,
+  // Where Llum stands in training: the stop reached, the next one, the km still missing to it,
   // and the position from 0 to 1 along the whole route for the drawing (training never goes past Caimari).
   function progress(route, walks) {
     const far = longest(walks), at = reached(route, far), nx = next(route, far);
@@ -137,7 +137,7 @@
     const sat = addDays(d, (5 - weekday(d) + 7) % 7);
     return sat < route.march ? sat : route.march;
   }
-  // Petja's mood: fresh (a walk today or yesterday), ready (2 to 4 days), sleepy (5 days or more). With no walk yet:
+  // Llum's mood: fresh (a walk today or yesterday), ready (2 to 4 days), sleepy (5 days or more). With no walk yet:
   // ready, and sleepy once 7 days have passed since `since` (the first open). Walks dated after today are ignored.
   function mood(walks, today, since) {
     const t = iso(today);

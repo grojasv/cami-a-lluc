@@ -12,7 +12,7 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 
 ## The idea
 - The real route has ten stops, each at its real road distance from Plaça Güell.
-- **Your longest single walk** is how far along the route you have got. Walk 13 km in one go, anywhere, and Petja has reached
+- **Your longest single walk** is how far along the route you have got. Walk 13 km in one go, anywhere, and Llum has reached
   Santa Maria del Camí, because that is how far it is from the start. A town reached gives a **stamp** in the Pasagüell: the stamps are the only rewards.
 - Training stamps go up to Caimari (35 km). Coll de sa Batalla and Lluc are stamped only on the night, in march mode.
 - **The week:** every km of every walk adds to a weekly goal that grows with your town. A week won keeps the **streak**.
@@ -25,17 +25,17 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 | Audience | A group of friends, mostly beginners, each on their own phone. No accounts; all data stays on the phone. |
 | Repo | `grojasv/cami-a-lluc` → `https://grojasv.github.io/cami-a-lluc/`. Public, Pages from `main`. |
 | Languages | ES / CA / EN, choice remembered. **ES is the source.** Town names are never translated. |
-| Mascot | **Petja** ("footstep"), a chubby walking boot with a big face: huge eyes, a tongue that is the boot's tongue, floppy laces as arms. Clearly a character, never a plain boot. Poses: idle, cheer, think, oops, sleepy, stretch, walk. |
+| Mascot | **Llum** ("light"; she, "la Llum" like "la lluna"), a round full moon in warm cream-yellow with a soft glow and a few craters, huge shiny eyes, rosy cheeks, thin bendy arms with mittens, thin legs and two chunky little coral walking boots. She keeps you company through the night and hands over to the sun at Lluc. ES "Llum" with no article, CA "na Llum", EN she/her. Female voice. Poses: idle, cheer, think, oops, sleepy, stretch, walk. 2026-12-06: the boot (Petja) was replaced by Llum, a walking moon; the boot's drawing style stays. The route card's sky has no other moon. |
 | Style | **Night walk:** deep night blue (`#0b1437`), head-lamp yellow (`#ffd75e`), sunrise orange at Lluc (`#ff9a4d`), mint green for the week (`#6fe3c1`), stars. Dark is the home look; light mode is a soft dawn version. Must look attractive: this is a key requirement. |
 | Logging | Only the km of each walk (one decimal). Date is today, or a past day chosen. Walks can be deleted. |
 | Guidance | None. The app shows where you are, the next town and its target date. No training plan, no medical or nutrition advice. |
 | Behind | Kind. When a town's target date has passed, the date shown quietly becomes a later Saturday. Never "late", never red. |
-| First open | Straight in: Petja in Palma, the countdown and the button. No questions, no name. |
+| First open | Straight in: Llum in Palma, the countdown and the button. No questions, no name. |
 | Sharing | Share cards (`Kit.share.open`) after any walk and at each town reached. **No name on the card.** The card carries the app's address. |
 | Short walks | Count for the week only. The screen says so in one line after logging. |
 | Total | 45 km (measured on the map). The organizers quote 43 and 48; we show the measured one so each town's km is honest. |
 | March date | `2027-08-07` in `data/route.json`, unconfirmed (first Saturday of August). One place to change it. |
-| Rewards | Stamps only, no gear (2026-12-05). Petja is drawn with `Mascot.svg(pose)`, never dressed by progress. |
+| Rewards | Stamps only, no gear (2026-12-05). Llum is drawn with `Mascot.svg(pose)`, never dressed by progress. |
 | March mode | Home becomes the night while `phase` is `march` or with `?march`. One big button stamps the next stop with the time; Palma is the first tap. A mis-tap is fixed with **Deshacer** for the last stamp (2 minutes), not a confirm before each stamp: tired walkers learn to tap through confirms, and an undo costs nothing when the tap was right. After a stamp the button rests 1.5 s, so a double tap never stamps two stops. No GPS, no wake lock, no permissions. A stop forgotten on the way is skipped, never asked again. |
 | Night time | The total on the Lluc card runs from the first stamp of the night (the Plaça Güell unless it was forgotten) to the Lluc stamp, in minutes. |
 | After the night | With Lluc stamped: Home keeps the finished route at sunrise, the medal and a keepsake line with the date and the time taken (walking can still be logged). With stamps but no Lluc: the training look with one kind line saying how far the night went. With none: the training look; the pill says "¡Hasta la próxima marcha!", never a negative count. |
@@ -56,8 +56,8 @@ The march does **not** pass through Inca.
 | 6 | `lloseta` | Lloseta | 26 | 142 | 2027-05-15 | 30 |
 | 7 | `selva` | Selva | 32 | 161 | 2027-06-19 | 35 |
 | 8 | `caimari` | Caimari | 35 | 187 | 2027-07-10 | 35 |
-| 9 | `coll` | Coll de sa Batalla | 43 | 595 | march night | `flag` | |
-| 10 | `lluc` | Santuari de Lluc | 45 | 495 | march night | `medal` | |
+| 9 | `coll` | Coll de sa Batalla | 43 | 595 | march night | |
+| 10 | `lluc` | Santuari de Lluc | 45 | 495 | march night | |
 
 Extra profile points for drawing only (not stops): Biniamar km 28 at 198 m, the Ma-2112 junction km 29.4 at 163 m.
 Stops 9 and 10 have `"march": true`: never reached by training.
@@ -77,27 +77,27 @@ Stops 9 and 10 have `"march": true`: never reached by training.
 - Km input: 0.1 to 60, one decimal, comma or dot.
 
 ## Screens
-- **Home** (`#/`, tab "Camí"): the countdown pill; the route as a night profile with Petja on it (mood pose, tap to talk);
+- **Home** (`#/`, tab "Camí"): the countdown pill; the route as a night profile with Llum on it (mood pose, tap to talk);
   "Has llegado a {town}" and the next town with "una caminata de {km} km" and its date; the week bar (no numbers) with the streak;
   the big button **He caminado hoy**. One screen at 360×640 with the button visible.
-- **Log** (a sheet from the button): km field with big +/− and quick chips, optional other day, Save. Then the **result**: Petja walks
+- **Log** (a sheet from the button): km field with big +/− and quick chips, optional other day, Save. Then the **result**: Llum walks
   the stretch on the route with steps and sound, arrives, and two lines say what happened to the week and to the route; a new town shows its stamp thumping in. A tap anywhere (or **Saltar**) ends the show at once, with the same end state. A **Share** button opens the card.
 - **Pasagüell** (`#/pass`, tab): the stamps as a passport page (reached ones inked and dated, the others dashed with their km) first,
   on screen at 360×640; the night's stamps with their times once there are any; then the totals and the walks (newest first, deletable).
 - **March mode** (replaces Home while `phase` is `march`; `?march` forces it, on any host): the same route card, now for the night (all
-  eleven stops, the yellow stretch is what has been walked tonight, Petja at the last stop tapped). One big button (76 px tall)
-  "Estoy en {next stop}" (first "Estoy en la Plaça Güell") stamps it with the time into `marchLog`; Petja walks the stretch (skippable,
+  eleven stops, the yellow stretch is what has been walked tonight, Llum at the last stop tapped). One big button (76 px tall)
+  "Estoy en {next stop}" (first "Estoy en la Plaça Güell") stamps it with the time into `marchLog`; Llum walks the stretch (skippable,
   none with reduced motion), says a `march` line, sound `success`; `App.busy` around it. Under it: **Deshacer** for the last stamp,
   how far along in words, km walked and km left to Lluc, the next stop and its distance, and tonight's stamps (newest first) with their
-  times, each with its card "Ya estoy en {town}" (time, km walked, km left, the night scene with Petja and the stamp; the start's card is
+  times, each with its card "Ya estoy en {town}" (time, km walked, km left, the night scene with Llum and the stamp; the start's card is
   "¡Salgo hacia Lluc!"). At Lluc: the sunrise over the card, the medal, `win`, a `lluc` line and the big "¡He llegado a Lluc!" card with
   the total time. No name on any card.
 - **What's new** (`#/news`) and the **changelog** (`#/changelog`), from the footer. Backup from the footer (`Kit.backup`).
 
-## Petja
+## Llum
 - **Tap to talk:** a spoken line for the moment (mood, how near the next town is, the season, the night walk).
 - **Moods:** sleepy when nobody has walked for days, stretching when a walk is due, dancing after one.
-- **Walks along:** logging a walk animates Petja along the route to the new place (skipped with reduced motion).
+- **Walks along:** logging a walk animates Llum along the route to the new place (skipped with reduced motion).
 
 ## Data
 
@@ -126,7 +126,7 @@ Same number of lines per language; 12 words at most, no emoji, symbols or digits
 | `since` | the day the app was first opened (for the mood before any walk) |
 
 Clarifications from building the screens:
-- Where Petja stands comes from the walks (the longest one), so deleting the longest walk moves Petja back; the stamps in `stamps`
+- Where Llum stands comes from the walks (the longest one), so deleting the longest walk moves Llum back; the stamps in `stamps`
   stay inked.
 - Palma is the starting point: its stamp, like Coll and Lluc, is inked only on the night (`marchLog`), never by training.
 - The walk share card shows the km as the big value with "hoy" (or the date) as its label; the town card shows the town's km with the

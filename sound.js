@@ -1,6 +1,6 @@
-/* Camí a Lluc sounds: the kit's sound identity (kit/sound.js: Petja's jingle and the shared palette in his glassy timbre, from
+/* Camí a Lluc sounds: the kit's sound identity (kit/sound.js: Llum's jingle and the shared palette in her music-box timbre, from
  * app.json "sound") and the mascot's voice (kit/speech.js: recorded lines, and the phone's voice for the rest). One mute silences
- * both, and the vibration that comes with the sounds. Moments only: the jingle when Petja is tapped and on wins, success and error
+ * both, and the vibration that comes with the sounds. Moments only: the jingle when Llum is tapped and on wins, success and error
  * where they happen; ordinary button taps stay silent.
  * Sound.play('jingle'), Sound.speak(text, lang), Sound.muted, Sound.setMuted(true). */
 (function () {

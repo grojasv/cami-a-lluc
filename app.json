@@ -1,9 +1,9 @@
 {
   "id": "cami-a-lluc",
   "name": "Camí a Lluc",
-  "mascot": "Petja",
-  "pitch": "Train for the Palma to Lluc night walk: Petja the boot reaches a new town each time you walk further.",
-  "description": "Prepárate para ir de Palma a Lluc a pie: Petja, la bota, llega a un pueblo nuevo cada vez que caminas más lejos.",
+  "mascot": "Llum",
+  "pitch": "Train for the Palma to Lluc night walk: Llum, a walking moon in little boots, reaches a new town each time you walk further.",
+  "description": "Prepárate para ir de Palma a Lluc a pie: Llum, una luna con botitas, llega a un pueblo nuevo cada vez que caminas más lejos.",
   "langs": [
     "es",
     "ca",
@@ -21,72 +21,90 @@
   "repo": "https://github.com/grojasv/cami-a-lluc",
   "birthday": "12-05",
   "shelf": {
-    "blurb": "Friends training for the Palma to Lluc night walk, with a cheeky boot that walks the route alongside them."
+    "blurb": "Friends training for the Palma to Lluc night walk, with Llum, a cheeky moon in little boots who walks the route alongside them."
   },
   "costume": {
     "into": ".mascot-body",
     "ink": "#14124a",
     "stroke": 3.5,
     "head": {
-      "x": 92,
-      "y": 60,
-      "w": 84,
-      "tilt": 6,
-      "into": ".mascot-cork"
+      "x": 100,
+      "y": 37,
+      "w": 80,
+      "tilt": 0,
+      "into": ".mascot-crown"
     },
     "eyes": {
-      "x": 88,
-      "y": 102,
-      "w": 80
+      "x": 100,
+      "y": 96,
+      "w": 90
     },
     "hand": {
-      "x": 167,
-      "y": 110,
+      "x": 184,
+      "y": 73,
       "w": 44,
-      "tilt": 8
+      "tilt": 10
     },
-    "mode": "replace",
-    "hide": ".mascot-cap, .mascot-lamp",
+    "mode": "on",
     "poses": {
       "cheer": {
+        "head": {
+          "y": 33
+        },
         "hand": {
-          "x": 168,
-          "y": 24,
-          "tilt": 12
+          "x": 186,
+          "y": 57,
+          "tilt": 14
         }
       },
       "think": {
+        "head": {
+          "y": 37,
+          "tilt": -3
+        },
         "hand": {
-          "x": 31,
-          "y": 150,
+          "x": 132,
+          "y": 145,
           "tilt": -8
         }
       },
       "oops": {
+        "head": {
+          "y": 38,
+          "tilt": -4
+        },
         "hand": {
-          "x": 185,
-          "y": 36,
-          "tilt": 18
+          "x": 189,
+          "y": 69,
+          "tilt": 16
         }
       },
       "sleepy": {
+        "head": {
+          "y": 41,
+          "w": 84,
+          "tilt": 6
+        },
         "hand": {
-          "x": 160,
-          "y": 125,
+          "x": 163,
+          "y": 163,
           "tilt": 4
         }
       },
       "stretch": {
+        "head": {
+          "y": 33
+        },
         "hand": {
-          "x": 97,
-          "y": 13,
+          "x": 134,
+          "y": 9,
           "tilt": -6
         }
       },
       "walk": {
         "hand": {
-          "x": 183,
-          "y": 106,
+          "x": 188,
+          "y": 137,
           "tilt": 14
         }
       }
@@ -99,10 +117,24 @@
     }
   },
   "sound": {
-    "timbre": "chip",
+    "timbre": {
+      "base": "bell",
+      "release": 0.45,
+      "partials": [
+        [
+          2,
+          0.22
+        ],
+        [
+          4,
+          0.06
+        ]
+      ]
+    },
     "jingle": {
-      "notes": "C5:0.5 G4:0.5 C5:0.5 G4:0.5 E5:0.5 G5:0.5 C6:1.5",
-      "tempo": 200
-    }
+      "notes": "G5:0.5 D6:0.5 B5:0.5 G6:0.5 F#6:0.25 E6:0.25 D6+G6:1",
+      "tempo": 184
+    },
+    "transpose": -5
   }
 }

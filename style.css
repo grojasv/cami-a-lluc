@@ -158,23 +158,23 @@ button { font: inherit; color: inherit; }
 .bubble.pop { animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .news-card { margin-top: 12px; font-weight: 700; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-/* the mascot's life: it bobs, blinks, and talks while the voice speaks */
+/* the mascot's life: she bobs, blinks, glows softly, and talks while the voice speaks */
 .mascot .mascot-body { animation: bob 2.6s ease-in-out infinite; transform-origin: 100px 210px; }
 .mascot .mascot-eyes { animation: blink 4.2s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .mascot .mascot-pupils { transition: transform 0.2s ease; }
-.mascot .mascot-bubbles circle, .mascot .mascot-bubbles path { animation: fizz 1.6s ease-out infinite; transform-box: fill-box; }
+.mascot .mascot-puffs circle, .mascot .mascot-puffs path { animation: fizz 1.6s ease-out infinite; transform-box: fill-box; }
+.mascot .mascot-glow { animation: moonlight 3.6s ease-in-out infinite alternate; }
 .mascot .mascot-spark { animation: twinkle 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
 .talking .mascot .mascot-mouth, .talking .toast-head .mascot-mouth { animation: talk 0.22s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
 .mascot.wiggle svg { animation: wiggle 0.5s ease; }
 
-/* ---------- the route card: the night sky, the profile, Petja on it ---------- */
+/* ---------- the route card: the night sky, the profile, Llum on it ---------- */
 .route-card { position: relative; border-radius: 22px; background: var(--sky); box-shadow: var(--shadow), 0 0 0 1px var(--edge); padding-bottom: 6px; color: var(--sky-ink); }
 .sky { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .star { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: var(--star); opacity: var(--star-op); }
 .star.tw { animation: twinkle-star 3s ease-in-out infinite; animation-delay: var(--d); box-shadow: 0 0 4px var(--star); }
-.moon { position: absolute; width: 16px; height: 16px; border-radius: 50%; box-shadow: 5px -3px 0 0 #ffe9a8; transform: rotate(-20deg); filter: drop-shadow(0 0 6px rgb(255 233 168 / 60%)); }
 .dawn { position: absolute; right: -18%; bottom: -30%; width: 70%; height: 90%; background: radial-gradient(closest-side, rgb(255 154 77 / 45%), rgb(255 154 77 / 0%)); }
-/* the pill sits under the climb to the Coll, bottom right of the chart: Petja walks on the line above it and never covers it */
+/* the pill sits under the climb to the Coll, bottom right of the chart: Llum walks on the line above it and never covers it */
 .count-pill { position: absolute; right: 8px; bottom: 6px; z-index: 3; white-space: nowrap; font-weight: 900; font-size: 0.8rem; padding: 4px 11px; border-radius: 999px;
   background: var(--pill-bg); color: var(--sky-ink); border: 1px solid rgb(255 255 255 / 22%); backdrop-filter: blur(4px); }
 .chart { position: relative; height: clamp(126px, 25dvh, 200px); }
@@ -291,7 +291,7 @@ button { font: inherit; color: inherit; }
   border-radius: 999px; border: 1px solid var(--edge); background: var(--card-solid); color: var(--ink); font-weight: 900; font-size: 1rem; cursor: pointer; box-shadow: var(--shadow); }
 
 /* ---------- march mode: the night itself. Big targets, strong contrast, one hand ---------- */
-.route-card.march { padding-top: clamp(52px, 8dvh, 66px); } /* room above the line: Petja stands high at the Coll and at Lluc */
+.route-card.march { padding-top: clamp(52px, 8dvh, 66px); } /* room above the line: Llum stands high at the Coll and at Lluc */
 .march-btn { margin-top: 12px; min-height: 76px; font-size: 1.32rem; line-height: 1.2; border-radius: 24px; padding: 10px 18px; }
 .march-btn > span:last-child { text-wrap: balance; }
 .march-btn[disabled] { opacity: 0.55; }
@@ -333,7 +333,6 @@ button { font: inherit; color: inherit; }
 .route-card.sunrise .rl { text-shadow: 0 1px 2px rgb(0 0 0 / 55%); }
 .route-card.sunrise .sky::before { content: ""; position: absolute; inset: 0; background: var(--sky); opacity: 0; animation: night-out 2.6s ease-in both; z-index: 1; }
 .route-card.sunrise .star { opacity: 0.35; }
-.route-card.sunrise .moon { display: none; }
 .route-card.sunrise .dawn { right: -25%; bottom: -45%; width: 110%; height: 130%; background: radial-gradient(closest-side, rgb(255 214 130 / 80%), rgb(255 154 77 / 0%)); }
 .sun { position: absolute; right: 7%; bottom: 36%; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle, #fff6d2, #ffd27a 60%, #ffb35a);
   box-shadow: 0 0 40px 14px rgb(255 200 110 / 55%); animation: sun-up 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
@@ -412,7 +411,7 @@ button { font: inherit; color: inherit; }
   .sec { margin: 16px 0 8px; }
   .foot { padding-top: 16px; }
 }
-@media (min-height: 701px) { .route-card { padding-top: 12px; } } /* a little sky over Petja's head (and a hat) on taller phones */
+@media (min-height: 701px) { .route-card { padding-top: 12px; } } /* a little sky over Llum's head (and a hat) on taller phones */
 /* landscape phones: the route on the left, the rest on the right */
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) {
   body[data-route="home"] main { max-width: 920px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
@@ -424,6 +423,7 @@ button { font: inherit; color: inherit; }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 @keyframes fizz { 0% { opacity: 1; } 100% { opacity: 0.2; transform: translateX(-6px); } }
+@keyframes moonlight { to { opacity: 0.7; } }
 @keyframes twinkle { to { transform: scale(0.7) rotate(20deg); } }
 @keyframes twinkle-star { 50% { opacity: 0.25; transform: scale(0.6); } }
 @keyframes beacon { 0% { box-shadow: 0 0 0 0 var(--done-glow); } 70%, 100% { box-shadow: 0 0 0 9px rgb(255 215 94 / 0%); } }

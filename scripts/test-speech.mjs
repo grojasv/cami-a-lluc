@@ -20,9 +20,9 @@ function test(name, fn) { try { fn(); passed++; } catch (e) { fail(name, e); } }
 
 // ---------- 1. pure ----------
 test('key: the same for the same text, whatever the spaces and the Unicode form', () => {
-  // No mascot's name in this text: new-app.mjs renames Petja everywhere, and the key is fixed.
+  // No mascot's name in this text: new-app.mjs renames the mascot everywhere, and the key is fixed.
   assert.equal(Speech.key('¡Hola! Soy el matraz. Bienvenido al laboratorio.'), '2fq2hnznat3', 'a key never changes: clips are named after it');
-  assert.equal(Speech.key('  ¡Hola!   Soy Petja.\n'), Speech.key('¡Hola! Soy Petja.'));
+  assert.equal(Speech.key('  ¡Hola!   Soy Llum.\n'), Speech.key('¡Hola! Soy Llum.'));
   assert.equal(Speech.key('Mónica'), Speech.key('Mónica'), 'ó typed as o + accent is the same text');
   assert.notEqual(Speech.key('¡Hola!'), Speech.key('¡Hola'));
   assert.match(Speech.key(''), /^[0-9a-z]{11}$/);
@@ -109,11 +109,11 @@ try { ({ chromium } = await import('playwright-core')); } catch { console.error(
 const ID = readFileSync(join(ROOT, 'app.js'), 'utf8').match(/const ID = '([^']+)'/)[1];
 const lines = JSON.parse(readFileSync(join(ROOT, 'data/lines.json'), 'utf8'));
 const POKE = lines.poke.es;
-// What Petja may say when tapped on a first open (walk.js moment()): the mood's pool (no walk yet: ready), a poke, or the night walk.
+// What Llum may say when tapped on a first open (walk.js moment()): the mood's pool (no walk yet: ready), a poke, or the night walk.
 const TAP = [...new Set(['ready', 'poke', 'night'].flatMap((p) => lines[p].es))];
 const real = JSON.parse(readFileSync(join(ROOT, 'speech/manifest.json'), 'utf8')).clips.es || {};
 const clips = Object.fromEntries(TAP.flatMap(Speech.sentences).map((t) => [Speech.key(t), `es/${Speech.key(t)}-abc123.wav`]));
-test('every line a tap on Petja can say has a real recording', () => {
+test('every line a tap on Llum can say has a real recording', () => {
   const missing = TAP.flatMap(Speech.sentences).filter((t) => !real[Speech.key(t)]);
   assert.deepEqual(missing, [], 'sentences with no clip in speech/manifest.json');
 });
@@ -178,7 +178,7 @@ await browserTest('a line of recorded sentences plays them in a row; onEnd comes
   assert.equal(await page.evaluate(() => window.__said.at(-1).text), `${POKE[0]} Esto no.`);
   const cut = await page.evaluate((t) => new Promise((done) => { let a = 0; Kit.speech.say(t, { lang: 'es', onEnd: () => a++ }); setTimeout(() => { Kit.speech.say('Otra.', { lang: 'es' }); setTimeout(() => done(a), 200); }, 30); }), two);
   assert.equal(cut, 1, 'a line cut by the next one still gets its onEnd, once');
-  assert.deepEqual(Speech.sentences('¡Hola! Soy Petja.  ¿Qué tal?'), ['¡Hola!', 'Soy Petja.', '¿Qué tal?']);
+  assert.deepEqual(Speech.sentences('¡Hola! Soy Llum.  ¿Qué tal?'), ['¡Hola!', 'Soy Llum.', '¿Qué tal?']);
 });
 await browserTest('a line with no clip is read by the best phone voice, at a natural pitch', async (ctx) => {
   const page = await page_(ctx);

@@ -19,8 +19,8 @@ window.App = (() => {
   const T = {
     tabHome: { es: 'Camí', ca: 'Camí', en: 'Camí' },
     mute: { es: 'Sonido', ca: 'So', en: 'Sound' },
-    mascotLabel: { es: 'Petja, la bota: tócala para que hable', ca: 'En Petja, la bota: toca-la perquè parli', en: 'Petja, the boot: tap to hear it talk' },
-    hello: { es: '¡Hola! Soy Petja. ¿Caminamos hacia Lluc?', ca: 'Hola! Sóc en Petja. Caminem cap a Lluc?', en: 'Hi! I am Petja. Shall we walk to Lluc?' },
+    mascotLabel: { es: 'Llum, la luna: tócala para que hable', ca: 'Na Llum, la lluna: toca-la perquè parli', en: 'Llum, the moon: tap to hear her talk' },
+    hello: { es: '¡Hola! Soy Llum. ¿Caminamos hacia Lluc?', ca: 'Hola! Sóc na Llum. Caminem cap a Lluc?', en: 'Hi! I am Llum. Shall we walk to Lluc?' },
     updated: { es: '¡Nueva versión {v}! Mira las novedades.', ca: 'Versió nova {v}! Mira les novetats.', en: 'New version {v}! Have a look at what’s new.' },
   };
 
@@ -74,7 +74,7 @@ window.App = (() => {
   }
   // The mascot says a line from data/lines.json.
   const say = (key, vars, opts) => show(line(key, vars), opts);
-  Kit.config({ say: (text) => show(text, { pose: 'cheer' }), toast: (text) => toast(text) }); // the kit speaks through Petja
+  Kit.config({ say: (text) => show(text, { pose: 'cheer' }), toast: (text) => toast(text) }); // the kit speaks through Llum
 
   // ---------- routes, actions, tabs ----------
   const routes = {}, acts = {}, homeCards = [];
@@ -100,7 +100,7 @@ window.App = (() => {
 
   acts.mascot = (el) => {
     el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
-    window.Sound?.play('jingle'); // Petja's own jingle (app.json "sound"); his line waits for it to end
+    window.Sound?.play('jingle'); // Llum's own jingle (app.json "sound"); her line waits for it to end
     say('poke');
   };
   acts.mute = () => {

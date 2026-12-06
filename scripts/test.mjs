@@ -37,16 +37,21 @@ test('mascot: every pose draws, with the parts the app animates, and no text or 
   for (const pose of Mascot.POSES) {
     const svg = Mascot.svg(pose);
     assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-    for (const part of ['mascot-body', 'mascot-eyes', 'mascot-mouth', 'mascot-cork', 'mascot-bubbles']) assert.ok(svg.includes(part), `${pose}: no ${part}`);
+    for (const part of ['mascot-body', 'mascot-eyes', 'mascot-mouth', 'mascot-crown', 'mascot-puffs', 'mascot-glow']) assert.ok(svg.includes(part), `${pose}: no ${part}`);
     assert.ok(!/<text|<image|href="http|<script|<style/.test(svg), `${pose}: text, a script, a style or an external asset`);
   }
   assert.ok(Mascot.svg('idle').includes('mascot-pupils'), 'idle has pupils that can follow a tap');
-  assert.ok(!Mascot.head('cheer').includes('mascot-arm'), 'the head has no arms');
+  assert.ok(!Mascot.head('cheer').includes('mascot-arm') && !Mascot.head('cheer').includes('mascot-boot'), 'the head has no arms and no boots');
+  assert.equal(Mascot.NAME, 'Llum');
+  assert.equal(Mascot.GEAR, undefined, 'no gear: the stamps are the only rewards');
+  for (const pose of Mascot.POSES) assert.equal((Mascot.svg(pose).match(/class="mascot-boot"/g) || []).length, 2, `${pose}: two little boots`);
 });
-test('mascot: an unknown pose falls back to idle, and two boots on one page do not share a clip path', () => {
+test('mascot: an unknown pose falls back to idle, and two moons on one page do not share a clip path or a glow', () => {
   assert.ok(Mascot.svg('nope').includes('pose-idle'));
   const id = (s) => s.match(/clipPath id="([^"]+)"/)[1];
   assert.notEqual(id(Mascot.svg()), id(Mascot.svg()));
+  const gid = (s) => s.match(/radialGradient id="([^"]+)"/)[1];
+  assert.notEqual(gid(Mascot.head()), gid(Mascot.head()));
 });
 
 // ---------- the kit (pure parts) ----------
@@ -260,7 +265,7 @@ test('sound: a jingle is a few readable notes: beats, rests and chords on a temp
 });
 test('sound: app.json "sound" is checked: jingle length, timbre, transpose, unknown fields', () => {
   assert.deepEqual(Sound.check(undefined), []);
-  assert.deepEqual(Sound.check(JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound), [], 'Petja\'s own');
+  assert.deepEqual(Sound.check(JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound), [], 'Llum\'s own');
   assert.match(Sound.check({ jingle: { notes: 'C5:16 C5:16', tempo: 60 } }).join(), /lasts 32\.00 s/);
   assert.match(Sound.check({ jingle: { notes: 'C5:0.25', tempo: 200 } }).join(), /lasts 0\.07 s/);
   assert.match(Sound.check({ timbre: 'kazoo' }).join(), /not one of soft, glass/);
@@ -289,13 +294,13 @@ test('sound: vibration patterns are short and follow the sound', () => {
   }
   assert.equal(Sound.pattern('jingle', { jingle: { notes: 'C5 E5 G5', tempo: 120 } }).filter((_, i) => i % 2 === 0).length, 3, 'a pulse per note');
 });
-test('sound: the jingle table in docs/KIT.md: Petja\'s and seven suggestions, valid and distinct', () => {
+test('sound: the jingle table in docs/KIT.md: Llum\'s and seven suggestions, valid and distinct', () => {
   const doc = readFileSync(join(root, 'docs/KIT.md'), 'utf8');
   const block = doc.match(/<!-- jingles -->\s*```json\n([\s\S]*?)```/);
   assert.ok(block, 'docs/KIT.md has the jingles block');
   const all = JSON.parse(block[1]);
   assert.deepEqual(Object.keys(all).sort(), ['bitacora', 'economics-game', 'gym-coach', 'heladero-loco', 'laboratorio-mellis', 'padel-score', 'cami-a-lluc', 'school-menu']);
-  assert.deepEqual(all['cami-a-lluc'], JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound, 'Petja\'s row is his app.json sound');
+  assert.deepEqual(all['cami-a-lluc'], JSON.parse(readFileSync(join(root, 'app.json'), 'utf8')).sound, 'Llum\'s row is her app.json sound');
   for (const [app, s] of Object.entries(all)) {
     assert.deepEqual(Sound.check(s), [], app);
     const len = Sound.parse(s.jingle).length;
@@ -320,8 +325,8 @@ test('share: wrap never cuts text: words move to the next line, a word longer th
 });
 test('share: the layout fits everything in every size, long text shrinks the mascot first and then the type', () => {
   const measure = (s, size, w) => fakeMeasure(s, size) * (w >= 800 ? 1.08 : 1);
-  const short = { title: 'My lab with Petja', value: '7/10', label: 'discoveries', lines: ['💧 Steam', '🌋 Lava'], mascot: true, name: 'Camí a Lluc', url: 'grojasv.github.io/cami-a-lluc' };
-  const long = { ...short, title: 'A very long headline that goes on and on about the wonderful afternoon in the lab with Petja and friends', value: '123456789012345678', lines: Array(4).fill('A rather long line of text that has to wrap at least once or twice on a card') };
+  const short = { title: 'My lab with Llum', value: '7/10', label: 'discoveries', lines: ['💧 Steam', '🌋 Lava'], mascot: true, name: 'Camí a Lluc', url: 'grojasv.github.io/cami-a-lluc' };
+  const long = { ...short, title: 'A very long headline that goes on and on about the wonderful afternoon in the lab with Llum and friends', value: '123456789012345678', lines: Array(4).fill('A rather long line of text that has to wrap at least once or twice on a card') };
   for (const [W, H] of Object.values(Share.SIZES)) {
     for (const spec of [short, long]) {
       const L = Share.layout(measure, spec, W, H);
@@ -505,7 +510,7 @@ test('route: progress gives the stop, the next, the km to it and the drawing pos
   const far = Route.progress(route, W(['2027-07-01', 50]));
   assert.equal(far.next, null);
   assert.equal(far.toNext, 0);
-  assert.equal(far.fraction, 35 / 45, 'training never draws Petja past Caimari');
+  assert.equal(far.fraction, 35 / 45, 'training never draws Llum past Caimari');
 });
 test('route: weekStart is the Monday, across months and the year boundary', () => {
   assert.equal(Route.weekStart('2026-12-07'), '2026-12-07', 'a Monday');

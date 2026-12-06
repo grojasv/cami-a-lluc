@@ -4,9 +4,9 @@ All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepacha
 
 ## [0.1.0] - 2026-12-05
 ### Added
-- Home: the countdown to the night walk, the route from Palma to Lluc as a night profile with Petja on it, the town reached,
+- Home: the countdown to the night walk, the route from Palma to Lluc as a night profile with Llum on it, the town reached,
   the next one with its target Saturday, and the week bar with the streak.
-- Logging a walk: the km of each walk, today or a past day, with a result where Petja walks the stretch and says what changed.
+- Logging a walk: the km of each walk, today or a past day, with a result where Llum walks the stretch and says what changed.
   Short walks count for the week.
 - Stamps: every town reached inks a stamp in the Pasagüell, the only reward.
 - Share cards after every walk and at every town, with the app's address and no names.
@@ -15,6 +15,6 @@ All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepacha
   from the Plaça Güell to Lluc, with an undo for a mis-tap, km walked and left, a card per stop, and at Lluc the sunrise, the medal
   and a card with the total time. After the night Home keeps the medal and the time taken.
 - The result after a walk can be skipped with a tap.
-- Petja, a cheeky walking boot, with lines for every moment in ES, CA and EN and a recorded Spanish voice.
+- Llum, a cheeky walking moon in little boots, with lines for every moment in ES, CA and EN and a recorded Spanish female voice.
 - Started from [rvlabs-skeleton](https://github.com/grojasv/rvlabs-skeleton): the shared shell, the intro, the service worker and the scripts.
 - Service worker cache `cami-a-lluc-0.1.0`.

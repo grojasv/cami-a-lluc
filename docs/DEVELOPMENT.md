@@ -10,7 +10,7 @@ The rules every RV Labs app follows are in [CONVENTIONS.md](https://github.com/g
 - `app.js`: the core as `window.App` (storage, data, router, mascot lines), the hub, What's new and the changelog page, on the kit.
 - `fx.js`: effects only (the intro, bursts, eyes that follow a tap). Nothing here changes data.
 - `sound.js`: effects (Web Audio) and the mascot's voice (Web Speech), one mute.
-- `mascot.js`: Petja as SVG, UMD, global `Mascot`.
+- `mascot.js`: Llum as SVG, UMD, global `Mascot`.
 - `lab.js`, `mix.js`, `data/mixes.json`: the example feature (the screen, its pure rules, its data).
 - `data/lines.json`: the mascot's lines. `data/news.json`: What's new for players.
 - `sw.js`, `manifest.webmanifest`, `icons/`: the installable app.

@@ -1,8 +1,8 @@
 # Camí a Lluc: project rules
 
 A small app that trains a group of friends, mostly beginners, for the *Des Güell a Lluc a peu* night walk (Palma to Lluc, 45 km):
-log a walk, see how far along the real route you have got, earn a stamp and a piece of gear in each town, share a card. No plan, no accounts, no advice.
-Petja, a chubby, cheeky walking boot with huge eyes and laces for arms, is the mascot, with voice and soft sounds. Plain HTML/CSS/JS, no build step, GitHub Pages under `/cami-a-lluc/`
+log a walk, see how far along the real route you have got, earn a stamp in each town (the stamps are the only reward: no gear), share a card. No plan, no accounts, no advice.
+Llum ("light"), a cheeky full moon in little coral walking boots who keeps you company through the night walk, is the mascot (she/her), with voice and soft sounds. Plain HTML/CSS/JS, no build step, GitHub Pages under `/cami-a-lluc/`
 (relative paths only). The plan, decisions and data formats are in `SPEC.md`; the shared rules are in the [RV Labs conventions](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md).
 The shared parts are the RV Labs kit in `kit/` (`docs/KIT.md`): the skeleton is where the kit is written; apps get copies through `scripts/sync.mjs`.
 
@@ -12,13 +12,13 @@ The shared parts are the RV Labs kit in `kit/` (`docs/KIT.md`): the skeleton is 
 - `app.js`: the core as `window.App` (storage, data, router, mascot lines, the hub) on the kit (languages, footer, install, What's new, updates). **`VERSION` here must match `CHANGELOG.md` and `CACHE` in `sw.js`.**
 - `kit/`: the shared kit (`docs/KIT.md`). A kit change: edit, `node kit/tools/check.mjs --write`, bump `kit/VERSION` and `Kit.VERSION` for a release, test, then sync it to the apps.
 - Feature screens register themselves on `App` (`App.routes`, `App.acts`, `App.tabs`, `App.homeCards`, `App.need`): `walk.js` (the screens: home with the route, the log sheet and its result, the Pasagüell, march mode).
-- Pure rules are UMD files with no DOM, tested in `scripts/test.mjs`: `route.js` (longest walk, towns reached, gear, weeks and streak, target dates, mood, phase).
+- Pure rules are UMD files with no DOM, tested in `scripts/test.mjs`: `route.js` (longest walk, towns reached, stamps, weeks and streak, target dates, mood, phase).
 - `fx.js`: effects only (intro, bursts, eyes). Never changes data; everything is skipped with `prefers-reduced-motion`. `?intro` forces the intro.
-- `mascot.js`: Petja as SVG (`Mascot.svg(pose)`, `Mascot.head(pose)`), UMD so the scripts reuse it.
-- `sound.js`: `Sound.play(name)` (the kit's palette, `kit/sound.js`: Petja's jingle from `app.json` `sound`, success, error, win, notice, pop; moments only,
+- `mascot.js`: Llum as SVG (`Mascot.svg(pose)`, `Mascot.head(pose)`), UMD so the scripts reuse it.
+- `sound.js`: `Sound.play(name)` (the kit's palette, `kit/sound.js`: Llum's jingle from `app.json` `sound`, success, error, win, notice, pop; moments only,
   never ordinary taps) and `Sound.speak(text, lang)` (a line waits for a jingle). One mute for sound, voice and vibration. The voice is `kit/speech.js`: recorded clips in `speech/`
   (`npm run speech` after changing a line), the phone's voice for the rest. See `docs/SPEECH.md`.
-- `data/lines.json` (Petja's lines), `data/news.json`, `data/route.json` (the stops, their km, altitude, target Saturdays, gear and weekly goals, the march date): all the content. Formats in `SPEC.md`.
+- `data/lines.json` (Llum's lines), `data/news.json`, `data/route.json` (the stops, their km, altitude, target Saturdays and weekly goals, the march date): all the content. Formats in `SPEC.md`.
 - `raw/`: private source material, if any. **Gitignored. Never commit or publish it.**
 
 ## Content rules

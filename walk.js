@@ -1,6 +1,6 @@
-// Camí a Lluc: the screens. Home (the route at night with Petja on it, where you are, the week, the big button), the log sheet,
-// the result (Petja walks the stretch, stamps thump onto the page), the share cards, the Pasagüell and march mode.
-// Every rule is in route.js (Route); this file only draws and stores. Petja's lines come from data/lines.json through App.say.
+// Camí a Lluc: the screens. Home (the route at night with Llum on it, where you are, the week, the big button), the log sheet,
+// the result (Llum walks the stretch, stamps thump onto the page), the share cards, the Pasagüell and march mode.
+// Every rule is in route.js (Route); this file only draws and stores. Llum's lines come from data/lines.json through App.say.
 // "Today" is read through today() only: ?today=YYYY-MM-DD fixes it, on localhost only (the browser test uses it).
 // March mode (the night itself) replaces home while Route.phase is 'march', or with ?march. App.walk exposes the pieces for tests.
 (() => {
@@ -15,7 +15,7 @@
     daysLeft1: { es: 'Falta 1 día', ca: 'Falta 1 dia', en: '1 day to go' },
     marchToday: { es: '¡La marcha es hoy!', ca: 'La marxa és avui!', en: 'The walk is today!' },
     afterMarch: { es: '¡Hasta la próxima marcha!', ca: 'Fins a la propera marxa!', en: 'See you at the next walk!' },
-    routeAria: { es: 'La ruta de Palma a Lluc. Petja está en {town}.', ca: 'La ruta de Palma a Lluc. En Petja és a {town}.', en: 'The route from Palma to Lluc. Petja is at {town}.' },
+    routeAria: { es: 'La ruta de Palma a Lluc. Llum está en {town}.', ca: 'La ruta de Palma a Lluc. Na Llum és a {town}.', en: 'The route from Palma to Lluc. Llum is at {town}.' },
     atPalma: { es: 'Estás en Palma, en la Plaça Güell', ca: 'Ets a Palma, a la Plaça Güell', en: 'You are in Palma, at Plaça Güell' },
     reachedTown: { es: 'Has llegado a {town}', ca: 'Has arribat a {town}', en: 'You have reached {town}' },
     firstTown: { es: 'Primer pueblo: {next}. Llegas con una caminata de {km} km.', ca: 'Primer poble: {next}. Hi arribes amb una caminada de {km} km.', en: 'First town: {next}. A {km} km walk gets you there.' },
@@ -57,14 +57,14 @@
     // share cards
     shWalkTitle: { es: 'Entrenando para ir a Lluc', ca: 'Entrenant per anar a Lluc', en: 'Training for Lluc' },
     shToday: { es: 'hoy', ca: 'avui', en: 'today' },
-    shWhere: { es: 'Petja ya está en {town}. Siguiente: {next}.', ca: 'En Petja ja és a {town}. Següent: {next}.', en: 'Petja is at {town} now. Next: {next}.' },
-    shStart: { es: 'Petja sale de Palma. Primer pueblo: {next}.', ca: 'En Petja surt de Palma. Primer poble: {next}.', en: 'Petja sets off from Palma. First town: {next}.' },
-    shLast: { es: 'Petja ya está en {town}. Solo queda la noche de verdad.', ca: 'En Petja ja és a {town}. Només queda la nit de veritat.', en: 'Petja is at {town}. Only the real night is left.' },
+    shWhere: { es: 'Llum ya está en {town}. Siguiente: {next}.', ca: 'Na Llum ja és a {town}. Següent: {next}.', en: 'Llum is at {town} now. Next: {next}.' },
+    shStart: { es: 'Llum sale de Palma. Primer pueblo: {next}.', ca: 'Na Llum surt de Palma. Primer poble: {next}.', en: 'Llum sets off from Palma. First town: {next}.' },
+    shLast: { es: 'Llum ya está en {town}. Solo queda la noche de verdad.', ca: 'Na Llum ja és a {town}. Només queda la nit de veritat.', en: 'Llum is at {town}. Only the real night is left.' },
     shDays: { es: 'Faltan {n} días para la marcha.', ca: 'Falten {n} dies per a la marxa.', en: '{n} days until the walk.' },
     shDays1: { es: 'Falta 1 día para la marcha.', ca: 'Falta 1 dia per a la marxa.', en: '1 day until the walk.' },
     shDare: { es: '¿Y tú, hasta dónde llegas?', ca: 'I tu, fins on arribes?', en: 'How far can you go?' },
     shTownTitle: { es: 'He llegado a {town}', ca: 'He arribat a {town}', en: 'I made it to {town}' },
-    shJoin: { es: 'Entrena tú también con Petja: {url}', ca: 'Entrena tu també amb en Petja: {url}', en: 'Train with Petja too: {url}' },
+    shJoin: { es: 'Entrena tú también con Llum: {url}', ca: 'Entrena tu també amb na Llum: {url}', en: 'Train with Llum too: {url}' },
     // the Pasagüell
     passHint: { es: 'Tu pasaporte del camino: un sello por pueblo.', ca: 'El teu passaport del camí: un segell per poble.', en: 'Your route passport: one stamp per town.' },
     stampsTitle: { es: 'Sellos', ca: 'Segells', en: 'Stamps' },
@@ -88,8 +88,8 @@
     bkWalks: { es: '{n} caminatas, {km} km en total', ca: '{n} caminades, {km} km en total', en: '{n} walks, {km} km in all' },
     bkWalk1: { es: '1 caminata, {km} km', ca: '1 caminada, {km} km', en: '1 walk, {km} km' },
     bkNone: { es: 'Ninguna caminata todavía', ca: 'Cap caminada encara', en: 'No walks yet' },
-    bkTown: { es: 'Petja ha llegado a {town}', ca: 'En Petja ha arribat a {town}', en: 'Petja has reached {town}' },
-    bkPalma: { es: 'Petja aún está en Palma', ca: 'En Petja encara és a Palma', en: 'Petja is still in Palma' },
+    bkTown: { es: 'Llum ha llegado a {town}', ca: 'Na Llum ha arribat a {town}', en: 'Llum has reached {town}' },
+    bkPalma: { es: 'Llum aún está en Palma', ca: 'Na Llum encara és a Palma', en: 'Llum is still in Palma' },
     skip: { es: 'Saltar', ca: 'Salta', en: 'Skip' },
     shFromPalma: { es: 'desde Palma', ca: 'des de Palma', en: 'from Palma' },
     // march mode: the night itself
@@ -154,7 +154,7 @@
   const FORCE_MARCH = params.has('march'); // ?march: march mode on any day and any host (to try it before the night)
   const walks = () => { const w = store.get('walks', []); return Array.isArray(w) ? w : []; };
   const marchLog = () => store.get('marchLog', {}) || {};
-  if (!store.get('since')) store.set('since', today()); // the first open: Petja gets sleepy a week after it with no walk
+  if (!store.get('since')) store.set('since', today()); // the first open: Llum gets sleepy a week after it with no walk
 
   // ---------- words and numbers ----------
   const fmtKm = (x) => new Intl.NumberFormat(Kit.locale(App.lang), { maximumFractionDigits: 1 }).format(x);
@@ -176,7 +176,7 @@
     return s;
   }
 
-  // ---------- Petja's lines: a pool that is missing (data/lines.json still being written) falls back, never throws ----------
+  // ---------- Llum's lines: a pool that is missing (data/lines.json still being written) falls back, never throws ----------
   const has = (p) => { const x = data.lines?.[p]; return !!(x && ((x[App.lang] && x[App.lang].length) || (x.es && x.es.length))); };
   const firstPool = (names) => [].concat(names).find(has) || null;
   const lineFor = (names, vars) => { const p = firstPool(names); return p ? line(p, vars) : t('hello'); };
@@ -188,7 +188,7 @@
     const walkedToday = w.some((x) => x.d === day);
     return { m, pose: m === 'fresh' && !walkedToday ? 'idle' : POSE[m] };
   }
-  // What Petja says when tapped: how near the next town is, the night walk, the streak, or the mood.
+  // What Llum says when tapped: how near the next town is, the night walk, the streak, or the mood.
   function moment() {
     const r = R(), w = walks(), p = Route.progress(r, w), { m, pose } = mood(), roll = Math.random();
     const h = now().getHours(), dark = h >= 20 || h < 6;
@@ -200,7 +200,7 @@
   }
   acts.mascot = (el) => {
     el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
-    play('jingle'); // Petja's own jingle; the line waits for it
+    play('jingle'); // Llum's own jingle; the line waits for it
     if (mode() !== 'training') { talk(marchLog().lluc ? ['lluc', 'march'] : ['march'], null, { pose: 'cheer' }); return; } // the night: lines for the night
     const { names, vars, pose } = moment();
     talk(names, vars, { pose });
@@ -231,13 +231,11 @@
     return pts.map((q, i) => `${i ? 'L' : 'M'}${r2(q.x)} ${r2(q.y)}`).join(' ');
   }
   const lastTraining = () => { const tr = Route.training(R()); return tr[tr.length - 1].km; };
-  const standAt = (w) => Math.min(Route.longest(w), lastTraining()); // where Petja stands: training never goes past Caimari
+  const standAt = (w) => Math.min(Route.longest(w), lastTraining()); // where Llum stands: training never goes past Caimari
   // A few stars in fixed places (the same every time), the brightest ones twinkle.
   const STARS = [[8, 10, 2], [17, 24, 1], [26, 8, 1.5], [35, 18, 1], [44, 6, 2], [52, 27, 1], [63, 14, 1.5], [71, 5, 1], [79, 20, 2], [88, 9, 1], [94, 26, 1.5],
     [12, 38, 1], [31, 34, 1], [48, 40, 1.5], [58, 36, 1], [22, 48, 1], [40, 52, 1], [67, 44, 1]];
-  // The moon keeps out of Petja's way.
-  const moonAt = (x) => (x < 50 ? 'left:68%;top:8%' : x < 66 ? 'left:24%;top:34%' : 'left:46%;top:8%');
-  // Petja on the chart: a tap makes it talk (home), or a plain drawing that walks (the result).
+  // Llum on the chart: a tap makes her talk (home), or a plain drawing that walks (the result).
   function walker({ k, pose, tap }) {
     const p = at(k), svg = window.Mascot ? Mascot.svg(pose) : '';
     const style = `--x:${r2(p.x)}%;--y:${r2(p.y)}%`;
@@ -245,8 +243,8 @@
       ? `<button type="button" class="mascot walker" id="heroMascot" data-act="mascot" aria-label="${esc(t('mascotLabel'))}" style="${style}">${svg}</button>`
       : `<div class="mascot walker" id="walker" style="${style}">${svg}</div>`;
   }
-  // The route card: the night sky, the profile (the stretch reached in yellow, Lluc in sunrise orange), the stops, a few labels,
-  // and Petja standing on the line at k km. march: { last, next } (Route.marchState) draws the night instead: every stop is real,
+  // The route card: the night sky (with no moon of its own: Llum is the moon), the profile (the stretch reached in yellow, Lluc in sunrise orange), the stops, a few labels,
+  // and Llum standing on the line at k km. march: { last, next } (Route.marchState) draws the night instead: every stop is real,
   // the yellow stretch is what has been walked tonight, and sunrise: true paints the dawn over Lluc.
   function routeCard({ k, pose = 'idle', tap = true, pill = '', march = null, sunrise = false }) {
     const r = R(), tr = Route.training(r), end = r.stops[r.stops.length - 1], lastT = lastTraining();
@@ -270,7 +268,7 @@
     ].join('');
     const lq = at(end.km);
     return `<div class="route-card${march ? ' march' : ''}${sunrise ? ' sunrise' : ''}" data-end="${stopAt}">
-      <div class="sky" aria-hidden="true">${STARS.map(([x, y, s], i) => `<i class="star${i % 4 ? '' : ' tw'}" style="left:${x}%;top:${y}%;--s:${s}px;--d:${(i % 5) * 0.7}s"></i>`).join('')}<i class="moon" style="${moonAt(at(k).x)}"></i><i class="dawn"></i>${sunrise ? '<i class="sun"></i>' : ''}</div>
+      <div class="sky" aria-hidden="true">${STARS.map(([x, y, s], i) => `<i class="star${i % 4 ? '' : ' tw'}" style="left:${x}%;top:${y}%;--s:${s}px;--d:${(i % 5) * 0.7}s"></i>`).join('')}<i class="dawn"></i>${sunrise ? '<i class="sun"></i>' : ''}</div>
       <div class="chart" role="img" aria-label="${esc(t('routeAria', { town: townOf(at0) }))}">
         ${pill ? `<span class="count-pill">${sunrise ? '🌅' : '🌙'} ${esc(pill)}</span>` : ''}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -288,7 +286,7 @@
       <div class="route-labels" aria-hidden="true">${labels}</div>
     </div>`;
   }
-  // Moves Petja (and the end of the yellow stretch) to k km.
+  // Moves Llum (and the end of the yellow stretch) to k km.
   function place(card, k) {
     const w = card.querySelector('.walker'), p = at(k), d = card.querySelector('#donePath'), todo = card.querySelector('.todo');
     if (w) { w.style.setProperty('--x', `${r2(p.x)}%`); w.style.setProperty('--y', `${r2(p.y)}%`); }
@@ -488,7 +486,7 @@
   acts.skip = () => showing?.skip();
   view.addEventListener('click', (e) => { if (showing && !e.target.closest('a, button, input, [data-act]')) showing.skip(); });
   const skipBtn = () => `<button type="button" class="skip-btn" id="skipBtn" data-act="skip">${esc(t('skip'))} <span aria-hidden="true">⏭</span></button>`;
-  // Petja walks from k0 to k1 km on the card with small steps (none with reduced motion or once skipped).
+  // Llum walks from k0 to k1 km on the card with small steps (none with reduced motion or once skipped).
   async function walkAlong(card, k0, k1, st, alive) {
     if (k1 <= k0 || st.quiet()) return;
     await st.sleep(350);
@@ -541,7 +539,7 @@
   }
   routes.done = { tab: 'home', render() { if (!last) { location.replace('#/'); return; } renderDone(); } };
 
-  // Petja walks from k0 to k1 with small steps, arrives, the two lines show, then each new town's stamp thumps onto the page.
+  // Llum walks from k0 to k1 with small steps, arrives, the two lines show, then each new town's stamp thumps onto the page.
   async function celebrate(L, { anim, k0, k1 }) {
     App.busy(true, 'walk'); // an update waits until the celebration is over
     const st = stage(), sleep = st.sleep;
@@ -577,7 +575,7 @@
   }
 
   // ---------- share cards (kit/share.js) ----------
-  // The picture on the card: stars, the route's line with the stretch reached, Petja on it, and a stamp for a town.
+  // The picture on the card: stars (no other moon: Llum is the moon), the route's line with the stretch reached, Llum on it, and a stamp for a town.
   function scene({ k, pose = 'cheer', stamp = null, sunrise = false }) {
     // A framed night picture (the card itself is drawn by the kit): the route bleeds off both sides of the frame.
     const S = 260, sx = (x) => -6 + (x / 100) * 272, sy = (y) => 78 + y * 1.72;
@@ -586,7 +584,7 @@
     const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r2(x)} ${r2(y)}`).join(' ');
     const done = path(0, k).replace(/([ML])([\d.]+) ([\d.]+)/g, (_, c, x, y) => `${c}${r2(sx(+x))} ${r2(sy(+y))}`);
     const pw = stamp ? 128 : 144, cx = Math.max(pw / 2 + 2, Math.min(S - pw / 2 - 2, sx(at(k).x))), foot = yOn(cx);
-    const petja = (window.Mascot ? Mascot.svg(pose) : '').replace('<svg ', `<svg x="${r2(cx - pw / 2)}" y="${r2(foot - pw * 1.03)}" width="${pw}" height="${r2(pw * 1.1)}" `);
+    const llum = (window.Mascot ? Mascot.svg(pose) : '').replace('<svg ', `<svg x="${r2(cx - pw / 2)}" y="${r2(foot - pw * 1.03)}" width="${pw}" height="${r2(pw * 1.1)}" `);
     const end = pts[pts.length - 1];
     const st = stamp ? `<g transform="translate(${cx > S / 2 ? 10 : S - 106} 10) rotate(-12 48 48)">${stampSvg(stamp.stop, { state: 'on', day: stamp.day, sub: stamp.sub, size: 96 }).replace('<svg ', '<svg x="0" y="0" ')}</g>` : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" class="mascot-svg pose-${pose}">
@@ -598,23 +596,22 @@
         <filter id="cardHalo" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="1.1" flood-color="#c8d6ff"/></filter></defs>
       <g clip-path="url(#cardFrame)">
         <rect width="${S}" height="${S}" fill="url(#cardSky)"/>
-        <circle cx="${r2(end[0])}" cy="${r2(end[1] + 30)}" r="${sunrise ? 200 : 120}" fill="url(#cardDawn)"/>${sunrise ? `<circle cx="${r2(end[0] - 40)}" cy="${r2(end[1] - 6)}" r="26" fill="#ffd27a" opacity="0.95"/>` : ''}
+        <circle cx="${r2(end[0])}" cy="${r2(end[1] + 30)}" r="${sunrise ? 200 : 120}" fill="url(#cardDawn)"/>${sunrise ? `<circle cx="${r2(cx - 100)}" cy="${r2(end[1] + 46)}" r="58" fill="url(#cardLamp)"/><circle cx="${r2(cx - 100)}" cy="${r2(end[1] + 46)}" r="24" fill="#ffd27a"/>` : ''}
         ${STARS.map(([x, y, s]) => `<circle cx="${r2(x * 2.6)}" cy="${r2(y * 2)}" r="${s * 0.8}" fill="#fff" opacity="${sunrise ? 0.35 : 0.85}"/>`).join('')}
-        ${stamp || sunrise ? '' : `<path d="M${cx > S / 2 ? 46 : S - 56} 28 a11 11 0 1 0 9 17 a9 9 0 1 1 -9 -17 z" fill="#ffe9a8"/>`}
         <path d="${d} L${S + 10} ${S} L-10 ${S} Z" fill="url(#cardHill)"/>
         <path d="${d}" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="${done}" fill="none" stroke="#ffd75e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="${r2(Math.min(end[0], S - 14))}" cy="${r2(end[1])}" r="7" fill="#ff9a4d" stroke="#fff" stroke-width="2"/>
         <ellipse cx="${r2(cx)}" cy="${r2(foot)}" rx="${pw * 0.45}" ry="16" fill="url(#cardLamp)"/>
-        <g filter="url(#cardHalo)">${petja}</g>${st}
+        <g filter="url(#cardHalo)">${llum}</g>${st}
       </g>
       <rect x="1.5" y="1.5" width="${S - 3}" height="${S - 3}" rx="29" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3"/></svg>`;
   }
   // The card is always night blue. The kit is asked for its light drawing with night colours, because its dark one puts a light halo
-  // around the whole picture (made for a bare mascot): the picture here is framed and gives Petja its own halo.
+  // around the whole picture (made for a bare mascot): the picture here is framed and gives Llum her own halo.
   const CARD = { bg: '#0b1437', ink: '#f3f5ff', accent: '#ffd75e', muted: '#a9b2e0', band: '#16215a', bandInk: '#ffd75e', glow: '#3d55c9' };
   const days = () => { const n = Route.daysLeft(R(), today()); return n === 1 ? t('shDays1') : t('shDays', { n }); };
-  // A card for a walk, or for a town reached (stop given). No name on it: the walk, where Petja is, the days left, a dare.
+  // A card for a walk, or for a town reached (stop given). No name on it: the walk, where Llum is, the days left, a dare.
   async function shareCard({ walk, stop } = {}) {
     const r = R(), w = walks(), p = Route.progress(r, w);
     const app = await Kit.app().catch(() => ({}));
@@ -739,7 +736,7 @@
         : `<p class="lluc-time"><b>${esc(nightTime(log))}</b> <span>${esc(t('llucFrom'))}</span></p>`}
       <button type="button" class="btn go-btn" id="llucShare" data-act="marchShare" data-id="lluc"><span aria-hidden="true">📤</span> ${esc(t('share'))}</button>
     </section>`;
-  // from: the state before a stamp ({ k, ms, text }) while Petja walks to the new stop.
+  // from: the state before a stamp ({ k, ms, text }) while Llum walks to the new stop.
   function renderMarch({ from = null } = {}) {
     const r = R(), log = marchLog(), ms = Route.marchState(r, log), k = ms.last ? ms.last.km : 0, fin = ms.done;
     const kk = from ? from.k : k, ms0 = from ? from.ms : ms;
@@ -790,11 +787,11 @@
     undoTimer = setTimeout(() => { undo = null; $('undoBtn')?.remove(); }, UNDO_MS);
     marchShow(s, ms0, before);
   };
-  // Petja walks the stretch, arrives and says a line; at Lluc the sunrise, the medal and the final card.
+  // Llum walks the stretch, arrives and says a line; at Lluc the sunrise, the medal and the final card.
   async function marchShow(s, ms0, before) {
     const r = R(), st = stage(), k0 = ms0.last ? ms0.last.km : 0;
     marching = st; showing = st;
-    App.busy(true, 'march'); // an update waits until Petja has arrived
+    App.busy(true, 'march'); // an update waits until Llum has arrived
     let w = null;
     const alive = () => !!w && w.isConnected;
     try {
