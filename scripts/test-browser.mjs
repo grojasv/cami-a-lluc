@@ -985,6 +985,7 @@ await test('secrets: five quick taps make Llum do something silly and say a secr
 await test('secrets: a long press on the version starts the party; never while busy', {}, async (page) => {
   await hub(page);
   await page.evaluate(() => App.busy(true));
+  await page.locator('.kit-ver-name').evaluate((e) => e.scrollIntoView({ block: 'center' })); // clear of the bottom nav, whatever home holds
   const v = await page.locator('.kit-ver-name').boundingBox();
   await page.mouse.move(v.x + 5, v.y + 5); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up();
   assert.equal(await page.locator('.kit-party').count(), 0, 'no party while busy');
