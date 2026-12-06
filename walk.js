@@ -139,7 +139,21 @@
     durMin: { es: '{m} min', ca: '{m} min', en: '{m} min' },
     keepTitle: { es: '¡Llegaste a Lluc!', ca: 'Vas arribar a Lluc!', en: 'You made it to Lluc!' },
     keepsake: { es: 'El {date} fuiste a pie de Palma a Lluc en {time}.', ca: 'El {date} vas anar a peu de Palma a Lluc en {time}.', en: 'On {date} you walked from Palma to Lluc in {time}.' },
-    keepPartial: { es: 'La noche de la marcha llegaste hasta {town}: {km} km. ¡Qué noche!', ca: 'La nit de la marxa vas arribar fins a {town}: {km} km. Quina nit!', en: 'On the night of the walk you got to {town}: {km} km. What a night!' },
+    // a friend's challenge (?reto=<town>): a faint Llum waits at that town until a walk gets there
+    retoWaits: { es: 'Alguien te espera en {town}', ca: 'Algú t’espera a {town}', en: 'Someone is waiting for you in {town}' },
+    doneCaught: { es: '¡Has alcanzado a quien te esperaba en {town}!', ca: 'Has atrapat qui t’esperava a {town}!', en: 'You caught up with the friend waiting in {town}!' },
+    shCaughtTitle: { es: '¡Te he alcanzado en {town}!', ca: 'T’he atrapat a {town}!', en: 'I caught up with you in {town}!' },
+    // a group walk: an invitation card, and a tick in the log sheet
+    proposeBtn: { es: 'Proponer caminata', ca: 'Proposa una caminada', en: 'Suggest a group walk' },
+    invTitle: { es: '¿Vamos juntos a {town}?', ca: 'Anam plegats a {town}?', en: 'Shall we walk to {town} together?' },
+    invTitleLast: { es: '¿Caminamos juntos?', ca: 'Caminam plegats?', en: 'Shall we walk together?' },
+    invText: { es: '{date}: ¿vamos juntos a {town}? {km} km', ca: '{date}: anam plegats a {town}? {km} km', en: '{date}: shall we walk to {town} together? {km} km' },
+    invTextLast: { es: '{date}: ¿caminamos juntos {km} km?', ca: '{date}: caminam plegats {km} km?', en: '{date}: shall we walk {km} km together?' },
+    invPace: { es: 'Cada uno a su ritmo, todos juntos.', ca: 'Cadascú al seu ritme, tots plegats.', en: 'Everyone at their own pace, all together.' },
+    groupTick: { es: 'En grupo', ca: 'En grup', en: 'With the group' },
+    groupWalk: { es: 'en grupo', ca: 'en grup', en: 'with the group' },
+    shWalkTitleG: { es: 'Entrenando juntos para ir a Lluc', ca: 'Entrenant plegats per anar a Lluc', en: 'Training together for Lluc' },
+    keepPartial: { es:'La noche de la marcha llegaste hasta {town}: {km} km. ¡Qué noche!', ca: 'La nit de la marxa vas arribar fins a {town}: {km} km. Quina nit!', en: 'On the night of the walk you got to {town}: {km} km. What a night!' },
   });
 
   // ---------- data, storage, today ----------
@@ -175,6 +189,30 @@
   const setMarchLog = (log) => { if (rehearsing()) rehearsalLog = log; else store.set('marchLog', log); };
   const marchState = (log) => Route.marchState(R(), log, rehearsing());
   if (!store.get('since')) store.set('since', today()); // the first open: Llum gets sleepy a week after it with no walk
+
+  // ---------- a friend's challenge: ?reto=<town> ----------
+  // Every training card's link carries the sender's town. Opening it keeps the challenge (`reto`: one town, the furthest still
+  // ahead of you) and takes the parameter off the address at once, so a reload, the installed app or a link shared on from
+  // here never carries it by accident. It is weighed once the route has loaded (the first render), against your own walks.
+  let retoIn = params.get('reto');
+  if (retoIn !== null) {
+    const q = new URLSearchParams(location.search);
+    q.delete('reto');
+    history.replaceState(history.state, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
+  }
+  function absorbReto() {
+    if (retoIn === null || !R() || R().stops.length < 3) return; // the route not loaded yet
+    const keep = Route.keepChallenge(R(), store.get('reto', null), retoIn, walks());
+    retoIn = null;
+    if (keep) store.set('reto', keep); else store.del('reto');
+  }
+  // The challenge to show: a town still ahead of you, or null.
+  const activeReto = () => { const id = store.get('reto', null); return id && !Route.caught(R(), id, walks()) ? Route.challengeStop(R(), id) : null; };
+  // The app's link with your own town as a challenge (nothing while you are in Palma).
+  const retoLink = (url, w = walks()) => {
+    const id = Route.challengeOf(R(), w);
+    try { const u = new URL(url); if (id) u.searchParams.set('reto', id); return u.href; } catch (e) { return url; }
+  };
 
   // ---------- words and numbers ----------
   const fmtKm = (x) => new Intl.NumberFormat(Kit.locale(App.lang), { maximumFractionDigits: 1 }).format(x);
@@ -273,7 +311,8 @@
   // The route card: the night sky (with no moon of its own: Llum is the moon), the profile (the stretch reached in yellow, Lluc in sunrise orange), the stops, a few labels,
   // and Llum standing on the line at k km. march: { last, next } (Route.marchState) draws the night instead: every stop is real,
   // the yellow stretch is what has been walked tonight, and sunrise: true paints the dawn over Lluc.
-  function routeCard({ k, pose = 'idle', tap = true, pill = '', sub = '', march = null, sunrise = false, to = null }) {
+  // ghost: a stop where a faint second Llum waits (a friend's challenge): drawn under Llum, never tappable, eyes still.
+  function routeCard({ k, pose = 'idle', tap = true, pill = '', sub = '', march = null, sunrise = false, to = null, ghost = null }) {
     const r = R(), tr = Route.training(r), end = r.stops[r.stops.length - 1], lastT = lastTraining();
     const at0 = march ? march.last || r.stops[0] : Route.reached(r, k);
     const nx = march ? march.next : tr[tr.indexOf(at0) + 1] || null;
@@ -308,10 +347,12 @@
         </svg>
         ${dots}
         <span class="rl lluc-l" style="left:${r2(lq.x)}%;top:${r2(lq.y)}%">${esc(label(end))}</span>
+        ${ghost && window.Mascot ? `<div class="ghost-llum" aria-hidden="true" style="--x:${r2(at(ghost.km).x)}%;--y:${r2(at(ghost.km).y)}%">${Mascot.svg('idle')}</div>` : ''}
         ${walker({ k, pose, tap })}${to != null && to > k ? ahead([k, to]) : ''}
       </div>
       <div class="route-labels" aria-hidden="true">${labels}</div>
       ${sub ? `<p class="event-line" aria-hidden="true">${esc(sub)}</p>` : ''}
+      ${ghost ? `<p class="reto-line" id="retoLine"><span class="reto-ic" aria-hidden="true">${window.Mascot ? Mascot.head('idle') : ''}</span><span>${rich('retoWaits', { town: B(ghost.name) })}</span></p>` : ''}
     </div>`;
   }
   // Moves Llum (and the end of the yellow stretch) to k km.
@@ -358,6 +399,13 @@
     const n = Route.daysLeft(r, today());
     return n === 0 ? t('marchToday') : n === 1 ? t('daysLeft1') : t('daysLeft', { n });
   }
+  // Two little coral boots side by side: a walk with the group (the Pasagüell's list, the propose button).
+  const BOOT = (x) => `<g transform="translate(${x} 0)"><path d="M2.2 1.6q0-.9.9-.9h5.6q.9 0 .9.9v5.5l1.4.4c2.6.8 4 2 4 3.6v1.2H2.2z" fill="#ff8a6b"/><rect x="1.6" y="12" width="13.8" height="2.8" rx="1.3" fill="#7a2e1d"/>
+    <path d="M8.6 3.7H5.6M8.6 6H5.6" stroke="#fff3e6" stroke-width="1.1" stroke-linecap="round"/></g>`;
+  const BOOTS = `<svg class="boots" viewBox="0 0 32 15" aria-hidden="true">${BOOT(0)}${BOOT(16)}</svg>`;
+  // The group walk to propose (Route.groupWalk), or null; the date in words with no comma: "Sábado 19 de diciembre".
+  const cap = (x) => x.charAt(0).toLocaleUpperCase(Kit.locale(App.lang)) + x.slice(1);
+  const satWords = (iso) => cap(`${fmtDay(iso, { weekday: 'long' })} ${fmtDay(iso, { day: 'numeric', month: 'long' })}`);
   function whereBlock(p) {
     const r = R(), at0 = p.stop, nx = p.next;
     const title = at0.n === 0 ? esc(t('atPalma')) : rich('reachedTown', { town: B(at0.name) });
@@ -367,7 +415,10 @@
       const date = Route.targetDate(r, nx, today());
       sub = `${rich(at0.n === 0 ? 'firstTown' : 'nextTown', { next: B(nx.name), km: fmtKm(nx.km) })}${date ? ` <span class="kind">${esc(t('kindDate', { date: kindDate(date) }))}</span>` : ''}`;
     }
-    return `<section class="where card"><h2 class="where-title"><span class="where-ic" aria-hidden="true">🌙</span> <span>${title}</span></h2><p class="where-next">${sub}</p></section>`;
+    const group = Route.groupWalk(r, walks(), today());
+    // A quiet link at the end of the date's sentence: it takes a line of its own only when the sentence leaves no room.
+    const propose = group ? ` <button type="button" class="propose" id="proposeBtn" data-act="propose">${BOOTS}<span>${esc(t('proposeBtn'))}</span></button>` : '';
+    return `<section class="where card"><h2 class="where-title"><span class="where-ic" aria-hidden="true">🌙</span> <span>${title}</span></h2><p class="where-next">${sub}${propose}</p></section>`;
   }
   const WEEK_WORD = { zero: 'wkZero', started: 'wkStarted', half: 'wkHalf', almost: 'wkAlmost', won: 'wkWon' };
   const weekState = (wk) => WEEK_WORD[Route.weekWord(wk)];
@@ -394,14 +445,15 @@
     const md = mode();
     if (md === 'march') return renderMarch();
     if (md === 'finished') return renderFinished();
+    absorbReto();
     const r = R(), w = walks(), day = today(), p = Route.progress(r, w), { m, pose } = mood();
-    const k = standAt(w);
+    const k = standAt(w), reto = activeReto();
     const log = marchLog(), ms = marchState(log);
     const partial = Route.phase(r, now()) === 'after' && ms.last ? `<p class="keep-line card"><span aria-hidden="true">🌙</span> ${rich('keepPartial', { town: B(townOf(ms.last)), km: fmtKm(ms.last.km) })}</p>` : '';
     view.innerHTML = `
       <section class="hero home">
         <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(k).x)))}%">${esc(lineFor(w.length ? [m, 'hello'] : ['hello']))}</p>
-        ${routeCard({ k, pose, pill: countdown(), sub: Route.phase(r, now()) === 'training' && k <= EVENT_KM ? t('eventLine') : '' })}
+        ${routeCard({ k, pose, pill: countdown(), sub: Route.phase(r, now()) === 'training' && k <= EVENT_KM ? t('eventLine') : '', ghost: reto })}
       </section>
       ${partial}${whereBlock(p)}
       ${weekBlock(Route.week(r, w, day), Route.streak(r, w, day))}
@@ -442,6 +494,7 @@
           <button type="button" class="link day-other" id="otherDay" aria-expanded="false" aria-controls="dayPick">${esc(t('otherDay'))}</button>
           <label class="day-pick" id="dayPick" hidden><span>${esc(t('whichDay'))}</span><input type="date" id="dayIn" max="${day}" value="${day}"></label>
         </div>
+        <label class="group-tick"><input type="checkbox" id="groupIn"> ${BOOTS}<span>${esc(t('groupTick'))}</span></label>
         <button type="submit" class="btn go-btn" id="saveBtn">${esc(t('save'))}</button>
       </form>`,
     });
@@ -475,7 +528,7 @@
       const k = Route.parseKm(input.value.trim()), d = dayIn.value || day;
       if (k === null) { say('kmBad'); input.focus(); return; }
       if (!Route.isDay(d) || d > day) { say('dayBad'); dayIn.focus(); return; }
-      if (!save(k, d)) { say('kmBad'); return; }
+      if (!save(k, d, box.querySelector('#groupIn').checked)) { say('kmBad'); return; }
       saving = true;
       sheet.close();
       if (history.state && history.state.logSheet) history.replaceState(null, '', '#/done'); // the result takes the sheet's place in history
@@ -486,19 +539,24 @@
 
   // ---------- saving a walk ----------
   let last = null; // the walk just saved, for the result screen (kept while the app is open)
-  function save(km, d) {
+  function save(km, d, g = false) {
+    absorbReto();
     const r = R(), before = walks(), day = today();
-    const res = Route.add(before, { d, km }, day, store.get('walkId', 0));
+    const res = Route.add(before, { d, km, g }, day, store.get('walkId', 0));
     if (!res) return false;
+    // A friend's challenge reached (or passed) by this walk: celebrated once, then gone for good (deleting walks never brings it back).
+    const reto = store.get('reto', null);
+    const caught = reto && !Route.caught(r, reto, before) && Route.caught(r, reto, res.walks) ? Route.challengeStop(r, reto) : null;
+    if (reto && !Route.keepChallenge(r, reto, null, res.walks)) store.del('reto');
     store.set('walks', res.walks);
     store.set('walkId', res.id);
     store.set('stamps', Route.stamps(r, res.walks, store.get('stamps', {}) || {}));
     const walk = res.walks[res.walks.length - 1];
     const wb = Route.week(r, before, d), wa = Route.week(r, res.walks, d);
     last = { walk, before, after: res.walks, fresh: Route.fresh(r, before, res.walks), weekWon: wa.won && !wb.won, thisWeek: Route.weekStart(d) === Route.weekStart(day),
-      streak: Route.streak(r, res.walks, day), fill0: wb.fill, fill1: wa.fill, shown: false };
-    last.pools = last.fresh.length ? ['town', 'logged'] : last.weekWon ? ['weekWon', 'logged'] : km < Route.progress(r, res.walks).longest ? ['short', 'logged'] : ['logged'];
-    last.vars = last.fresh.length ? { name: last.fresh[last.fresh.length - 1].name } : null;
+      streak: Route.streak(r, res.walks, day), fill0: wb.fill, fill1: wa.fill, shown: false, caught };
+    last.pools = caught ? ['caught', 'town', 'logged'] : last.fresh.length ? ['town', 'logged'] : last.weekWon ? ['weekWon', 'logged'] : km < Route.progress(r, res.walks).longest ? ['short', 'logged'] : ['logged'];
+    last.vars = caught ? { name: caught.name } : last.fresh.length ? { name: last.fresh[last.fresh.length - 1].name } : null;
     // Llum's line is picked once (its pool and place in it) and said in the language on screen, so a language switch follows.
     const pool = firstPool(last.pools), list = pool && data.lines[pool];
     last.pick = pool ? { pool, i: Math.floor(Math.random() * ((list[App.lang] || list.es).length)) } : null;
@@ -590,6 +648,7 @@
         <li class="dl dl-week${anim ? ' pending' : ''}" id="dlWeek"><span class="dl-ic" aria-hidden="true">${L.weekWon ? '🔥' : '👟'}</span>
           <span class="dl-body"><span>${weekText(L)}</span><span class="bar dl-bar" role="img" aria-label="${esc(`${t('weekLabel')}: ${t(weekState({ fill: L.fill1, won: L.fill1 >= 1 }))}`)}"><i style="--from:${barFill(L.fill0)};--fill:${barFill(L.fill1)}"></i></span></span></li>
         <li class="dl dl-route${anim ? ' pending' : ''}" id="dlRoute"><span class="dl-ic" aria-hidden="true">🌙</span><span>${routeText(L)}</span></li>
+        ${L.caught ? `<li class="dl dl-caught${anim ? ' pending' : ''}" id="dlCaught"><span class="dl-ic" aria-hidden="true">${window.Mascot ? Mascot.head('cheer') : ''}</span><span>${rich('doneCaught', { town: B(L.caught.name) })}</span></li>` : ''}
       </ul>
       ${L.fresh.length ? `<div class="new-stamps n${Math.min(L.fresh.length, 3)}" id="newStamps">${L.fresh.map((s, i) => `<figure class="new-stamp${anim ? ' pending' : ' inked'}" data-i="${i}" role="img" aria-label="${esc(t('stampOn', { town: s.name, date: kindDate(L.walk.d) }))}">
         <div class="stamp-ink">${stampSvg(s, { state: 'on', day: L.walk.d })}</div></figure>`).join('')}</div>` : ''}
@@ -623,7 +682,11 @@
       $('bubble')?.classList.remove('on-way');
       $('bubble')?.style.setProperty('--tail', `${r2(Math.max(10, Math.min(90, at(k1).x)))}%`);
       show(resultLine(L)); // the arrival line, in the bubble and spoken
-      for (const id of ['dlWeek', 'dlRoute']) { $(id)?.classList.remove('pending'); await sleep(450); }
+      for (const id of ['dlWeek', 'dlRoute', 'dlCaught'].filter((x) => $(x))) {
+        $(id).classList.remove('pending');
+        if (id === 'dlCaught' && !st.quiet()) App.fx?.burst($(id).querySelector('.dl-ic'), { n: 10, colors: ['#ffd75e', '#6fe3c1', '#fff'] });
+        await sleep(450);
+      }
       for (const [i, s] of L.fresh.entries()) {
         await sleep(i ? 700 : 300);
         const el = view.querySelector(`.new-stamp[data-i="${i}"]`);
@@ -654,7 +717,7 @@
     const pw = stamp ? 128 : 144, cx = Math.max(pw / 2 + 2, Math.min(S - pw / 2 - 2, sx(at(k).x))), foot = yOn(cx);
     const llum = (window.Mascot ? Mascot.svg(pose) : '').replace('<svg ', `<svg x="${r2(cx - pw / 2)}" y="${r2(foot - pw * 1.03)}" width="${pw}" height="${r2(pw * 1.1)}" `);
     const end = pts[pts.length - 1];
-    const st = stamp ? `<g transform="translate(${cx > S / 2 ? 10 : S - 106} 10) rotate(-12 48 48)">${stampSvg(stamp.stop, { state: 'on', day: stamp.day, sub: stamp.sub, size: 96, card: true }).replace('<svg ', '<svg x="0" y="0" ')}</g>` : '';
+    const st = stamp ? `<g transform="translate(${cx > S / 2 ? 10 : S - 106} 10) rotate(-12 48 48)" color="#ffd75e">${stampSvg(stamp.stop, { state: stamp.state || 'on', day: stamp.day, sub: stamp.sub, size: 96, card: true }).replace('<svg ', '<svg x="0" y="0" ')}</g>` : '';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" class="mascot-svg pose-${pose}">
       <defs><linearGradient id="cardSky" x1="0" x2="0" y1="0" y2="1">${(sunrise ? ['#2a2a72', '#b0558f', '#ff9a4d'] : ['#060d29', '#16226a', '#2d2a66']).map((c, i) => `<stop offset="${[0, 0.7, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient>
         <radialGradient id="cardDawn"><stop offset="0" stop-color="#ff9a4d" stop-opacity="0.65"/><stop offset="1" stop-color="#ff9a4d" stop-opacity="0"/></radialGradient>
@@ -686,29 +749,48 @@
     return t('shOnDay', { day: fmtDay(d, ago < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'long' }) });
   }
   const days = () => { const n = Route.daysLeft(R(), today()); return n === 1 ? t('shDays1') : t('shDays', { n }); };
-  // A card for a walk, or for a town reached (stop given). No name on it: the walk, where Llum is, the days left, a dare.
-  async function shareCard({ walk, stop } = {}) {
+  // A card for a walk, for a town reached (stop given), or for a friend's challenge caught (caught: its town). No name on it: the
+  // walk, where Llum is, the days left, a dare. Its link carries your own town as a challenge (?reto=), for the friend who opens it.
+  async function shareCard({ walk, stop, caught } = {}) {
     const r = R(), w = walks(), p = Route.progress(r, w);
     const app = await Kit.app().catch(() => ({}));
-    const url = app.url || 'https://grojasv.github.io/cami-a-lluc/';
+    const url = retoLink(app.url || 'https://grojasv.github.io/cami-a-lluc/', w);
     let o;
-    if (stop) {
+    if (caught) {
+      o = { title: t('shCaughtTitle', { town: caught.name }), value: `${fmtKm(caught.km)} km`, label: t('shFromPalma'),
+        lines: [days(), t('shDare')],
+        mascot: scene({ k: standAt(w), stamp: { stop: caught, day: (store.get('stamps', {}) || {})[caught.id] || today() } }), file: `cami-a-lluc-reto-${caught.id}.png` };
+    } else if (stop) {
       o = { title: t('shTownTitle', { town: stop.name }), value: `${fmtKm(stop.km)} km`, label: t('shFromPalma'), // the town's own km, said so (a 14 km walk may give three towns)
         lines: [days(), t('shDare')],
         mascot: scene({ k: stop.km, stamp: { stop, day: (store.get('stamps', {}) || {})[stop.id] || today() } }), file: `cami-a-lluc-${stop.id}.png` };
     } else {
       const where = !p.next ? t('shLast', { town: p.stop.name }) : p.stop.n === 0 ? t('shStart', { next: p.next.name }) : t('shWhere', { town: p.stop.name, next: p.next.name });
-      o = { title: t('shWalkTitle'), value: `${fmtKm(walk ? walk.km : p.longest)} km`, // the big value on one line, the day under it
+      o = { title: t(walk && walk.g ? 'shWalkTitleG' : 'shWalkTitle'), value: `${fmtKm(walk ? walk.km : p.longest)} km`, // the big value on one line, the day under it
         label: walk ? walkDay(walk.d) : '', lines: [where, days(), t('shDare')], mascot: scene({ k: standAt(w) }) };
     }
     o.text = [`${o.title}: ${[o.value, o.label].filter(Boolean).join(' ')}`, ...o.lines, t('shJoin', { url })].join('\n');
-    return Kit.share.open({ ...o, pose: 'cheer', theme: 'light', colors: CARD });
+    return Kit.share.open({ ...o, url, pose: 'cheer', theme: 'light', colors: CARD });
   }
   acts.shareLast = () => {
     if (!last) return;
     const town = last.fresh[last.fresh.length - 1];
-    shareCard(town ? { stop: town } : { walk: last.walk });
+    shareCard(last.caught ? { caught: last.caught } : town ? { stop: town } : { walk: last.walk });
   };
+  // "Proponer caminata": an invitation to the group for the next town on the date the screen shows for it (after Caimari, a walk
+  // of Caimari's km on the next Saturday). Its link is the app's, with your own town as a challenge, like every training card.
+  async function inviteCard() {
+    const r = R(), w = walks(), g = Route.groupWalk(r, w, today());
+    if (!g) return null;
+    const app = await Kit.app().catch(() => ({}));
+    const url = retoLink(app.url || 'https://grojasv.github.io/cami-a-lluc/', w), date = satWords(g.date), km = fmtKm(g.km);
+    const o = { title: g.stop ? t('invTitle', { town: g.stop.name }) : t('invTitleLast'), value: `${km} km`, label: date,
+      lines: [t('invPace'), t('eventLine')],
+      mascot: scene({ k: standAt(w), pose: 'walk', stamp: g.stop ? { stop: g.stop, state: 'off' } : null }), file: `cami-a-lluc-juntos-${g.date}.png` };
+    o.text = [g.stop ? t('invText', { date, town: g.stop.name, km }) : t('invTextLast', { date, km }), t('invPace'), t('shJoin', { url })].join('\n');
+    return Kit.share.open({ ...o, url, pose: 'walk', theme: 'light', colors: CARD });
+  }
+  acts.propose = () => inviteCard();
   acts.shareTown = (el) => { const s = R().stops.find((x) => x.id === el.dataset.id); if (s) shareCard({ stop: s }); };
 
   // ---------- the Pasagüell ----------
@@ -743,7 +825,7 @@
       </ul>
       <h2 class="sec">${esc(t('walksTitle'))}</h2>
       ${list.length ? `<ul class="walks">${list.map((x) => `<li class="walk-row${asking === x.id ? ' asking' : ''}" data-id="${x.id}">
-        <span class="walk-day">${esc(shortDay(x.d))}</span><b class="walk-km">${esc(fmtKm(x.km))} km</b>
+        <span class="walk-day">${esc(shortDay(x.d))}</span><b class="walk-km">${esc(fmtKm(x.km))} km</b>${x.g ? `<span class="walk-group" role="img" aria-label="${esc(t('groupWalk'))}">${BOOTS}</span>` : ''}
         ${asking === x.id
           ? `<span class="walk-ask" role="alert">${esc(t('delAsk'))}</span><span class="walk-ask-btns"><button type="button" class="btn small danger" data-act="delYes" data-id="${x.id}">${esc(t('delYes'))}</button><button type="button" class="btn small ghost" data-act="delNo">${esc(t('delNo'))}</button></span>`
           : `<button type="button" class="icon-btn walk-del" data-act="delAsk" data-id="${x.id}" aria-label="${esc(t('delLabel', { date: kindDate(x.d) }))}">🗑️</button>`}
@@ -969,5 +1051,5 @@
     },
   });
 
-  App.walk = { today, now, mode, at, path, routeCard, place, stampSvg, scene, shareCard, marchCard, nightTime, walks, fmtKm, kindDate, standAt };
+  App.walk = { today, now, mode, at, path, routeCard, place, stampSvg, scene, shareCard, inviteCard, retoLink, marchCard, nightTime, walks, fmtKm, kindDate, standAt };
 })();

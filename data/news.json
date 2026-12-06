@@ -1,5 +1,16 @@
 [
   {
+    "id": 3,
+    "version": "0.2.0",
+    "date": "2026-12-06",
+    "emoji": "👣",
+    "text": {
+      "es": "Retos y caminatas en grupo: tus tarjetas llevan tu pueblo, y quien las abre ve una Llum que le espera allí. «Proponer caminata» invita al grupo al próximo pueblo, y «En grupo» marca las caminatas que hacéis juntos.",
+      "ca": "Reptes i caminades en grup: les teves targetes duen el teu poble, i qui les obre veu una Llum que l’espera allà. «Proposa una caminada» convida el grup al proper poble, i «En grup» marca les caminades que feis plegats.",
+      "en": "Challenges and group walks: your cards carry your town, and whoever opens one sees a Llum waiting for them there. \"Suggest a group walk\" invites the group to the next town, and \"With the group\" marks the walks you do together."
+    }
+  },
+  {
     "id": 2,
     "version": "0.1.5",
     "date": "2026-12-06",

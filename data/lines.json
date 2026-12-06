@@ -49,6 +49,11 @@
     "ca": ["Hem arribat a {name}! Segell al passaport.","{name} a la vista! Jo hi faig llum, per si de cas.","Hola, {name}! Venim caminant des de Palma.","{name}! Un altre segell per al nostre passaport.","Som a {name}. Les meves botetes aplaudeixen!","{name} al sac! Des d'aquí dalt es veu preciós."],
     "en": ["We made it to {name}! Stamp in the passport.","{name} in sight! I will light it up, just in case.","Hello, {name}! We walked here all the way from Palma.","{name}! Another stamp for our passport.","We are in {name}. My little boots are clapping!","{name} in the bag! It looks lovely from up here."]
   },
+  "caught": {
+    "es": ["¡Alcanzado en {name}! Quien te esperaba ya tiene compañía.","En {name} te esperaban, y aquí estamos. ¡Qué encuentro!","¡Reto cumplido en {name}! Ahora te toca retar a ti.","¡Ya estamos en {name}! Nadie camina solo hacia Lluc."],
+    "ca": ["Atrapat a {name}! Qui t'esperava ja té companyia.","A {name} t'esperaven, i aquí som. Quina trobada!","Repte complert a {name}! Ara et toca reptar a tu.","Ja som a {name}! Ningú no camina tot sol cap a Lluc."],
+    "en": ["Caught up in {name}! Your friend has company now.","Someone waited in {name}, and here we are. What a meeting!","Challenge done in {name}! Now it is your turn to dare.","We are in {name} now! Nobody walks to Lluc alone."]
+  },
   "streak": {
     "es": ["Semanas seguidas caminando. ¡Esto ya es costumbre!","¡Racha en marcha! Ni la luna llena dura tanto.","Una semana tras otra. Así se llega a Lluc.","¡Qué racha! Ya nadie nos para."],
     "ca": ["Setmanes seguides caminant. Això ja és costum!","Ratxa en marxa! Ni la lluna plena dura tant.","Una setmana rere l'altra. Així s'arriba a Lluc.","Quina ratxa! Ja no ens atura ningú."],

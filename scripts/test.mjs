@@ -721,6 +721,59 @@ test('route: remove and totalKm', () => {
   assert.equal(Route.totalKm(walks), 8.3);
   assert.equal(Route.totalKm([]), 0);
 });
+test('route: a group walk is stored with g: 1 and changes nothing else (stop, stamps, week, streak)', () => {
+  const a = Route.add([], { d: '2026-12-05', km: 5, g: true }, '2026-12-05', 0);
+  assert.deepEqual(a.walks, [{ id: 1, d: '2026-12-05', km: 5, g: 1 }]);
+  assert.deepEqual(Route.add([], { d: '2026-12-05', km: 5, g: false }, '2026-12-05', 0).walks, [{ id: 1, d: '2026-12-05', km: 5 }], 'no flag when alone');
+  const alone = W(['2026-11-30', 9], ['2026-12-05', 5]), group = alone.map((w) => ({ ...w, g: 1 }));
+  assert.equal(Route.reached(route, group).id, Route.reached(route, alone).id);
+  assert.deepEqual(Route.stamps(route, group), Route.stamps(route, alone));
+  assert.deepEqual(Route.week(route, group, '2026-12-05'), Route.week(route, alone, '2026-12-05'));
+  assert.equal(Route.streak(route, group, '2026-12-07'), Route.streak(route, alone, '2026-12-07'));
+});
+test('route: a challenge names a training town after Palma; anything else is ignored', () => {
+  assert.equal(Route.challengeStop(route, 'consell').name, 'Consell');
+  assert.equal(Route.challengeStop(route, 'pontdinca').n, 1);
+  assert.equal(Route.challengeStop(route, 'caimari').n, 8);
+  for (const bad of ['palma', 'coll', 'lluc', 'madrid', '', null, undefined, 4, 'Consell', 'consell ']) assert.equal(Route.challengeStop(route, bad), null, String(bad));
+});
+test('route: the challenge sent is the town reached, nothing in Palma', () => {
+  assert.equal(Route.challengeOf(route, []), null);
+  assert.equal(Route.challengeOf(route, W(['2026-12-01', 3.9])), null);
+  assert.equal(Route.challengeOf(route, W(['2026-12-01', 17.2])), 'consell');
+  assert.equal(Route.challengeOf(route, W(['2026-12-01', 44])), 'caimari', 'never a night stop');
+});
+test('route: the challenge kept is the furthest still ahead; one at or behind your place is never kept', () => {
+  const at = (km) => (km ? W(['2026-12-01', km]) : []);
+  assert.equal(Route.keepChallenge(route, null, 'consell', at(0)), 'consell');
+  assert.equal(Route.keepChallenge(route, 'consell', 'figueral', at(0)), 'consell', 'a nearer one arriving later');
+  assert.equal(Route.keepChallenge(route, 'figueral', 'consell', at(0)), 'consell', 'a further one arriving later');
+  assert.equal(Route.keepChallenge(route, null, 'consell', at(17)), null, 'already there');
+  assert.equal(Route.keepChallenge(route, null, 'figueral', at(13)), null, 'behind');
+  assert.equal(Route.keepChallenge(route, 'selva', 'nope', at(13)), 'selva', 'an unknown id leaves the kept one');
+  assert.equal(Route.keepChallenge(route, 'selva', 'lluc', at(13)), 'selva');
+  assert.equal(Route.keepChallenge(route, 'figueral', null, at(9)), null, 'a kept one now behind is dropped');
+  assert.equal(Route.keepChallenge(route, null, null, at(0)), null);
+});
+test('route: a challenge is caught when the walks reach its town or pass it', () => {
+  assert.equal(Route.caught(route, 'consell', W(['2026-12-01', 16.9])), false);
+  assert.equal(Route.caught(route, 'consell', W(['2026-12-01', 17])), true);
+  assert.equal(Route.caught(route, 'consell', W(['2026-12-01', 5], ['2026-12-02', 21])), true, 'passed');
+  assert.equal(Route.caught(route, 'nope', W(['2026-12-01', 40])), false);
+  assert.equal(Route.caught(route, null, W(['2026-12-01', 40])), false);
+});
+test('route: a group walk is proposed to the next town on its date, a later Saturday once passed, never on the night', () => {
+  assert.deepEqual(Route.groupWalk(route, [], '2026-12-05'), { stop: route.stops[1], km: 4, date: '2026-12-19' });
+  assert.deepEqual(Route.groupWalk(route, W(['2026-12-01', 9]), '2026-12-05'), { stop: route.stops[3], km: 13, date: '2027-02-13' });
+  const late = Route.groupWalk(route, [], '2027-01-04'); // Pont d'Inca's Saturday has passed: the kind date
+  assert.equal(late.date, Route.targetDate(route, 'pontdinca', '2027-01-04'));
+  assert.equal(Route.weekday(late.date), 5);
+  const after = Route.groupWalk(route, W(['2027-06-01', 36]), '2027-06-02'); // after Caimari: its km, the next Saturday
+  assert.deepEqual(after, { stop: null, km: 35, date: '2027-06-05' });
+  assert.equal(Route.groupWalk(route, W(['2027-06-01', 36]), '2027-06-05').date, '2027-06-12', 'on a Saturday: the next one');
+  assert.equal(Route.groupWalk(route, W(['2027-06-01', 36]), '2027-08-01'), null, 'the next Saturday is the march');
+  assert.equal(Route.groupWalk(route, W(['2027-06-01', 33]), '2027-07-28'), null, 'the kind date would be the march');
+});
 test('route: days are local calendar days built from parts', () => {
   assert.equal(Route.isDay('2028-02-29'), true);
   assert.equal(Route.isDay('2027-02-29'), false);

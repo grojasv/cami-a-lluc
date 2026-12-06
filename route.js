@@ -195,25 +195,65 @@
     }
     return Number.isFinite(km) && km >= 0.1 && km <= 60 ? km : null;
   }
-  // A new walk added: { walks, id } with a new list (the one given is never changed), or null when the km is not valid,
+  // A new walk added (walk: { d, km, g }; g true: walked with the group): { walks, id } with a new list (the one given is never changed), or null when the km is not valid,
   // the day is not a real day, or the day is after today. Ids are never reused: the caller keeps the last id given out
   // (lastId, e.g. in storage) and the new id is one more than both lastId and every id still in the list.
   function add(walks, walk, today, lastId) {
     const km = parseKm(walk && walk.km), d = walk && walk.d;
     if (km === null || !isDay(d) || d > iso(today)) return null;
     const id = list(walks).reduce((m, w) => Math.max(m, Number(w.id) || 0), Number(lastId) || 0) + 1;
-    return { walks: [...list(walks), { id, d, km }], id };
+    return { walks: [...list(walks), { id, d, km, ...(walk.g ? { g: 1 } : {}) }], id }; // g: 1, walked in a group (a mark, nothing more)
   }
   // The list without the walk with that id (a new list).
   const remove = (walks, id) => list(walks).filter((w) => w.id !== id);
   // Every km walked, to one decimal.
   const totalKm = (walks) => round1(list(walks).reduce((t, w) => t + (Number(w.km) || 0), 0));
 
+  // ---------- a friend's challenge (?reto=<stop id>) ----------
+  // The stop a challenge link names: a training stop after Palma (Pont d'Inca to Caimari), else null (unknown, Palma, the night's).
+  function challengeStop(route, id) {
+    if (typeof id !== 'string' || !id) return null;
+    const s = training(route).find((x) => x.id === id);
+    return s && s.n > 0 ? s : null;
+  }
+  // The challenge link a phone sends: the stop its walks have reached, or null while still in Palma.
+  function challengeOf(route, walks) {
+    const s = reached(route, walks);
+    return s.n > 0 ? s.id : null;
+  }
+  // The challenge to keep, of the one kept and the one arriving: the furthest still ahead of where the walks have got,
+  // or null when neither is (one at or behind your own place is never kept).
+  function keepChallenge(route, kept, incoming, walks) {
+    const at = reached(route, walks).n;
+    const ahead = [kept, incoming].map((id) => challengeStop(route, id)).filter((s) => s && s.n > at);
+    return ahead.length ? ahead.reduce((a, b) => (b.n > a.n ? b : a)).id : null;
+  }
+  // Caught: the walks have reached the challenge's town, or gone past it.
+  function caught(route, id, walks) {
+    const s = challengeStop(route, id);
+    return !!s && reached(route, walks).n >= s.n;
+  }
+
+  // ---------- a group walk ----------
+  // The walk to propose to the group: the next town on the date the screen shows for it (targetDate), { stop, km, date };
+  // after Caimari, a walk of Caimari's km on the next Saturday after today, { stop: null, km, date }. null when that date is
+  // the march or later (the night is not a training walk).
+  function groupWalk(route, walks, today) {
+    const t = iso(today), nx = next(route, walks);
+    if (nx) {
+      const date = targetDate(route, nx, t);
+      return date && date < route.march ? { stop: nx, km: nx.km, date } : null;
+    }
+    const tr = training(route), sat = addDays(t, (5 - weekday(t) + 7) % 7 || 7);
+    return sat < route.march ? { stop: null, km: tr[tr.length - 1].km, date: sat } : null;
+  }
+
   const Route = {
     longest, reached, next, fresh, stamps, progress, near,
     weekKm, weekGoal, week, weekWord, streak, weekStart,
     daysLeft, targetDate, mood, phase, marchState, nightLog, rehearsal,
     parseKm, add, remove, totalKm,
+    challengeStop, challengeOf, keepChallenge, caught, groupWalk,
     training, stop, isDay, addDays, between, weekday,
   };
   if (typeof module === 'object' && module.exports) module.exports = Route;

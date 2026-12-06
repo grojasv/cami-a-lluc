@@ -2,6 +2,14 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.2.0] - 2026-12-06
+### Added
+- Challenge links: every training card's link carries your town (?reto=); a friend who opens it sees a faint second Llum waiting there and "Alguien te espera en {town}", the result celebrates catching up (a new caught pool of Llum's lines, 44 Spanish clips recorded) and its card "¡Te he alcanzado en {town}!" goes back round with their own town.
+- Group Saturdays: "Proponer caminata" by the next town's date opens an invitation card for that Saturday; the log sheet's "En grupo" tick marks a walk (g: 1) with two drawn boots in the Pasagüell and "juntos" on its card; nothing else changes.
+
+### Changed
+- Service worker cache `cami-a-lluc-0.2.0`.
+
 ## [0.1.7] - 2026-12-06
 ### Fixed
 - When Llum walks up to a higher town (the result, a stamp on the night), the route card has the sky she needs before she moves, or grows gently: it never jumps, nothing under it moves when she arrives (the bubble keeps the height of her arrival line), and her hat never reaches the bubble on the way. No animation with reduced motion.

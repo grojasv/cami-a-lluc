@@ -236,6 +236,27 @@ button { font: inherit; color: inherit; }
   background-size: 200% 100%; animation: shine 2.4s ease-in-out infinite 1.2s; }
 .home ~ .go-btn, #logBtn { margin-top: 12px; }
 
+/* ---------- a friend's challenge and the group walk ---------- */
+/* the ghost: the same Llum, smaller and faint, waiting at a friend's town; under Llum and the pill, never tapped, eyes still */
+.ghost-llum { --pw: clamp(40px, 12vw, 58px); position: absolute; z-index: 2; width: var(--pw); pointer-events: none; opacity: 0.5; filter: saturate(0.45) drop-shadow(0 0 5px rgb(200 214 255 / 70%));
+  left: clamp(0px, calc(var(--x) - var(--pw) / 2), calc(100% - var(--pw))); top: calc(var(--y) - var(--pw) * 1.03 - var(--pw) * 0.12); }
+.ghost-llum svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* its line, at the foot of the route card under the town labels */
+.reto-line { margin: 1px 10px 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.74rem; font-weight: 700; line-height: 1.25; color: var(--sky-muted); }
+.reto-line b { color: var(--sky-ink); font-weight: 900; }
+.reto-ic { flex: none; width: 1.45em; opacity: 0.6; filter: saturate(0.35); }
+.reto-ic svg, .dl-ic svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dl-caught .dl-ic { padding: 4px; }
+/* "Proponer caminata": a quiet link at the end of the next town's date, never a rival to the big button; its tap reaches 44 px */
+.propose { display: inline-flex; align-items: center; gap: 5px; vertical-align: bottom; padding: 12px 4px; margin: -12px -4px; border: 0; background: none;
+  color: var(--lamp-ink); font: inherit; font-weight: 800; white-space: nowrap; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.propose .boots { width: 24px; }
+.boots { display: block; width: 26px; height: auto; flex: none; }
+.group-tick { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 0 0 8px; font-weight: 800; cursor: pointer; }
+.group-tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--orange); }
+.walk-group { display: inline-flex; }
+.walk-group .boots { width: 28px; }
+
 /* ---------- the log sheet ---------- */
 .log { display: grid; gap: 4px; }
 .km-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; align-items: center; gap: 10px; margin: 4px 0 10px; }

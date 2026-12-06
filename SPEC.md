@@ -43,6 +43,8 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 | Rehearsal | 2026-12-06: `?march` outside the march window is a **rehearsal**: the pill says "Ensayo de la noche", the hint under the button says nothing is kept, and its stamps live in memory only (gone on reload), never in `marchLog`. Only stamps inside the window (the march date 18:00 to 14:00 the next day) count anywhere, so a rehearsal stamp kept by 0.1.x heals by itself. |
 | Night time | The total on the Lluc card runs from the first stamp of the night (the Plaça Güell unless it was forgotten) to the Lluc stamp, in minutes. |
 | After the night | With Lluc stamped: Home keeps the finished route at sunrise, the medal and a keepsake line with the date and the time taken (walking can still be logged). With stamps but no Lluc: the training look with one kind line saying how far the night went. With none: the training look; the pill says "¡Hasta la próxima marcha!", never a negative count. |
+| Challenge link | 2026-12-06: the link on every training card (walk, town, caught, invitation) carries the sender's town, `?reto=<stop id>` (Pont d'Inca to Caimari; nothing from Palma; no name, nothing else), through the kit's `url` option, so the card's footer shows it too. Opening it keeps the challenge in `reto` and takes the parameter off the address at once (`history.replaceState`): a reload or the installed app keeps it, and a link shared on never carries it by accident. Unknown ids are ignored; of several, only the furthest town is kept; one at or behind your own place is not kept. Home shows a faint second Llum (the same drawing, smaller, eyes still, not tappable) at that town, under Llum, and one line at the foot of the route card: "Alguien te espera en {town}". Not in march mode. A walk that reaches or passes the town celebrates it on the result (one line and a `caught` line of Llum's); Share there opens "¡Te he alcanzado en {town}!", whose link carries your own town, so it goes back round the chat. The challenge is then cleared: deleting walks never brings it back. No new reward: no stamp, no km. |
+| Group Saturdays | 2026-12-06: a quiet link **"Proponer caminata"** at the end of the next town's date line opens an invitation card: "Sábado 19 de diciembre: ¿vamos juntos a Pont d'Inca? 4 km", the date being the one the screen shows (`targetDate`). After Caimari it proposes a walk of Caimari's km on the next Saturday after today ("¿Caminamos juntos 35 km?"). Hidden when that date would be the march or later, and in march mode. Its link carries your own town, like every training card. The log sheet has one tick **"En grupo"** (off, never remembered): the walk is stored with `g: 1`, shows two little drawn boots in the Pasagüell, and its walk card says "Entrenando juntos". Nothing else changes: no stamp, no km, no streak effect. |
 | Dropped | Strength exercises, the hikes list, fitness levels, steps, phases (all from the legacy app). |
 
 ## The route (`data/route.json`)
@@ -81,17 +83,23 @@ Stops 9 and 10 have `"march": true`: never reached by training.
 - `nightLog(route, log, anyTime)`: the log with only known stops stamped inside the window (anyTime: a rehearsal's own log).
   `marchState(route, log, anyTime)` reads through it and also gives `ahead` (the stops after the last one) and `skipped`.
   `rehearsal(route, now, forced)`: march mode forced outside the window.
-- Km input: 0.1 to 60, one decimal, comma or dot.
+- Km input: 0.1 to 60, one decimal, comma or dot. `add(walks, { d, km, g })`: `g` true stores `g: 1` (a group walk), nothing else.
+- `challengeStop(route, id)`: the training stop a `?reto=` names (Pont d'Inca to Caimari), else null. `challengeOf(route, walks)`: the
+  one to send (the stop reached; null in Palma). `keepChallenge(route, kept, incoming, walks)`: the furthest of the two still ahead of
+  the stop reached, else null. `caught(route, id, walks)`: the walks have reached that stop or passed it.
+- `groupWalk(route, walks, today)`: `{ stop, km, date }` for the next town on its `targetDate`; after Caimari `{ stop: null, km: 35 }`
+  on the next Saturday after today; null when the date is the march or later.
 
 ## Screens
 - **Home** (`#/`, tab "Camí"): the countdown pill; the route as a night profile with Llum on it (mood pose, tap to talk);
   "Has llegado a {town}" and the next town with "una caminata de {km} km" and its date; the week bar (no numbers) with the streak;
-  the big button **He caminado hoy**. One screen at 360×640 with the button visible.
-- **Log** (a sheet from the button): km field with big +/− and quick chips, optional other day, Save. Then the **result**: Llum walks
+  the big button **He caminado hoy**. One screen at 360×640 with the button visible. With a friend's challenge: the faint second Llum at
+  its town and "Alguien te espera en {town}" at the foot of the route card. "Proponer caminata" at the end of the date line.
+- **Log** (a sheet from the button): km field with big +/− and quick chips, optional other day, the tick "En grupo", Save. Then the **result**: Llum walks
   the stretch on the route with steps and sound (her bubble says she is on her way; the line for the arrival waits until she gets there, and
   follows a language switch), arrives, and two lines say what happened to the week (with the km and the bar) and to the route; a new town shows its stamp thumping in. A tap anywhere (or **Saltar**, which takes the place of the buttons while she walks) ends the show at once, with the same end state. A **Share** button opens the card. Share and Done stay on screen above the bottom nav at 360×640, at any text size (sticky).
 - **Pasagüell** (`#/pass`, tab): the stamps as a passport page (reached ones inked and dated, the others dashed with their km) first,
-  on screen at 360×640; the night's stamps with their times once there are any; then the totals and the walks (newest first, deletable).
+  on screen at 360×640; the night's stamps with their times once there are any; then the totals and the walks (newest first, deletable; a group walk with two little boots).
 - **March mode** (replaces Home while `phase` is `march`; `?march` forces it, on any host): the same route card, now for the night (all
   eleven stops, the yellow stretch is what has been walked tonight, Llum at the last stop tapped). One big button (76 px tall)
   "Estoy en {next stop}" (first "Estoy en la Plaça Güell") stamps it with the time into `marchLog`; Llum walks the stretch (skippable,
@@ -111,7 +119,7 @@ Stops 9 and 10 have `"march": true`: never reached by training.
 
 ### `data/lines.json`: the mascot's line pools, keyed by moment
 Same number of lines per language; 12 words at most, no emoji, symbols or digits. Pools: `hello`, `poke`, `fresh`, `ready`, `sleepy`,
-`near` (next town is close), `logged`, `short` (counts for the week), `weekWon`, `town` (with `{name}`), `streak`, `night`, `march`,
+`near` (next town is close), `logged`, `short` (counts for the week), `weekWon`, `town` (with `{name}`), `caught` (a friend's challenge caught, with `{name}`), `streak`, `night`, `march`,
 `lluc`, `secret`, plus what the kit needs.
 
 ### `data/news.json`: What's new, newest first
@@ -127,7 +135,8 @@ Same number of lines per language; 12 words at most, no emoji, symbols or digits
 | Key | What |
 |---|---|
 | `lang`, `mute`, `newsSeen`, `lastVersion` | the shell's |
-| `walks` | `[{ "id": 1, "d": "2026-12-05", "km": 5.2 }]`, ids never reused |
+| `walks` | `[{ "id": 1, "d": "2026-12-05", "km": 5.2 }]`, ids never reused; `"g": 1` on a walk logged "En grupo" |
+| `reto` | `"consell"`: a friend's challenge, the furthest town still ahead (cleared once caught) |
 | `stamps` | `{ "pontdinca": "2026-12-12" }`: the day each training stop was first reached (kept when a walk is deleted) |
 | `marchLog` | `{ "consell": "2027-08-08T02:10" }`: the stops tapped on the night, local time to the minute (the undo window lives in memory only). Entries outside the window are ignored and dropped on the next stamp. A rehearsal never writes here. |
 | `walkId` | the last walk id given, so ids are never reused even after a delete |
@@ -147,4 +156,3 @@ Shared with every RV Labs app: see the [RV Labs conventions](https://github.com/
 
 ## Later
 - The organizers' own km table (their "Anexo 1") when the 2027 edition is announced; confirm the date.
-- Challenge links that carry a friend's progress.
