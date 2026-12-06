@@ -2,6 +2,11 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.1.2] - 2026-12-06
+### Changed
+- **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `cami-a-lluc-0.1.2`.
+
 ## [0.1.1] - 2026-12-06
 ### Changed
 - The first towns' labels stay inside the route card with large text.
