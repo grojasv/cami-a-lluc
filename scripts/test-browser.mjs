@@ -1663,6 +1663,7 @@ await test('updates: no reload on first install, waits while busy, reloads once,
   bumped = true; // a new release is out
   await page.evaluate(() => { App.busy(true); document.dispatchEvent(new Event('visibilitychange')); }); // the app comes back to the screen
   await page.waitForFunction((v) => navigator.serviceWorker.controller && caches.keys().then((k) => k.includes(v)), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForFunction(() => Kit.update.pending, null, { timeout: 15000, polling: 200 }); // the new version has taken over (its cache appears at the start of its install)
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => window.__same), 1, 'no reload while the app is busy');
   const reloaded = page.waitForEvent('load', { timeout: 5000 });
@@ -1694,6 +1695,8 @@ await test('languages (kit 1.5): the kit builds the switch, CA · ES · EN, each
   assert.equal(pressed, 'rgb(255, 215, 94)', 'the pressed language has the lamp yellow');
   const top = await page.evaluate(() => [document.querySelector('.top').scrollWidth, innerWidth]);
   assert.ok(top[0] <= top[1], 'the top bar fits at 360');
+  const row = await page.evaluate(() => ['.brand', '#muteBtn', '.langs'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, Math.round(r.left), Math.round(r.right), Math.round(r.top + r.height / 2)]; }));
+  assert.ok(row.every((r) => Math.abs(r[3] - row[0][3]) <= 2), `the brand, mute and the switch share one row at 360: ${JSON.stringify(row)}`);
 });
 for (const [locale, lang] of [['ca-ES', 'ca'], ['es-MX', 'es'], ['en-GB', 'en'], ['fr-FR', 'en'], ['de-DE', 'en']]) {
   await test(`languages (kit 1.5): a ${locale} phone opens in ${lang}`, { locale }, async (page) => {
