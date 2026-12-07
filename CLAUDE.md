@@ -2,7 +2,7 @@
 
 A small app that trains a group of friends, mostly beginners, for the *Des Güell a Lluc a peu* night walk (Palma to Lluc, 45 km):
 log a walk, see how far along the real route you have got, earn a stamp in each town (the stamps are the only reward: no gear), share a card. No plan, no accounts, no advice.
-Llum ("light"), a cheeky full moon in little coral walking boots who keeps you company through the night walk, is the mascot (she/her), with voice and soft sounds. Plain HTML/CSS/JS, no build step, GitHub Pages under `/cami-a-lluc/`
+Llum ("light"), a cheeky full moon in little coral walking boots who keeps you company through the night walk, is the mascot (she/her), with voice and soft sounds. Plain HTML/CSS/JS, no build step, served from the root of its own subdomain, https://lluc.rvlabs.app/
 (relative paths only). The plan, decisions and data formats are in `SPEC.md`; the shared rules are in the [RV Labs conventions](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md).
 The shared parts are the RV Labs kit in `kit/` (`docs/KIT.md`): the skeleton is where the kit is written; apps get copies through `scripts/sync.mjs`.
 

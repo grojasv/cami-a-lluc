@@ -20,7 +20,8 @@
     "icon": "#2b3967",
     "ink": "#14124a"
   },
-  "url": "https://grojasv.github.io/cami-a-lluc/",
+  "subdomain": "lluc",
+  "url": "https://lluc.rvlabs.app/",
   "repo": "https://github.com/grojasv/cami-a-lluc",
   "birthday": "12-05",
   "shelf": {

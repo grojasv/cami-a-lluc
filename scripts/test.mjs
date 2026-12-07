@@ -328,7 +328,7 @@ test('share: wrap never cuts text: words move to the next line, a word longer th
 });
 test('share: the layout fits everything in every size, long text shrinks the mascot first and then the type', () => {
   const measure = (s, size, w) => fakeMeasure(s, size) * (w >= 800 ? 1.08 : 1);
-  const short = { title: 'My lab with Llum', value: '7/10', label: 'discoveries', lines: ['💧 Steam', '🌋 Lava'], mascot: true, name: 'Camí a Lluc', url: 'grojasv.github.io/cami-a-lluc' };
+  const short = { title: 'My lab with Llum', value: '7/10', label: 'discoveries', lines: ['💧 Steam', '🌋 Lava'], mascot: true, name: 'Camí a Lluc', url: 'lluc.rvlabs.app' };
   const long = { ...short, title: 'A very long headline that goes on and on about the wonderful afternoon in the lab with Llum and friends', value: '123456789012345678', lines: Array(4).fill('A rather long line of text that has to wrap at least once or twice on a card') };
   for (const [W, H] of Object.values(Share.SIZES)) {
     for (const spec of [short, long]) {

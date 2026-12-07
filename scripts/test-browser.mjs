@@ -411,7 +411,7 @@ await test('share: after a walk the card opens; no name, where Llum is, the days
   assert.equal(dl.suggestedFilename(), 'cami-a-lluc-share.png');
   await page.locator('.kit-sh-msg:not([hidden])').waitFor();
   assert.equal((await page.evaluate(() => window.__copied))[0],
-    'Entrenando para ir a Lluc: 3 km hoy\nLlum sale de Palma. Primer pueblo: Pont d\'Inca.\nFaltan 245 días para la marcha.\n¿Y tú, hasta dónde llegas?\nEntrena tú también con Llum: https://grojasv.github.io/cami-a-lluc/');
+    'Entrenando para ir a Lluc: 3 km hoy\nLlum sale de Palma. Primer pueblo: Pont d\'Inca.\nFaltan 245 días para la marcha.\n¿Y tú, hasta dónde llegas?\nEntrena tú también con Llum: https://lluc.rvlabs.app/');
   await page.keyboard.press('Escape');
   await page.locator('#doneBtn').click();
   await logWalk(page, 8.4);
@@ -420,7 +420,7 @@ await test('share: after a walk the card opens; no name, where Llum is, the days
   await page.locator('.kit-sh-save').click();
   await page.waitForFunction(() => window.__copied.length === 2, null, { timeout: 3000 });
   assert.match((await page.evaluate(() => window.__copied))[1], /^He llegado a Es Figueral: 8 km desde Palma\nFaltan 245 días para la marcha\./, 'a town reached: its own card');
-  assert.match((await page.evaluate(() => window.__copied))[1], /Entrena tú también con Llum: https:\/\/grojasv\.github\.io\/cami-a-lluc\/\?reto=figueral$/, 'its link carries the town as a challenge, nothing else');
+  assert.match((await page.evaluate(() => window.__copied))[1], /Entrena tú también con Llum: https:\/\/lluc\.rvlabs\.app\/\?reto=figueral$/, 'its link carries the town as a challenge, nothing else');
 });
 await test('share: the card is drawn with Llum and a stamp, in the night colours', {}, async (page) => {
   await hub(page, on());
@@ -1304,7 +1304,7 @@ await test('share: a card is a PNG of the asked size, not blank, with Llum drawn
     assert.deepEqual(r.cut, [], 'nothing cut');
   }
   const r = await readCard(page, { title: { es: 'Hola', ca: 'Hola', en: 'Hello' }, value: '1' });
-  assert.match(r.text, /^Hola: 1\nJuega tú también en Camí a Lluc: https:\/\/grojasv\.github\.io\/cami-a-lluc\/$/, 'the text in the app\'s language, with the address');
+  assert.match(r.text, /^Hola: 1\nJuega tú también en Camí a Lluc: https:\/\/lluc\.rvlabs\.app\/$/, 'the text in the app\'s language, with the address');
   assert.equal(r.name, 'cami-a-lluc-share.png');
 });
 for (const dark of [false, true]) await test('share: long text still fits (it wraps and shrinks, never cut), light and dark, with today\'s costume', { dark }, async (page) => {
@@ -1337,7 +1337,7 @@ await test('share: with no navigator.share (GitHub\'s Linux Chrome) Save downloa
   assert.match(await page.locator('.kit-sh-msg').innerText(), /Image saved and text copied/);
   const copied = await page.evaluate(() => window.__copied);
   assert.equal(copied.length, 1);
-  assert.equal(copied[0], 'Training for Lluc: 2.5 km today\nLlum sets off from Palma. First town: Pont d\'Inca.\n245 days until the walk.\nHow far can you go?\nTrain with Llum too: https://grojasv.github.io/cami-a-lluc/');
+  assert.equal(copied[0], 'Training for Lluc: 2.5 km today\nLlum sets off from Palma. First town: Pont d\'Inca.\n245 days until the walk.\nHow far can you go?\nTrain with Llum too: https://lluc.rvlabs.app/');
   assert.equal(await page.evaluate(async () => { const c = await Kit.share.card({ title: 'x' }); return Kit.share.send(c); }), 'saved', 'send() takes the same fallback');
 });
 await test('share: where the phone can share files, Share sends the PNG through navigator.share', {}, async (page) => {
@@ -1355,7 +1355,7 @@ await test('share: where the phone can share files, Share sends the PNG through 
   assert.equal(s.files.length, 1);
   assert.deepEqual(s.files[0].slice(0, 2), ['cami-a-lluc-share.png', 'image/png']);
   assert.ok(s.files[0][2] > 20000, 'a real image');
-  assert.match(s.text, /cami-a-lluc/);
+  assert.match(s.text, /lluc\.rvlabs\.app/);
   await page.locator('dialog.kit-sheet').waitFor({ state: 'detached' });
   const text = await page.evaluate(async () => {
     window.__shared = [];
@@ -1364,7 +1364,7 @@ await test('share: where the phone can share files, Share sends the PNG through 
     return [await Kit.share.send(c), window.__shared[0]];
   });
   assert.equal(text[0], 'text', 'no file sharing: the text and the link');
-  assert.deepEqual([text[1].files, text[1].url], [[], 'https://grojasv.github.io/cami-a-lluc/']);
+  assert.deepEqual([text[1].files, text[1].url], [[], 'https://lluc.rvlabs.app/']);
 });
 for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
   await test('share sheet fits', { width, height, dark, text }, async (page) => {
@@ -1541,8 +1541,8 @@ await test('reto: a challenge at or behind your own place is not kept, and Palma
   assert.equal(await stored(page, 'reto'), null);
   assert.equal(await page.locator('.ghost-llum, #retoLine').count(), 0);
   assert.equal(await page.evaluate(() => location.search), `?today=${DAY}`);
-  assert.equal(await page.evaluate(() => App.walk.retoLink('https://grojasv.github.io/cami-a-lluc/')), 'https://grojasv.github.io/cami-a-lluc/?reto=consell');
-  assert.equal(await page.evaluate(() => App.walk.retoLink('https://grojasv.github.io/cami-a-lluc/', [])), 'https://grojasv.github.io/cami-a-lluc/', 'nothing from Palma');
+  assert.equal(await page.evaluate(() => App.walk.retoLink('https://lluc.rvlabs.app/')), 'https://lluc.rvlabs.app/?reto=consell');
+  assert.equal(await page.evaluate(() => App.walk.retoLink('https://lluc.rvlabs.app/', [])), 'https://lluc.rvlabs.app/', 'nothing from Palma');
 });
 await test('reto: catching up: the result says so with a caught line, its card goes back round with my town; the challenge is gone for good', { setup: { walks: W(['2026-12-01', 9]), walkId: 1, reto: 'consell' } }, async (page) => {
   await page.addInitScript(copyHook);
@@ -1559,7 +1559,7 @@ await test('reto: catching up: the result says so with a caught line, its card g
   assert.equal(await stored(page, 'reto'), null, 'the challenge is cleared');
   const text = await copiedCard(page, () => page.locator('#shareBtn').click());
   assert.match(text, /^¡Te he alcanzado en Consell!: 17 km desde Palma\n/);
-  assert.match(text, /https:\/\/grojasv\.github\.io\/cami-a-lluc\/\?reto=consell$/, 'the card carries my own town');
+  assert.match(text, /https:\/\/lluc\.rvlabs\.app\/\?reto=consell$/, 'the card carries my own town');
   await page.goto(on(DAY, '#/pass'));
   const row = page.locator('.walk-row', { hasText: '17,5 km' });
   await row.locator('.walk-del').click();
@@ -1600,14 +1600,14 @@ await test('group: Proponer caminata invites to the next town on its date, with 
   assert.ok(btn.height < log.height / 2, 'quiet next to the big button');
   assert.match(await page.locator('.where-next').innerText(), /13 de febrero\.\s+Proponer caminata$/, 'by the next town\'s date');
   assert.equal(await copiedCard(page, () => page.locator('#proposeBtn').click()),
-    'Sábado 13 de febrero: ¿vamos juntos a Santa Maria del Camí? 13 km\nCada uno a su ritmo, todos juntos.\nEntrena tú también con Llum: https://grojasv.github.io/cami-a-lluc/?reto=figueral');
+    'Sábado 13 de febrero: ¿vamos juntos a Santa Maria del Camí? 13 km\nCada uno a su ritmo, todos juntos.\nEntrena tú también con Llum: https://lluc.rvlabs.app/?reto=figueral');
   await page.locator('.langs [data-lang=ca]').click();
   assert.match(await copiedCard(page, () => page.locator('#proposeBtn').click()), /^Dissabte 13 de febrer: anam plegats a Santa Maria del Camí\? 13 km\n/);
   await page.locator('.langs [data-lang=es]').click();
   await page.evaluate((id) => localStorage.setItem(`${id}.walks`, '[]'), STORE);
   await page.goto(on());
   assert.equal(await copiedCard(page, () => page.locator('#proposeBtn').click()),
-    'Sábado 19 de diciembre: ¿vamos juntos a Pont d\'Inca? 4 km\nCada uno a su ritmo, todos juntos.\nEntrena tú también con Llum: https://grojasv.github.io/cami-a-lluc/', 'from Palma: the plain link');
+    'Sábado 19 de diciembre: ¿vamos juntos a Pont d\'Inca? 4 km\nCada uno a su ritmo, todos juntos.\nEntrena tú también con Llum: https://lluc.rvlabs.app/', 'from Palma: the plain link');
   await page.evaluate((id) => localStorage.setItem(`${id}.walks`, '[{"id":1,"d":"2027-06-01","km":36}]'), STORE);
   await page.goto(on('2027-07-01'));
   assert.match(await copiedCard(page, () => page.locator('#proposeBtn').click()), /^Sábado 3 de julio: ¿caminamos juntos 35 km\?\n/, 'after Caimari');

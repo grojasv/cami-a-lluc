@@ -756,7 +756,7 @@
   async function shareCard({ walk, stop, caught } = {}) {
     const r = R(), w = walks(), p = Route.progress(r, w);
     const app = await Kit.app().catch(() => ({}));
-    const url = retoLink(app.url || 'https://grojasv.github.io/cami-a-lluc/', w);
+    const url = retoLink(app.url || Kit.base, w);
     let o;
     if (caught) {
       o = { title: t('shCaughtTitle', { town: caught.name }), value: `${fmtKm(caught.km)} km`, label: t('shFromPalma'),
@@ -785,7 +785,7 @@
     const r = R(), w = walks(), g = Route.groupWalk(r, w, today());
     if (!g) return null;
     const app = await Kit.app().catch(() => ({}));
-    const url = retoLink(app.url || 'https://grojasv.github.io/cami-a-lluc/', w), date = satWords(g.date), km = fmtKm(g.km);
+    const url = retoLink(app.url || Kit.base, w), date = satWords(g.date), km = fmtKm(g.km);
     const o = { title: g.stop ? t('invTitle', { town: g.stop.name }) : t('invTitleLast'), value: `${km} km`, label: date,
       lines: [t('invPace'), t('eventLine')],
       mascot: scene({ k: standAt(w), pose: 'walk', stamp: g.stop ? { stop: g.stop, state: 'off' } : null }), file: `cami-a-lluc-juntos-${g.date}.png` };
@@ -1015,7 +1015,7 @@
   async function marchCard(stop, log = marchLog()) {
     const r = R(), time = hhmm(log[stop.id]), day = log[stop.id].slice(0, 10);
     const app = await Kit.app().catch(() => ({}));
-    const url = app.url || 'https://grojasv.github.io/cami-a-lluc/';
+    const url = app.url || Kit.base;
     let o;
     if (stop.id === 'lluc') {
       o = { title: t('llucTitle'), value: nightTime(log) || `${fmtKm(stop.km)} km`, label: t('llucFrom'),

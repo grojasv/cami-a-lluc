@@ -23,7 +23,7 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 | Topic | Decision |
 |---|---|
 | Audience | A group of friends, mostly beginners, each on their own phone. No accounts; all data stays on the phone. |
-| Repo | `grojasv/cami-a-lluc` → `https://grojasv.github.io/cami-a-lluc/`. Public, Pages from `main`. |
+| Repo | `grojasv/cami-a-lluc` → `https://lluc.rvlabs.app/`. Public, Pages from `main`. |
 | Languages | ES / CA / EN, choice remembered. **ES is the source.** Town names are never translated. |
 | Mascot | **Llum** ("light"; she, "la Llum" like "la lluna"), a round full moon in warm cream-yellow with a soft glow and a few craters, huge shiny eyes, rosy cheeks, thin bendy arms with mittens, thin legs and two chunky little coral walking boots. She keeps you company through the night and hands over to the sun at Lluc. ES "Llum" with no article, CA "na Llum", EN she/her. Female voice. Poses: idle, cheer, think, oops, sleepy, stretch, walk. 2026-12-06: the boot (Petja) was replaced by Llum, a walking moon; the boot's drawing style stays. The route card's sky has no other moon. |
 | Style | **Night walk:** deep night blue (`#0b1437`), head-lamp yellow (`#ffd75e`), sunrise orange at Lluc (`#ff9a4d`), mint green for the week (`#6fe3c1`), stars. Dark is the home look; light mode is a soft dawn version. Must look attractive: this is a key requirement. |

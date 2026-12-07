@@ -151,7 +151,8 @@ tag(/<link rel="icon" href="(icons\/[\w-]+\.png)" type="image\/png"/, 'PNG favic
 tag(/<link rel="apple-touch-icon" href="([^"]+)">/, 'apple-touch-icon');
 tag(/<link rel="manifest" href="(manifest\.webmanifest)">/, 'manifest link');
 const ogUrl = tag(/<meta property="og:url" content="(https:\/\/[^"]+\/)">/, 'og:url');
-if (ogUrl && ogUrl !== `https://grojasv.github.io/${ID}/`) err(`index.html: og:url ${ogUrl} != https://grojasv.github.io/${ID}/`);
+const appUrl = json('app.json').url;
+if (ogUrl && ogUrl !== appUrl) err(`index.html: og:url ${ogUrl} != app.json url ${appUrl}`);
 tag(/<meta property="og:type" content="(website)">/, 'og:type website');
 if (tag(/<meta property="og:title" content="([^"]+)">/, 'og:title') !== title) err('index.html: og:title must match <title>');
 tag(/<meta property="og:description" content="([^"]+)">/, 'og:description');

@@ -6,7 +6,7 @@
 <p align="center">Train for the Palma to Lluc night walk: Llum, a walking moon in little boots, reaches a new town each time you walk further.</p>
 
 <p align="center">
-  <a href="https://grojasv.github.io/cami-a-lluc/"><b>▶ Play</b></a>
+  <a href="https://lluc.rvlabs.app/"><b>▶ Play</b></a>
   &nbsp;·&nbsp; ES · CA · EN
   &nbsp;·&nbsp; installs on your phone
 </p>

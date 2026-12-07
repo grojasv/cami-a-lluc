@@ -2,6 +2,14 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.3.2] - 2026-12-07
+### Changed
+- New address: https://lluc.rvlabs.app/ (it was https://grojasv.github.io/cami-a-lluc/, which now redirects there). `app.json` has `subdomain` and the new `url`, `CNAME` holds `lluc.rvlabs.app`; `og:url`, `og:image`, the README, `SPEC.md` and `CLAUDE.md` name it.
+- Share cards, group-walk invitations and march cards link to the new address; when `app.json` cannot be read they fall back to the app's own address (`Kit.base`), not a written-in one.
+- `validate.mjs` checks `og:url` against `app.json` `url`; the share tests expect the new link.
+- **Kit 1.6.0** (from 1.5.0): 1.5.1 adds the `subdomain` field, 1.6.0 changes only the voice recording tool; the clips are unchanged.
+- Service worker cache `cami-a-lluc-0.3.2`.
+
 ## [0.3.1] - 2026-12-07
 ### Changed
 - **Kit 1.5.0** (from 1.4.0): the language switch and Llum's speech bubble are the kit's.
