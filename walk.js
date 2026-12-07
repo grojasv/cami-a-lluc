@@ -271,6 +271,8 @@
   const xAt = (k) => X0 + (Math.max(0, Math.min(k, R().total)) / R().total) * XW;
   const yAlt = (alt) => Y0 - ((Math.sqrt(alt) - A0) / (A1 - A0)) * (Y0 - Y1);
   const r2 = (v) => Math.round(v * 100) / 100;
+  // The bubble's tail (--kit-tail-at) points down at Llum: her x on the chart, which is as wide as the bubble above it (the kit keeps the tail clear of the corners).
+  const tailAt = (x) => `${r2(x)}%`;
   // The point on the line at k km: { x, y } in per cent of the chart.
   function at(k) {
     const p = R().profile;
@@ -452,7 +454,7 @@
     const partial = Route.phase(r, now()) === 'after' && ms.last ? `<p class="keep-line card"><span aria-hidden="true">🌙</span> ${rich('keepPartial', { town: B(townOf(ms.last)), km: fmtKm(ms.last.km) })}</p>` : '';
     view.innerHTML = `
       <section class="hero home">
-        <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(k).x)))}%">${esc(lineFor(w.length ? [m, 'hello'] : ['hello']))}</p>
+        <p class="bubble kit-bubble" data-tail="bottom" id="bubble" style="--kit-tail-at:${tailAt(at(k).x)}">${esc(lineFor(w.length ? [m, 'hello'] : ['hello']))}</p>
         ${routeCard({ k, pose, pill: countdown(), sub: Route.phase(r, now()) === 'training' && k <= EVENT_KM ? t('eventLine') : '', ghost: reto })}
       </section>
       ${partial}${whereBlock(p)}
@@ -641,7 +643,7 @@
     // While Llum walks, the bubble says she is on her way; the line for the arrival waits until she gets there.
     view.innerHTML = `
       <section class="hero result">
-        <p class="bubble${anim ? ' on-way' : ''}" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(anim ? k0 : k1).x)))}%">${esc(anim ? t('onWay') : resultLine(L))}</p>
+        <p class="bubble kit-bubble${anim ? ' on-way' : ''}" data-tail="bottom" id="bubble" style="--kit-tail-at:${tailAt(at(anim ? k0 : k1).x)}">${esc(anim ? t('onWay') : resultLine(L))}</p>
         ${routeCard({ k: anim ? k0 : k1, pose: anim ? 'walk' : 'cheer', tap: false, to: anim ? k1 : null })}
       </section>
       <ul class="done-lines">
@@ -680,7 +682,7 @@
       w.classList.add('arrive');
       play(L.fresh.length ? 'win' : 'success');
       $('bubble')?.classList.remove('on-way');
-      $('bubble')?.style.setProperty('--tail', `${r2(Math.max(10, Math.min(90, at(k1).x)))}%`);
+      $('bubble')?.style.setProperty('--kit-tail-at', tailAt(at(k1).x));
       show(resultLine(L)); // the arrival line, in the bubble and spoken
       for (const id of ['dlWeek', 'dlRoute', 'dlCaught'].filter((x) => $(x))) {
         $(id).classList.remove('pending');
@@ -905,7 +907,7 @@
     view.innerHTML = `
       <section class="hero home march-hero">
         ${from ? skipBtn() : ''}
-        <p class="bubble" id="bubble" style="--tail:${r2(Math.max(10, Math.min(90, at(kk).x)))}%">${esc(text)}</p>
+        <p class="bubble kit-bubble" data-tail="bottom" id="bubble" style="--kit-tail-at:${tailAt(at(kk).x)}">${esc(text)}</p>
         ${routeCard({ k: kk, pose: from ? 'walk' : ms.last ? 'cheer' : 'stretch', tap: !from, pill: t(rehearsal ? 'rehearsalPill' : 'marchPill'), march: ms0, sunrise: fin && !from, to: from ? from.to : null })}
       </section>
       ${fin ? '' : `<button type="button" class="btn go-btn march-btn" id="marchBtn" data-act="marchStamp"${resting ? ' disabled' : ''} aria-describedby="marchHint">
@@ -927,7 +929,7 @@
     const r = R(), log = marchLog(), ms = marchState(log);
     view.innerHTML = `
       <section class="hero home">
-        <p class="bubble" id="bubble" style="--tail:88%">${esc(lineFor(['lluc', 'march']))}</p>
+        <p class="bubble kit-bubble" data-tail="bottom" id="bubble" style="--kit-tail-at:${tailAt(at(r.total).x)}">${esc(lineFor(['lluc', 'march']))}</p>
         ${routeCard({ k: r.total, pose: 'cheer', pill: t('afterMarch'), march: ms, sunrise: true })}
       </section>
       ${llucCard(log, 'keep')}

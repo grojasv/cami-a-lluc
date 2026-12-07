@@ -8,7 +8,7 @@
 //   App.need('file', fallback)                a data/file.json to load before the first render
 //   Object.assign(App.T, { key: { es, ca, en } })  strings
 window.App = (() => {
-  const VERSION = '0.3.0'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
+  const VERSION = '0.3.1'; // keep in sync with CHANGELOG.md and CACHE in sw.js (scripts/validate.mjs checks)
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree, and --write sets them).
   const ID = 'cami-a-lluc'; // the repo name: intro key, cache name, URL
   const STORE = 'cami-a-lluc'; // the storage prefix: the repo name too, unless an older app keeps its own
@@ -91,7 +91,7 @@ window.App = (() => {
     view.innerHTML = `
       <section class="hero">
         <button type="button" class="mascot" id="heroMascot" data-act="mascot" aria-label="${esc(t('mascotLabel'))}">${mascot('idle')}</button>
-        <p class="bubble" id="bubble">${esc(line('hello'))}</p>
+        <p class="bubble kit-bubble" data-tail="bottom" id="bubble">${esc(line('hello'))}</p>
       </section>
       ${newsCard()}
       ${homeCards.map((f) => f()).join('')}`;

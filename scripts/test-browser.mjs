@@ -26,9 +26,9 @@ let passed = 0, failed = 0;
 // text: the player's text size in per cent (130 = 130 %): the browser's default font size, as a text-size setting sets it.
 // It reaches what the app sizes in rem/em (so the app writes its font sizes in rem/em, not px, on html and body).
 // ONLY=<regular expression> runs only the tests whose name matches (while working on one feature).
-async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false, setup, text = 100 } = {}, fn) {
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false, setup, text = 100, locale = 'es-ES' } = {}, fn) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
-  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale: 'es-ES', hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale, hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -1424,7 +1424,7 @@ const UP_FRAMES = () => {
     if (!card || !b || !svg) return;
     let top = Infinity;
     svg.querySelectorAll('path, ellipse, circle, polygon').forEach((el) => { if (el.closest('.mascot-glow, .mascot-shadow, defs')) return; const r = el.getBoundingClientRect(); if (r.height) top = Math.min(top, r.top); });
-    window.__frames.push({ result: !!document.querySelector('.result'), walking: !!document.getElementById('skipBtn'), h: card.getBoundingClientRect().height, y: card.getBoundingClientRect().top - b.getBoundingClientRect().top, gap: top - b.getBoundingClientRect().bottom });
+    window.__frames.push({ result: !!document.querySelector('.result'), walking: !!document.getElementById('skipBtn'), h: card.getBoundingClientRect().height, y: card.offsetTop - b.offsetTop, /* layout, not the pop's scale */ gap: top - b.getBoundingClientRect().bottom });
   };
   const loop = () => { requestAnimationFrame(loop); setTimeout(sample, 0); }; // just after each frame is painted
   requestAnimationFrame(loop);
@@ -1679,6 +1679,70 @@ await test('updates: no reload on first install, waits while busy, reloads once,
   await page.locator('.pass-stamp').first().waitFor();
   assert.equal(await page.locator('.pass-stamp').count(), 11, 'offline, the app and its data (the route) load from the cache');
   await ctx.setOffline(false);
+});
+
+// ---------- kit 1.5: the language switch and the first open are the kit's ----------
+await test('languages (kit 1.5): the kit builds the switch, CA · ES · EN, each a 44 × 44 tap', { width: 360, height: 640 }, async (page) => {
+  await hub(page, on());
+  const sw = await page.locator('.langs').evaluate((g) => ({ cls: g.className, role: g.getAttribute('role'), label: g.getAttribute('aria-label'),
+    buttons: [...g.children].map((b) => [b.dataset.lang, b.textContent, b.getAttribute('aria-label'), b.getAttribute('aria-pressed')]) }));
+  assert.match(sw.cls, /\bkit-langs\b/);
+  assert.equal(sw.role, 'group');
+  assert.ok(sw.label, 'the group has a label');
+  assert.deepEqual(sw.buttons, [['ca', 'CA', 'Català', 'false'], ['es', 'ES', 'Español', 'true'], ['en', 'EN', 'English', 'false']]);
+  const pressed = await page.locator('.langs [aria-pressed=true]').evaluate((b) => getComputedStyle(b).backgroundColor);
+  assert.equal(pressed, 'rgb(255, 215, 94)', 'the pressed language has the lamp yellow');
+  const top = await page.evaluate(() => [document.querySelector('.top').scrollWidth, innerWidth]);
+  assert.ok(top[0] <= top[1], 'the top bar fits at 360');
+});
+for (const [locale, lang] of [['ca-ES', 'ca'], ['es-MX', 'es'], ['en-GB', 'en'], ['fr-FR', 'en'], ['de-DE', 'en']]) {
+  await test(`languages (kit 1.5): a ${locale} phone opens in ${lang}`, { locale }, async (page) => {
+    await hub(page, on());
+    assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
+  });
+}
+
+// ---------- kit 1.5: the speech bubble is the kit's, its tail under it points down at Llum wherever she is on the route ----------
+const tailVsLlum = (page) => page.evaluate(() => {
+  const b = document.getElementById('bubble'), r = b.getBoundingClientRect(), cs = getComputedStyle(b), be = getComputedStyle(b, '::before');
+  const m = document.querySelector('.walker:not(.ghost) .mascot-mouth').getBoundingClientRect();
+  return { kit: b.classList.contains('kit-bubble'), side: b.dataset.tail, tail: r.left + parseFloat(cs.borderLeftWidth) + parseFloat(be.left), mouth: m.left + m.width / 2, h: r.height };
+});
+for (const [width, height] of [[360, 640], [390, 844]]) {
+  await test('bubble (kit 1.5): the tail points down at Llum at both ends of the route and in between, for one line or three', { width, height, motion: 'reduce' }, async (page) => {
+    for (const [where, seed, url] of [['Palma', {}, on()], ['Pont d\'Inca', { walks: W(['2027-01-01', 4]) }, on()], ['Santa Maria', { walks: W(['2027-03-01', 15]) }, on()],
+      ['Caimari', HIGH, on()], ['Palma at night', { marchLog: { palma: '2027-08-07T23:04' } }, NIGHT('', '2027-08-07T23:10')], ['the Coll at night', COLL, NIGHT('', '2027-08-08T08:00')],
+      ['Lluc, finished', FULL, on('2027-08-09')]]) {
+      await page.goto('about:blank');
+      await page.goto(url);
+      await page.evaluate(([id, s]) => { localStorage.clear(); sessionStorage.setItem(`${id}.intro`, '1'); localStorage.setItem(`${id}.mute`, 'true'); for (const [k, v] of Object.entries(s)) localStorage.setItem(`${id}.${k}`, JSON.stringify(v)); }, [STORE, seed]);
+      await page.reload();
+      await page.locator('.walker:not(.ghost) svg').waitFor();
+      const one = await tailVsLlum(page);
+      assert.ok(one.kit && one.side === 'bottom', `${where}: the bubble is the kit's, with its tail at the bottom`);
+      assert.ok(Math.abs(one.tail - one.mouth) <= 3, `${where}: the tail is at ${Math.round(one.tail)}px, Llum's mouth at ${Math.round(one.mouth)}px`);
+      await page.evaluate(() => { const b = document.getElementById('bubble'); b.style.minHeight = ''; b.textContent = 'Hola.'; });
+      const short = await tailVsLlum(page);
+      await page.evaluate(() => { document.getElementById('bubble').textContent = 'Un paso y otro paso, y otro más: la noche es larga, pero vamos juntas hasta Lluc, sin prisa y sin parar nunca.'; });
+      const long = await tailVsLlum(page);
+      assert.ok(long.h > short.h + 30, `${where}: the long line takes three lines or more`);
+      assert.ok(Math.abs(long.tail - short.tail) < 0.5, `${where}: the tail stays put for one line or three (${short.tail} → ${long.tail})`);
+    }
+  });
+}
+await test('bubble (kit 1.5): on the result the tail follows Llum from where she was to where she arrives', { width: 360, height: 640, setup: { walks: W(['2027-06-01', 20]) } }, async (page) => {
+  await hub(page, on('2027-07-05'));
+  const home = await tailVsLlum(page);
+  await page.locator('#logBtn').click();
+  await page.locator('#kmIn').fill('35');
+  await page.locator('#saveBtn').click();
+  await page.locator('.result #bubble.on-way').waitFor();
+  const from = await page.evaluate(() => { const b = document.getElementById('bubble'); return b.getBoundingClientRect().left + parseFloat(getComputedStyle(b).borderLeftWidth) + parseFloat(getComputedStyle(b, '::before').left); });
+  assert.ok(Math.abs(from - home.tail) <= 1 && Math.abs(home.tail - home.mouth) <= 3, `setting off, the tail is where Llum starts (${Math.round(from)}px, Llum at home ${Math.round(home.mouth)}px)`);
+  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
+  const to = await tailVsLlum(page);
+  assert.ok(to.tail - from > 40, 'the tail moved along with her');
+  assert.ok(Math.abs(to.tail - to.mouth) <= 3, `arrived: tail ${Math.round(to.tail)}px, Llum ${Math.round(to.mouth)}px`);
 });
 
 await browser.close();

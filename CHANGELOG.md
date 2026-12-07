@@ -2,6 +2,15 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.3.1] - 2026-12-07
+### Changed
+- **Kit 1.5.0** (from 1.4.0): the language switch and Llum's speech bubble are the kit's.
+- The first open follows the phone's languages: the first of Catalan, Spanish or English in its list, else English.
+- The language switch is built by the kit (`L.switcher`), CA · ES · EN with 44 × 44 taps; the app only sets its look with tokens (the joined pill, a 1 px edge, muted letters, the lamp yellow when pressed). It is a little taller (40 px).
+- Llum's bubble is the kit's (`kit-bubble`, `data-tail="bottom"`): the tail is joined to the outline and points down at Llum wherever she is on the route (`walk.js` sets `--kit-tail-at`), at both ends too (it was held back 10 % from each end, and pinned at 88 % after the night). The outline is an opaque 1 px edge, the shadow a drop-shadow the tail shares. 12 px between the bubble and the card on short screens, for the tail.
+- `validate.mjs` checks the switch and the bubble (`langProblems`, `bubbleProblems`); browser tests for the first open, the switch and the tail.
+- Service worker cache `cami-a-lluc-0.3.1`.
+
 ## [0.3.0] - 2026-12-06
 ### Changed
 - **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).

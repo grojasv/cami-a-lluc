@@ -10,6 +10,8 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkIcons } from '../kit/tools/icons.mjs';
+import { langProblems } from '../kit/tools/langs.mjs';
+import { bubbleProblems } from '../kit/tools/bubble.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -161,6 +163,15 @@ tag(/<meta name="twitter:card" content="(summary_large_image)">/, 'twitter:card 
 const png = (f) => { const b = readFileSync(join(root, f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 if (!existsSync(join(root, 'icons/og.png'))) err('icons/og.png is missing: npm run og');
 else if (png('icons/og.png').join('x') !== '1200x630') err(`icons/og.png is ${png('icons/og.png').join('x')}, not 1200x630`);
+
+// ---------- the language switch and the first open (kit 1.5, docs/CONVENTIONS.md § 4): the kit's, the app sets only tokens ----------
+const ownOf = (ext) => readdirSync(root).filter((x) => x.endsWith(ext) && x !== 'sw.js').map(read).join('\n');
+for (const m of langProblems({ html, js: ownOf('.js'), css: ownOf('.css') })) err(`language switch: ${m}`);
+
+// ---------- the speech bubble (kit 1.5): the kit's .kit-bubble with a tail under it, aimed at Llum by walk.js; the app sets only tokens ----------
+for (const m of bubbleProblems({ html, js: ownOf('.js'), css: ownOf('.css') })) err(`speech bubble: ${m}`);
+for (const f of ['app.js', 'walk.js']) for (const m of read(f).matchAll(/<p class="bubble[^"]*" ([^>]*)id="bubble"/g)) if (!/data-tail="bottom"/.test(m[1])) err(`${f}: Llum's bubble must be <p class="bubble kit-bubble" data-tail="bottom">`);
+if (/--tail\b(?!-)/.test(read('walk.js'))) err('walk.js: the tail is aimed with --kit-tail-at, not --tail');
 
 // ---------- manifest ----------
 const manifest = json('manifest.webmanifest');

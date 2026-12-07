@@ -1,5 +1,16 @@
 [
   {
+    "id": 4,
+    "version": "0.3.1",
+    "date": "2026-12-07",
+    "emoji": "💬",
+    "text": {
+      "es": "El bocadillo de Llum, más limpio: su piquito sale del borde y la señala esté donde esté del camino. La app abre en el idioma de tu móvil (catalán, castellano o inglés).",
+      "ca": "La bombolla de la Llum, més neta: el seu pic surt de la vora i l’assenyala sigui on sigui del camí. L’app s’obre en l’idioma del teu mòbil (català, castellà o anglès).",
+      "en": "Llum's speech bubble is tidier: its tail grows from the edge and points at her wherever she is on the route. The app opens in your phone's language (Catalan, Spanish or English)."
+    }
+  },
+  {
     "id": 3,
     "version": "0.2.0",
     "date": "2026-12-06",

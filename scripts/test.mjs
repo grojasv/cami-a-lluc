@@ -236,11 +236,14 @@ test('news: a first visit counts everything as seen, a returning player gets the
   assert.equal(News.firstSeen(items, 1, true), 1, 'a saved value stays');
   assert.equal(News.md('## [1.0.0] - x\n- **Bold** and `code` [link](https://a.b)\n\ntext <b>'), '<h3>[1.0.0] - x</h3><ul><li><b>Bold</b> and <code>code</code> link</li></ul><p>text &lt;b&gt;</p>');
 });
-test('i18n: the saved choice, else the phone, else the default', () => {
-  assert.equal(I18n.pick('ca', ['en-GB'], ['es', 'ca', 'en'], 'es'), 'ca');
-  assert.equal(I18n.pick(null, ['fr-FR', 'en-US'], ['es', 'ca', 'en'], 'es'), 'en', 'any of the phone\'s languages');
-  assert.equal(I18n.pick('de', ['fr'], ['ca', 'es', 'en'], 'ca'), 'ca');
-  assert.equal(I18n.pick('"es"', [], ['es'], 'es'), 'es');
+test('i18n (kit 1.5): the saved choice, else the first of CA, ES or EN in the phone’s list, else English', () => {
+  const ALL = ['es', 'ca', 'en'];
+  assert.equal(I18n.pick('ca', ['en-GB'], ALL), 'ca', 'the saved choice wins');
+  assert.equal(I18n.pick(null, ['fr-FR', 'en-US'], ALL), 'en', 'any of the phone\'s languages');
+  assert.equal(I18n.pick(null, ['fr-FR', 'ca-ES'], ALL), 'ca');
+  assert.equal(I18n.pick(null, ['es-MX'], ALL), 'es');
+  assert.equal(I18n.pick('de', ['fr'], ALL), 'en', 'neither saved nor on the phone: English, not the old Catalan default');
+  assert.equal(I18n.pick(null, [], ALL), 'en');
 });
 
 // ---------- kit 1.3: the sound identity (kit/sound.js) ----------
