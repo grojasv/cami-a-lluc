@@ -84,6 +84,11 @@
     const mon = weekStart(day), sun = addDays(mon, 6);
     return round1(list(walks).filter((w) => w.d >= mon && w.d <= sun).reduce((t, w) => t + (Number(w.km) || 0), 0));
   }
+
+  function weekWalks(walks, day) {
+    const mon = weekStart(day), end = iso(day);
+    return list(walks).filter((w) => isDay(w.d) && w.d >= mon && w.d <= end).length;
+  }
   // The week's goal: the goal of the stop reached by the walks dated before its Monday, so a town reached never moves
   // it mid-week. Halved (rounded) for the weeks that start in the last 14 days before the march.
   function weekGoal(route, walks, day) {
@@ -235,25 +240,17 @@
   }
 
   // ---------- a group walk ----------
-  // The walk to propose to the group: the next town on the date the screen shows for it (targetDate), { stop, km, date };
-  // after Caimari, a walk of Caimari's km on the next Saturday after today, { stop: null, km, date }. null when that date is
-  // the march or later (the night is not a training walk).
-  function groupWalk(route, walks, today) {
-    const t = iso(today), nx = next(route, walks);
-    if (nx) {
-      const date = targetDate(route, nx, t);
-      return date && date < route.march ? { stop: nx, km: nx.km, date } : null;
-    }
-    const tr = training(route), sat = addDays(t, (5 - weekday(t) + 7) % 7 || 7);
-    return sat < route.march ? { stop: null, km: tr[tr.length - 1].km, date: sat } : null;
+  // A walk can be planned for today or any later date before the march.
+  function planDay(route, day, today) {
+    return isDay(day) && day >= iso(today) && day < route.march ? day : null;
   }
 
   const Route = {
     longest, reached, next, fresh, stamps, progress, near,
-    weekKm, weekGoal, week, weekWord, streak, weekStart,
+    weekKm, weekWalks, weekGoal, week, weekWord, streak, weekStart,
     daysLeft, targetDate, mood, phase, marchState, nightLog, rehearsal,
     parseKm, add, remove, totalKm,
-    challengeStop, challengeOf, keepChallenge, caught, groupWalk,
+    challengeStop, challengeOf, keepChallenge, caught, planDay,
     training, stop, isDay, addDays, between, weekday,
   };
   if (typeof module === 'object' && module.exports) module.exports = Route;

@@ -1,5 +1,16 @@
 [
   {
+    "id": 6,
+    "version": "0.4.0",
+    "date": "2026-12-08",
+    "emoji": "👣",
+    "text": {
+      "es": "Elige cuándo salir, invita con una tarjeta de Llum y cuenta cada caminata, a solas o en grupo.",
+      "ca": "Tria quan sortir, convida amb una targeta de na Llum i compta cada caminada, tot sol o en grup.",
+      "en": "Pick a day, invite friends with a Llum card, and count every walk, on your own or together."
+    }
+  },
+  {
     "id": 5,
     "version": "0.3.2",
     "date": "2026-12-07",

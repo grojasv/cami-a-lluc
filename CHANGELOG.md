@@ -2,6 +2,11 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.4.0] - 2026-12-08
+### Changed
+- Pick a day for your next walk, share a dated Llum invitation, and see how many outings you logged this week.
+- Service worker cache `cami-a-lluc-0.4.0`.
+
 ## [0.3.3] - 2026-12-07
 ### Changed
 - **Kit 1.6.1** (from 1.6.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

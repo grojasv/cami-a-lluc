@@ -112,7 +112,7 @@ const MID = { walks: W(['2027-02-01', 5], ['2027-02-06', 14], ['2027-02-08', 6],
 const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
 async function everyScreen(page) { // home, the log sheet, the result with new towns, the Pasagüell, What's new, changelog
   await hub(page, on());
-  await fits(page, [...SHELL, '.hero', '.bubble', '.route-card', '.count-pill', '.walker', '.rl', '.where', '.where-title', '#proposeBtn', '.week', '.week-state', '#logBtn', '#installBtn'], 'home');
+  await fits(page, [...SHELL, '.hero', '.bubble', '.route-card', '.count-pill', '.walker', '.rl', '.where', '.where-title', '#planBtn', '.week', '.week-state', '#logBtn', '#installBtn'], 'home');
   await clearOfNav(page, 'home');
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator('#logBtn').click();
@@ -128,7 +128,7 @@ async function everyScreen(page) { // home, the log sheet, the result with new t
   await clearOfNav(page, 'result');
   await page.locator('#doneBtn').click();
   await page.locator('.where').waitFor();
-  await fits(page, [...SHELL, '.where-title', '.week', '.streak', '#logBtn'], 'home with a town and a streak');
+  await fits(page, [...SHELL, '.where-title', '.week', '.week-state', '#logBtn'], 'home with a town and a completed walk');
   await page.locator('.nav a[href="#/pass"]').click();
   await page.locator('.pass-stamps').waitFor();
   await fits(page, [...SHELL, '.pass-stamp', '.totals li', '.walk-row', '.walk-group', '.walk-del'], 'Pasagüell');
@@ -163,7 +163,7 @@ for (const lang of ['es', 'ca', 'en']) {
     await page.locator('.where').waitFor();
     assert.match(await page.locator('.where-title').innerText(), /Santa Maria del Camí/);
     await onScreen(page, '#logBtn', 'home with Santa Maria del Camí, the longest name');
-    await onScreen(page, '.week .bar', 'home: the week');
+    await onScreen(page, '.week-state', 'home: the week');
   });
 }
 await test('landscape 640×360: home in two columns, the button reachable, nothing sideways', { width: 640, height: 360 }, async (page) => {
@@ -244,10 +244,7 @@ await test('home: a first open is Llum in Palma, the countdown, the week not sta
   await hub(page, on());
   assert.match(await page.locator('.count-pill').innerText(), /Faltan 245 días/);
   assert.match(await page.locator('.where-next').innerText(), /Primer pueblo: Pont d'Inca\. Llegas con una caminata de 4 km\. Sin prisa: hacia el sábado, 19 de diciembre\./);
-  assert.match(await page.locator('.week-state').innerText(), /Por empezar/);
-  assert.equal(await page.locator('.streak').count(), 0, 'no streak yet: no flame');
-  assert.equal(await page.locator('.week .bar i').evaluate((e) => e.getBoundingClientRect().width), 0, 'an empty bar');
-  assert.ok(!/\d/.test(await page.locator('.week').innerText()), 'the week shows no numbers');
+  assert.match(await page.locator('.week-state').innerText(), /0 caminatas esta semana/);
   const [x, start] = await page.evaluate(() => [document.querySelector('#heroMascot').style.getPropertyValue('--x'), App.walk.at(0).x]);
   assert.equal(parseFloat(x), start, 'Llum stands at the start');
   assert.ok(await page.locator('#heroMascot svg.pose-stretch').count(), 'ready for a first walk: stretching');
@@ -269,7 +266,7 @@ await test('home: Llum stands on the line, wears no gear, and her pose follows t
   assert.ok(gap < 4, `Llum floats just over the line (${gap.toFixed(1)}px off)`);
   await hub(page, on('2027-02-16'));
   assert.ok(await page.locator('#heroMascot svg.pose-idle').count(), 'walked yesterday: fresh and calm');
-  assert.match(await page.locator('.week-state').innerText(), /Semana empezada/, '7 km of 18: under half, in words');
+  assert.match(await page.locator('.week-state').innerText(), /1 caminata esta semana/);
   assert.match(await page.locator('.where-next').innerText(), /Siguiente pueblo: Consell\. Llegas con una caminata de 17 km\. Sin prisa: hacia el sábado, 13 de marzo\./);
   await hub(page, on('2027-04-03'));
   assert.match(await page.locator('.where-next').innerText(), /hacia el sábado, 17 de abril/, 'a target date gone by quietly becomes a later Saturday');
@@ -297,13 +294,12 @@ await test('log: 3 km on a first open: the week moves, the town does not; the li
   await logWalk(page, 3);
   assert.deepEqual(await stored(page, 'walks'), [{ id: 1, d: DAY, km: 3 }]);
   assert.equal(await stored(page, 'walkId'), 1);
-  assert.match(await page.locator('.dl-week').innerText(), /3\skm más para tu semana\./, 'the km just saved');
+  assert.match(await page.locator('.dl-week').innerText(), /3\skm guardados · 1 caminata esta semana/, 'the km just saved');
   assert.match(await page.locator('.dl-route').innerText(), /Sigues en Palma\. Para Pont d'Inca hace falta una de 4 km\./);
   assert.equal(await page.locator('.new-stamp').count(), 0, 'no stamp');
   await page.locator('#doneBtn').click();
   await page.locator('.where').waitFor();
-  assert.match(await page.locator('.week-state').innerText(), /Semana empezada/, '3 of 8: the bar fills, in words');
-  await page.waitForFunction(() => document.querySelector('.week .bar i').getBoundingClientRect().width > 10, null, { timeout: 3000 }); // the bar fills
+  assert.match(await page.locator('.week-state').innerText(), /1 caminata esta semana/);
   assert.match(await page.locator('.where-title').innerText(), /Estás en Palma/, 'the town has not');
 });
 await test('log: a first walk of 14 km gives three stamps at once, Santa Maria del Camí; a later 5 km moves only the week', {}, async (page) => {
@@ -317,7 +313,7 @@ await test('log: a first walk of 14 km gives three stamps at once, Santa Maria d
   await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
   assert.ok(await page.locator('#walker svg.pose-cheer').count(), 'and arrives');
   assert.match(await page.locator('.dl-route').innerText(), /¡Has llegado a Santa Maria del Camí! 3 sellos de golpe\./);
-  assert.match(await page.locator('.dl-week').innerText(), /¡Semana ganada con 14\skm! Racha de 1 semana\./);
+  assert.match(await page.locator('.dl-week').innerText(), /14\skm guardados · 1 caminata esta semana/);
   assert.equal(await page.locator('.new-stamp.inked').count(), 3, 'three stamps');
   assert.deepEqual(await page.locator('.new-stamp').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))),
     ['Pont d\'Inca: sellado el sábado, 5 de diciembre', 'Es Figueral: sellado el sábado, 5 de diciembre', 'Santa Maria del Camí: sellado el sábado, 5 de diciembre']);
@@ -327,10 +323,10 @@ await test('log: a first walk of 14 km gives three stamps at once, Santa Maria d
   await page.locator('#doneBtn').click();
   await page.locator('.where').waitFor();
   assert.match(await page.locator('.where-title').innerText(), /Has llegado a Santa Maria del Camí/);
-  assert.match(await page.locator('.streak').innerText(), /🔥 1 semana/);
+  assert.match(await page.locator('.week-state').innerText(), /1 caminata esta semana/);
   await logWalk(page, 5, { day: '2026-12-04' });
   assert.match(await page.locator('.dl-route').innerText(), /Sigues en Santa Maria del Camí\. Para Consell hace falta una de 17 km\./);
-  assert.match(await page.locator('.dl-week').innerText(), /5\skm más para tu semana\./);
+  assert.match(await page.locator('.dl-week').innerText(), /5\skm guardados · 2 caminatas esta semana/);
   assert.equal(await page.locator('.new-stamp').count(), 0);
 });
 await test('log: the +/− buttons and chips, a typed "12,5", a bad value says so and saves nothing', {}, async (page) => {
@@ -374,7 +370,7 @@ await test('log: another day, never a future one', {}, async (page) => {
   await page.locator('#saveBtn').click();
   await page.locator('.result').waitFor();
   assert.deepEqual(await stored(page, 'walks'), [{ id: 1, d: '2026-11-28', km: 5 }]);
-  assert.match(await page.locator('.dl-week').innerText(), /5\skm más para la semana del 23 de noviembre\./, 'a walk of an earlier week says which');
+  assert.match(await page.locator('.dl-week').innerText(), /5\skm guardados para el sábado, 28 de noviembre\./, 'a walk of an earlier week says which');
 });
 await test('log: Escape and the back button close the sheet; back from the result goes home', {}, async (page) => {
   await hub(page, on());
@@ -549,22 +545,21 @@ for (const text of [100, 130]) await test('result at the floor: Compartir and Li
   await logWalk(page, 3, { day: '2026-12-04' });
   await onScreen(page, '#shareBtn', 'result, a short walk');
 });
-await test('result: a past week won says only that week, never today\'s streak', { motion: 'reduce' }, async (page) => {
+await test('result: a past walk shows its date without today\'s streak', { motion: 'reduce' }, async (page) => {
   await hub(page, on('2026-12-06'));
   await logWalk(page, 8, { day: '2026-11-15' });
   const week = await page.locator('.dl-week').innerText();
-  assert.match(week, /8\skm y la semana del 9 de noviembre, ganada\./);
+  assert.match(week, /8\skm guardados para el domingo, 15 de noviembre\./);
   assert.doesNotMatch(week, /Racha/);
 });
-await test('result: a short walk shows its km and the week bar fills from where it was to the new place', { setup: { walks: W(['2026-11-20', 9], ['2026-12-07', 4]), walkId: 2, stamps: { pontdinca: '2026-11-20', figueral: '2026-11-20' } } }, async (page) => {
+await test('result: a short solo walk adds an outing alongside a group walk', { setup: { walks: [{ id: 1, d: '2026-11-20', km: 9 }, { id: 2, d: '2026-12-07', km: 4, g: 1 }], walkId: 2 } }, async (page) => {
   await hub(page, on('2026-12-08'));
-  await logWalk(page, 3, { wait: false });
-  const bar = page.locator('.dl-week .dl-bar i');
-  assert.deepEqual(await bar.evaluate((e) => [e.style.getPropertyValue('--from'), e.style.getPropertyValue('--fill')]), ['0.29', '0.5'], 'from 4 to 7 of 14 km (Es Figueral reached before the week)');
-  assert.doesNotMatch(await page.locator('.dl-week .dl-bar').innerText(), /\d/, 'no numbers on the bar');
-  await page.waitForFunction(() => !Kit.update.isBusy(), null, { timeout: 15000 });
-  await page.waitForFunction(() => { const i = document.querySelector('.dl-week .dl-bar i'), b = i.parentElement; return Math.abs(i.getBoundingClientRect().width / b.getBoundingClientRect().width - 0.5) < 0.02; }, null, { timeout: 3000 });
-  assert.match(await page.locator('.dl-week').innerText(), /3\skm más para tu semana\./);
+  await logWalk(page, 3);
+  assert.match(await page.locator('.dl-week').innerText(), /3\skm guardados · 2 caminatas esta semana/);
+  await page.locator('#donePlan').click();
+  await page.locator('[data-plan="2026-12-09"]').click();
+  await page.locator('#inviteBtn').waitFor();
+  assert.equal(await stored(page, 'walkPlan'), '2026-12-09');
 });
 await test('share: a walk from another day says "ayer" or the weekday, never a short "mar"', { motion: 'reduce', setup: { walks: W(['2026-11-20', 9]), walkId: 1 } }, async (page) => {
   await page.addInitScript(() => {
@@ -1572,12 +1567,12 @@ await test('reto: catching up: the result says so with a caught line, its card g
 await test('reto: no ghost in march mode', { motion: 'reduce', setup: { walks: W(['2026-12-01', 9]), walkId: 1, reto: 'consell' } }, async (page) => {
   await page.goto(`${on()}&march`);
   await page.locator('#marchBtn').waitFor();
-  assert.equal(await page.locator('.ghost-llum, #retoLine, #proposeBtn').count(), 0);
+  assert.equal(await page.locator('.ghost-llum, #retoLine, #planBtn').count(), 0);
 });
 for (const [width, height] of [[360, 640], [390, 844]]) for (const dark of [false, true]) for (const lang of ['es', 'ca', 'en']) {
-  await test(`reto (${lang}): the ghost, its line and Proponer caminata fit; Llum, her town and the button stay in view`, { width, height, dark, setup: { walks: W(['2027-02-06', 14]), walkId: 1, lang, reto: 'binissalem' } }, async (page) => {
+  await test(`reto (${lang}): the ghost, its line and the planner fit; Llum, her town and the button stay in view`, { width, height, dark, setup: { walks: W(['2027-02-06', 14]), walkId: 1, lang, reto: 'binissalem' } }, async (page) => {
     await hub(page, on('2027-02-17'));
-    await fits(page, [...SHELL, '.route-card', '.ghost-llum', '#retoLine', '.rl', '.walker', '.where-next', '#proposeBtn', '#logBtn'], 'home with a challenge');
+    await fits(page, [...SHELL, '.route-card', '.ghost-llum', '#retoLine', '.rl', '.walker', '.where-next', '#planBtn', '#logBtn'], 'home with a challenge');
     await onScreen(page, '#logBtn', 'home with a challenge');
     assert.ok(await llumOnTop(page), 'Llum stays on top');
     const clear = await page.evaluate(() => { // the ghost never covers a town label
@@ -1587,36 +1582,55 @@ for (const [width, height] of [[360, 640], [390, 844]]) for (const dark of [fals
     assert.ok(clear, 'the town labels stay clear of the ghost');
   });
 }
-for (const [width, height, text] of [[360, 640, 130], [390, 844, 160]]) await test('reto: large text: the ghost\'s line and Proponer caminata fit', { width, height, text, setup: { walks: W(['2027-02-06', 14]), walkId: 1, lang: 'ca', reto: 'binissalem' } }, async (page) => {
+for (const [width, height, text] of [[360, 640, 130], [390, 844, 160]]) await test('reto: large text: the ghost\'s line and the planner fit', { width, height, text, setup: { walks: W(['2027-02-06', 14]), walkId: 1, lang: 'ca', reto: 'binissalem' } }, async (page) => {
   await hub(page, on('2027-02-17'));
-  await fits(page, [...SHELL, '.route-card', '.ghost-llum', '#retoLine', '.where-next', '#proposeBtn', '#logBtn'], 'home with a challenge');
+  await fits(page, [...SHELL, '.route-card', '.ghost-llum', '#retoLine', '.where-next', '#planBtn', '#logBtn'], 'home with a challenge');
 });
 
 // ---------- group walks ----------
-await test('group: Proponer caminata invites to the next town on its date, with its km; my town in the link; after Caimari a walk of its km; never on the night', { setup: { walks: W(['2026-12-01', 9]), walkId: 1 } }, async (page) => {
+await test('walk planner: share the chosen day on a Llum card; friends can accept it or pick another', { motion: 'reduce', width: 360, height: 640 }, async (page) => {
   await page.addInitScript(copyHook);
   await hub(page, on());
-  const [btn, log] = await Promise.all([page.locator('#proposeBtn span').boundingBox(), page.locator('#logBtn').boundingBox()]);
-  assert.ok(btn.height < log.height / 2, 'quiet next to the big button');
-  assert.match(await page.locator('.where-next').innerText(), /13 de febrero\.\s+Proponer caminata$/, 'by the next town\'s date');
-  assert.equal(await copiedCard(page, () => page.locator('#proposeBtn').click()),
-    'Sábado 13 de febrero: ¿vamos juntos a Santa Maria del Camí? 13 km\nCada uno a su ritmo, todos juntos.\nEntrena tú también con Llum: https://lluc.rvlabs.app/?reto=figueral');
-  await page.locator('.langs [data-lang=ca]').click();
-  assert.match(await copiedCard(page, () => page.locator('#proposeBtn').click()), /^Dissabte 13 de febrer: anam plegats a Santa Maria del Camí\? 13 km\n/);
-  await page.locator('.langs [data-lang=es]').click();
-  await page.evaluate((id) => localStorage.setItem(`${id}.walks`, '[]'), STORE);
-  await page.goto(on());
-  assert.equal(await copiedCard(page, () => page.locator('#proposeBtn').click()),
-    'Sábado 19 de diciembre: ¿vamos juntos a Pont d\'Inca? 4 km\nCada uno a su ritmo, todos juntos.\nEntrena tú también con Llum: https://lluc.rvlabs.app/', 'from Palma: the plain link');
-  await page.evaluate((id) => localStorage.setItem(`${id}.walks`, '[{"id":1,"d":"2027-06-01","km":36}]'), STORE);
-  await page.goto(on('2027-07-01'));
-  assert.match(await copiedCard(page, () => page.locator('#proposeBtn').click()), /^Sábado 3 de julio: ¿caminamos juntos 35 km\?\n/, 'after Caimari');
-  await page.goto(on('2027-08-01'));
-  await page.locator('.where').waitFor();
-  assert.equal(await page.locator('#proposeBtn').count(), 0, 'the next Saturday is the night itself');
-  await page.goto(`${on()}&march`);
+  await page.locator('#planBtn').click();
+  await fits(page, ['.plan-sheet', '.kit-sheet-head h2', '.plan-form .chip', '#planDate', '#savePlan'], 'walk day picker');
+  await page.locator('#savePlan').click();
+  assert.ok(await page.locator('#planMessage').isVisible(), 'an empty day needs a choice');
+  await page.locator('#planDate').fill('2026-12-10');
+  await page.locator('#savePlan').click();
+  assert.equal(await stored(page, 'walkPlan'), '2026-12-10');
+  await page.reload();
+  await page.locator('#inviteBtn').waitFor();
+  await onScreen(page, '#logBtn', 'home with a planned walk');
+  const text = await copiedCard(page, () => page.locator('#inviteBtn').click());
+  assert.equal(text, '¿Caminamos juntos?\nJueves, 10 de diciembre\n¿No te va bien? Elige otro día.\nGuarda el día o elige otro: https://lluc.rvlabs.app/?walk=2026-12-10');
+
+  await page.goto(`${on()}&walk=2026-12-09`);
+  await page.locator('#acceptInvite').waitFor();
+  assert.equal(await stored(page, 'walkPlan'), '2026-12-10', 'opening the link preserves an existing plan');
+  await page.locator('#acceptInvite').click();
+  assert.equal(await stored(page, 'walkPlan'), '2026-12-09');
+  assert.equal(await page.evaluate(() => new URL(location.href).searchParams.has('walk')), false);
+
+  await page.goto(`${on()}&walk=2026-12-10`);
+  await page.getByRole('button', { name: 'Elegir otro día' }).click();
+  await page.locator('[data-plan="2026-12-06"]').click();
+  assert.equal(await stored(page, 'walkPlan'), '2026-12-06');
+  await logWalk(page, 2);
+  assert.equal(await stored(page, 'walkPlan'), '2026-12-06', 'today’s log preserves tomorrow’s plan');
+
+  await page.goto(on('2026-12-06'));
+  await logWalk(page, 2);
+  assert.equal(await stored(page, 'walkPlan'), null, 'logging on the planned day completes it');
+  await page.locator('#doneBtn').click();
+  await page.locator('#planBtn').click();
+  await page.locator('[data-plan="2026-12-06"]').click();
+  await page.goto(`${on('2026-12-07')}&walk=2026-12-06`);
+  await page.locator('#planBtn').waitFor();
+  assert.equal(await page.locator('#inviteBtn, #acceptInvite').count(), 0, 'past plans and invites have expired');
+
+  await page.goto(`${on()}&march&walk=2026-12-10`);
   await page.locator('#marchBtn').waitFor();
-  assert.equal(await page.locator('#proposeBtn').count(), 0, 'hidden in march mode');
+  assert.equal(await page.locator('#planBtn, #acceptInvite').count(), 0, 'hidden in march mode');
 });
 await test('group: the tick "En grupo" is off and forgotten each time; a group walk keeps a mark, two boots in the Pasagüell and "juntos" on its card', {}, async (page) => {
   await page.addInitScript(copyHook);

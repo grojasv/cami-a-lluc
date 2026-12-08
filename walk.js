@@ -22,15 +22,21 @@
     nextTown: { es: 'Siguiente pueblo: {next}. Llegas con una caminata de {km} km.', ca: 'Següent poble: {next}. Hi arribes amb una caminada de {km} km.', en: 'Next town: {next}. A {km} km walk gets you there.' },
     kindDate: { es: 'Sin prisa: hacia el {date}.', ca: 'Sense pressa: cap al {date}.', en: 'No rush: around {date}.' },
     lastNight: { es: 'Tienes todos los sellos de entreno: solo queda la noche de verdad.', ca: 'Tens tots els segells d’entrenament: només queda la nit de veritat.', en: 'Every training stamp is yours: only the real night is left.' },
-    weekLabel: { es: 'Esta semana', ca: 'Aquesta setmana', en: 'This week' },
-    wkZero: { es: 'Por empezar', ca: 'Per començar', en: 'Not started yet' },
-    wkStarted: { es: 'Semana empezada', ca: 'Setmana començada', en: 'Week started' },
-    wkHalf: { es: 'Más de la mitad', ca: 'Més de la meitat', en: 'Past halfway' },
-    wkAlmost: { es: 'Ya casi', ca: 'Ja quasi', en: 'Nearly there' },
-    wkWon: { es: '¡Semana ganada!', ca: 'Setmana guanyada!', en: 'Week won!' },
-    streak1: { es: '1 semana', ca: '1 setmana', en: '1 week' },
-    streakN: { es: '{n} semanas', ca: '{n} setmanes', en: '{n} weeks' },
-    streakAria: { es: 'Racha: {n}', ca: 'Ratxa: {n}', en: 'Streak: {n}' },
+    weekWalk1: { es: '1 caminata esta semana', ca: '1 caminada aquesta setmana', en: '1 walk this week' },
+    weekWalkN: { es: '{n} caminatas esta semana', ca: '{n} caminades aquesta setmana', en: '{n} walks this week' },
+    planPrompt: { es: '¿Cuándo sales a caminar?', ca: 'Quan surts a caminar?', en: 'When’s your next walk?' },
+    planNext: { es: 'Próxima caminata', ca: 'Pròxima caminada', en: 'Next walk' },
+    planChoose: { es: 'Elige un día', ca: 'Tria un dia', en: 'Pick a day' },
+    planChange: { es: 'Cambiar día', ca: 'Canvia el dia', en: 'Change day' },
+    planAfterWalk: { es: 'Planear otra caminata', ca: 'Planeja una altra caminada', en: 'Pick my next walk' },
+    planTomorrow: { es: 'Mañana', ca: 'Demà', en: 'Tomorrow' },
+    planRemove: { es: 'Quitar día', ca: 'Lleva el dia', en: 'Clear planned day' },
+    planInvalid: { es: 'Elige un día entre hoy y la víspera de la marcha.', ca: 'Tria un dia entre avui i la vigília de la marxa.', en: 'Pick a day from today to the day before the march.' },
+    planInvite: { es: 'Invitar', ca: 'Convida', en: 'Invite friends' },
+    planIncoming: { es: 'Te invitan a caminar', ca: 'Et conviden a caminar', en: 'You’re invited for a walk' },
+    planAccept: { es: 'Guardar este día', ca: 'Guarda aquest dia', en: 'Save this day' },
+    planOwnDay: { es: 'Elegir otro día', ca: 'Tria un altre dia', en: 'Pick another day' },
+    planDismiss: { es: 'Cerrar invitación', ca: 'Tanca la invitació', en: 'Dismiss invite' },
     logBtn: { es: 'He caminado hoy', ca: 'Avui he caminat', en: 'I walked today' },
     // the log sheet
     logTitle: { es: '¿Cuánto has caminado?', ca: 'Quant has caminat?', en: 'How far did you walk?' },
@@ -47,11 +53,8 @@
     // what the event is, by the countdown (a friend opening a shared link sees it first)
     eventLine: { es: 'De Palma a Lluc a pie: 45 km de noche', ca: 'De Palma a Lluc a peu: 45 km de nit', en: 'Palma to Lluc on foot: 45 km at night' },
     // the result
-    doneWeekWon1: { es: '¡Semana ganada con {km}! Racha de 1 semana.', ca: 'Setmana guanyada amb {km}! Ratxa d’1 setmana.', en: 'Week won with {km}! Streak: 1 week.' },
-    doneWeekWonN: { es: '¡Semana ganada con {km}! Racha de {n} semanas.', ca: 'Setmana guanyada amb {km}! Ratxa de {n} setmanes.', en: 'Week won with {km}! Streak: {n} weeks.' },
-    doneWeekWonPast: { es: '{km} y la semana del {date}, ganada.', ca: '{km} i la setmana del {date}, guanyada.', en: '{km}, and the week of {date} is won.' },
-    doneWeekAdds: { es: '{km} más para tu semana.', ca: '{km} més per a la teva setmana.', en: '{km} more for your week.' },
-    doneWeekPast: { es: '{km} más para la semana del {date}.', ca: '{km} més per a la setmana del {date}.', en: '{km} more for the week of {date}.' },
+    doneWeekCount: { es: '{km} guardados · {count}', ca: '{km} guardats · {count}', en: '{km} saved · {count}' },
+    donePastWalk: { es: '{km} guardados para el {date}.', ca: '{km} guardats per al {date}.', en: '{km} saved for {date}.' },
     doneStay: { es: 'Sigues en {town}. Para {next} hace falta una de {km} km.', ca: 'Encara ets a {town}. Per a {next} en cal una de {km} km.', en: 'Still in {town}. {next} takes a {km} km walk.' },
     doneStayLast: { es: 'Sigues en {town}. Solo queda la noche de verdad.', ca: 'Encara ets a {town}. Només queda la nit de veritat.', en: 'Still in {town}. Only the real night is left.' },
     onWay: { es: 'Allá voy, paso a paso…', ca: 'Allà vaig, passa a passa…', en: 'On my way, step by step…' },
@@ -143,13 +146,10 @@
     retoWaits: { es: 'Alguien te espera en {town}', ca: 'Algú t’espera a {town}', en: 'Someone is waiting for you in {town}' },
     doneCaught: { es: '¡Has alcanzado a quien te esperaba en {town}!', ca: 'Has atrapat qui t’esperava a {town}!', en: 'You caught up with the friend waiting in {town}!' },
     shCaughtTitle: { es: '¡Te he alcanzado en {town}!', ca: 'T’he atrapat a {town}!', en: 'I caught up with you in {town}!' },
-    // a group walk: an invitation card, and a tick in the log sheet
-    proposeBtn: { es: 'Proponer caminata', ca: 'Proposa una caminada', en: 'Suggest a group walk' },
-    invTitle: { es: '¿Vamos juntos a {town}?', ca: 'Anam plegats a {town}?', en: 'Shall we walk to {town} together?' },
-    invTitleLast: { es: '¿Caminamos juntos?', ca: 'Caminam plegats?', en: 'Shall we walk together?' },
-    invText: { es: '{date}: ¿vamos juntos a {town}? {km} km', ca: '{date}: anam plegats a {town}? {km} km', en: '{date}: shall we walk to {town} together? {km} km' },
-    invTextLast: { es: '{date}: ¿caminamos juntos {km} km?', ca: '{date}: caminam plegats {km} km?', en: '{date}: shall we walk {km} km together?' },
-    invPace: { es: 'Cada uno a su ritmo, todos juntos.', ca: 'Cadascú al seu ritme, tots plegats.', en: 'Everyone at their own pace, all together.' },
+    // a walk invitation, and a tick in the log sheet
+    invTitle: { es: '¿Caminamos juntos?', ca: 'Caminam plegats?', en: 'Fancy a walk?' },
+    invFlexible: { es: '¿No te va bien? Elige otro día.', ca: 'No et va bé? Tria un altre dia.', en: 'Busy that day? Pick your own.' },
+    invLink: { es: 'Guarda el día o elige otro: {url}', ca: 'Guarda el dia o tria’n un altre: {url}', en: 'Save the day or choose another: {url}' },
     groupTick: { es: 'En grupo', ca: 'En grup', en: 'With the group' },
     groupWalk: { es: 'en grupo', ca: 'en grup', en: 'with the group' },
     shWalkTitleG: { es: 'Entrenando juntos para ir a Lluc', ca: 'Entrenant plegats per anar a Lluc', en: 'Training together for Lluc' },
@@ -179,6 +179,8 @@
   };
   const today = () => isoDay(now());
   const FORCE_MARCH = params.has('march'); // ?march: march mode on any day and any host (to try it before the night)
+  const plannedDay = () => Route.planDay(R(), store.get('walkPlan', null), today());
+  const incomingDay = () => Route.planDay(R(), new URLSearchParams(location.search).get('walk'), today());
   const walks = () => { const w = store.get('walks', []); return Array.isArray(w) ? w : []; };
   // ?march outside the march window is a rehearsal: its stamps live in memory only (gone on reload) and never touch marchLog,
   // so trying it in December never spoils the real night. The real log only ever counts the stamps inside the window.
@@ -401,13 +403,11 @@
     const n = Route.daysLeft(r, today());
     return n === 0 ? t('marchToday') : n === 1 ? t('daysLeft1') : t('daysLeft', { n });
   }
-  // Two little coral boots side by side: a walk with the group (the Pasagüell's list, the propose button).
+  // Two little coral boots mark a group walk.
   const BOOT = (x) => `<g transform="translate(${x} 0)"><path d="M2.2 1.6q0-.9.9-.9h5.6q.9 0 .9.9v5.5l1.4.4c2.6.8 4 2 4 3.6v1.2H2.2z" fill="#ff8a6b"/><rect x="1.6" y="12" width="13.8" height="2.8" rx="1.3" fill="#7a2e1d"/>
     <path d="M8.6 3.7H5.6M8.6 6H5.6" stroke="#fff3e6" stroke-width="1.1" stroke-linecap="round"/></g>`;
   const BOOTS = `<svg class="boots" viewBox="0 0 32 15" aria-hidden="true">${BOOT(0)}${BOOT(16)}</svg>`;
-  // The group walk to propose (Route.groupWalk), or null; the date in words with no comma: "Sábado 19 de diciembre".
   const cap = (x) => x.charAt(0).toLocaleUpperCase(Kit.locale(App.lang)) + x.slice(1);
-  const satWords = (iso) => cap(`${fmtDay(iso, { weekday: 'long' })} ${fmtDay(iso, { day: 'numeric', month: 'long' })}`);
   function whereBlock(p) {
     const r = R(), at0 = p.stop, nx = p.next;
     const title = at0.n === 0 ? esc(t('atPalma')) : rich('reachedTown', { town: B(at0.name) });
@@ -417,21 +417,88 @@
       const date = Route.targetDate(r, nx, today());
       sub = `${rich(at0.n === 0 ? 'firstTown' : 'nextTown', { next: B(nx.name), km: fmtKm(nx.km) })}${date ? ` <span class="kind">${esc(t('kindDate', { date: kindDate(date) }))}</span>` : ''}`;
     }
-    const group = Route.groupWalk(r, walks(), today());
-    // A quiet link at the end of the date's sentence: it takes a line of its own only when the sentence leaves no room.
-    const propose = group ? ` <button type="button" class="propose" id="proposeBtn" data-act="propose">${BOOTS}<span>${esc(t('proposeBtn'))}</span></button>` : '';
-    return `<section class="where card"><h2 class="where-title"><span class="where-ic" aria-hidden="true">🌙</span> <span>${title}</span></h2><p class="where-next">${sub}${propose}</p></section>`;
+    return `<section class="where card"><h2 class="where-title"><span class="where-ic" aria-hidden="true">🌙</span> <span>${title}</span></h2><p class="where-next">${sub}</p></section>`;
   }
-  const WEEK_WORD = { zero: 'wkZero', started: 'wkStarted', half: 'wkHalf', almost: 'wkAlmost', won: 'wkWon' };
-  const weekState = (wk) => WEEK_WORD[Route.weekWord(wk)];
-  function weekBlock(wk, streak) {
-    const state = t(weekState(wk));
-    return `<section class="week card${wk.won ? ' won' : ''}">
-      <div class="week-head"><span class="week-label">${esc(t('weekLabel'))}</span><b class="week-state">${esc(state)}</b>
-        ${streak >= 1 ? `<span class="streak" aria-label="${esc(t('streakAria', { n: streak }))}"><span aria-hidden="true">🔥</span> ${esc(streak === 1 ? t('streak1') : t('streakN', { n: streak }))}</span>` : ''}</div>
-      <div class="bar" role="img" aria-label="${esc(`${t('weekLabel')}: ${state}`)}"><i style="--fill:${wk.fill > 0 ? r2(Math.max(0.05, wk.fill)) : 0}"></i></div>
+
+  const weekCount = (w, day) => {
+    const n = Route.weekWalks(w, day);
+    return t(n === 1 ? 'weekWalk1' : 'weekWalkN', { n });
+  };
+
+  function weekBlock(w, day, training) {
+    const plan = training && plannedDay(), invite = training && incomingDay();
+    return `<section class="week card">
+      <p class="week-state">${esc(weekCount(w, day))}</p>
+      ${invite ? `<div class="plan-row"><h2>${esc(t('planIncoming'))} <span>${esc(cap(kindDate(invite)))}</span></h2>
+        <button type="button" class="plan-dismiss" data-act="dismissInvite" aria-label="${esc(t('planDismiss'))}">×</button></div>
+        <div class="plan-actions"><button type="button" class="plan-link" id="acceptInvite" data-act="acceptInvite">${esc(t('planAccept'))}</button>
+        <button type="button" class="plan-link" data-act="planWalk">${esc(t('planOwnDay'))}</button></div>`
+        : training ? `<div class="plan-row"><h2>${plan ? `${esc(t('planNext'))} <span>${esc(cap(kindDate(plan)))}</span>` : esc(t('planPrompt'))}</h2>
+        <div class="plan-actions"><button type="button" class="plan-link" id="planBtn" data-act="planWalk">${esc(t(plan ? 'planChange' : 'planChoose'))}</button>
+        ${plan ? `<button type="button" class="plan-link invite-link" id="inviteBtn" data-act="inviteWalk">${BOOTS}${esc(t('planInvite'))}</button>` : ''}</div></div>` : ''}
     </section>`;
   }
+
+  function clearInvite() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('walk')) return;
+    url.searchParams.delete('walk');
+    history.replaceState(history.state, '', url.href);
+  }
+
+  function setPlan(day) {
+    if (day) store.set('walkPlan', day);
+    else store.del('walkPlan');
+    clearInvite();
+    if (day && location.hash === '#/done') {
+      location.hash = '#/';
+      return;
+    }
+    App.route();
+    view.querySelector('#planBtn, #donePlan')?.focus({ preventScroll: true });
+  }
+
+  acts.dismissInvite = () => {
+    clearInvite();
+    App.route();
+    view.querySelector('#planBtn')?.focus({ preventScroll: true });
+  };
+  acts.acceptInvite = () => {
+    const day = incomingDay();
+    if (day) setPlan(day);
+  };
+  acts.planWalk = () => {
+    const day = today(), max = Route.addDays(R().march, -1), plan = plannedDay(), invite = incomingDay();
+    if (FORCE_MARCH || day > max) return;
+    const tomorrow = Route.addDays(day, 1);
+    const sheet = Kit.sheet.open({
+      title: t(invite ? 'planOwnDay' : 'planChoose'),
+      className: 'plan-sheet',
+      body: `<form class="plan-form" novalidate>
+        <div class="chips">
+          <button type="button" class="chip" data-plan="${day}">${esc(t('today'))}</button>
+          ${tomorrow <= max ? `<button type="button" class="chip" data-plan="${tomorrow}">${esc(t('planTomorrow'))}</button>` : ''}
+        </div>
+        <label class="day-pick"><span>${esc(t('otherDay'))}</span>
+          <input type="date" id="planDate" min="${day}" max="${max}" value="${plan || ''}" aria-describedby="planMessage"></label>
+        <p class="km-msg" id="planMessage" role="alert" hidden>${esc(t('planInvalid'))}</p>
+        <button type="submit" class="btn go-btn" id="savePlan">${esc(t('save'))}</button>
+        ${plan && !invite ? `<button type="button" class="plan-link" id="clearPlan">${esc(t('planRemove'))}</button>` : ''}
+      </form>`,
+    });
+    const input = sheet.body.querySelector('#planDate'), message = sheet.body.querySelector('#planMessage');
+    const choose = (value) => {
+      const next = Route.planDay(R(), value, today());
+      if (!next) { message.hidden = false; input.focus(); return; }
+      sheet.close();
+      setPlan(next);
+    };
+    sheet.body.querySelectorAll('[data-plan]').forEach((btn) => btn.addEventListener('click', () => choose(btn.dataset.plan)));
+    sheet.body.querySelector('#clearPlan')?.addEventListener('click', () => { sheet.close(); setPlan(null); });
+    input.addEventListener('input', () => { message.hidden = true; });
+    sheet.body.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); choose(input.value); });
+  };
+
   // Home is the night itself while the march is on (or with ?march), the finished route once Lluc is stamped and the night is
   // over, and the training look otherwise (also after a night with no stamps, or a night that stopped before Lluc).
   function mode() {
@@ -457,9 +524,9 @@
         <p class="bubble kit-bubble" data-tail="bottom" id="bubble" style="--kit-tail-at:${tailAt(at(k).x)}">${esc(lineFor(w.length ? [m, 'hello'] : ['hello']))}</p>
         ${routeCard({ k, pose, pill: countdown(), sub: Route.phase(r, now()) === 'training' && k <= EVENT_KM ? t('eventLine') : '', ghost: reto })}
       </section>
-      ${partial}${whereBlock(p)}
-      ${weekBlock(Route.week(r, w, day), Route.streak(r, w, day))}
+      ${weekBlock(w, day, Route.phase(r, now()) === 'training' && day < r.march)}
       <button type="button" class="btn go-btn" id="logBtn" data-act="log"><span aria-hidden="true">👣</span> ${esc(t('logBtn'))}</button>
+      ${partial}${whereBlock(p)}
       ${App.newsCard()}
       ${App.homeCards.map((f) => f()).join('')}`;
   }
@@ -554,10 +621,9 @@
     store.set('walkId', res.id);
     store.set('stamps', Route.stamps(r, res.walks, store.get('stamps', {}) || {}));
     const walk = res.walks[res.walks.length - 1];
-    const wb = Route.week(r, before, d), wa = Route.week(r, res.walks, d);
-    last = { walk, before, after: res.walks, fresh: Route.fresh(r, before, res.walks), weekWon: wa.won && !wb.won, thisWeek: Route.weekStart(d) === Route.weekStart(day),
-      streak: Route.streak(r, res.walks, day), fill0: wb.fill, fill1: wa.fill, shown: false, caught };
-    last.pools = caught ? ['caught', 'town', 'logged'] : last.fresh.length ? ['town', 'logged'] : last.weekWon ? ['weekWon', 'logged'] : km < Route.progress(r, res.walks).longest ? ['short', 'logged'] : ['logged'];
+    if (walk.d === plannedDay()) store.del('walkPlan');
+    last = { walk, before, after: res.walks, fresh: Route.fresh(r, before, res.walks), shown: false, caught };
+    last.pools = caught ? ['caught', 'town', 'logged'] : last.fresh.length ? ['town', 'logged'] : ['logged'];
     last.vars = caught ? { name: caught.name } : last.fresh.length ? { name: last.fresh[last.fresh.length - 1].name } : null;
     // Llum's line is picked once (its pool and place in it) and said in the language on screen, so a language switch follows.
     const pool = firstPool(last.pools), list = pool && data.lines[pool];
@@ -623,13 +689,12 @@
   }
   // The week's line, with the km just saved: a week won this week says the streak; a past week won says only that week.
   function weekText(L) {
-    const km = B(`${fmtKm(L.walk.km)}\u00a0km`), date = fmtDay(Route.weekStart(L.walk.d), { day: 'numeric', month: 'long' });
-    if (L.weekWon && L.thisWeek) return L.streak > 1 ? rich('doneWeekWonN', { km, n: L.streak }) : rich('doneWeekWon1', { km });
-    if (L.weekWon) return rich('doneWeekWonPast', { km, date });
-    if (L.thisWeek) return rich('doneWeekAdds', { km });
-    return rich('doneWeekPast', { km, date });
+    const km = B(`${fmtKm(L.walk.km)}\u00a0km`), day = today();
+    if (Route.weekStart(L.walk.d) === Route.weekStart(day)) {
+      return rich('doneWeekCount', { km, count: weekCount(L.after, day) });
+    }
+    return rich('donePastWalk', { km, date: kindDate(L.walk.d) });
   }
-  const barFill = (f) => (f > 0 ? r2(Math.max(0.05, f)) : 0);
   function routeText(L) {
     const p = Route.progress(R(), L.after);
     if (L.fresh.length > 1) return rich('doneTowns', { town: B(p.stop.name), n: L.fresh.length });
@@ -647,8 +712,9 @@
         ${routeCard({ k: anim ? k0 : k1, pose: anim ? 'walk' : 'cheer', tap: false, to: anim ? k1 : null })}
       </section>
       <ul class="done-lines">
-        <li class="dl dl-week${anim ? ' pending' : ''}" id="dlWeek"><span class="dl-ic" aria-hidden="true">${L.weekWon ? '🔥' : '👟'}</span>
-          <span class="dl-body"><span>${weekText(L)}</span><span class="bar dl-bar" role="img" aria-label="${esc(`${t('weekLabel')}: ${t(weekState({ fill: L.fill1, won: L.fill1 >= 1 }))}`)}"><i style="--from:${barFill(L.fill0)};--fill:${barFill(L.fill1)}"></i></span></span></li>
+        <li class="dl dl-week${anim ? ' pending' : ''}" id="dlWeek"><span class="dl-ic" aria-hidden="true">👟</span>
+          <div class="dl-body"><span>${weekText(L)}</span>
+            ${!FORCE_MARCH && today() < r.march ? `<button type="button" class="plan-link" id="donePlan" data-act="planWalk">${esc(t(plannedDay() ? 'planChange' : 'planAfterWalk'))}</button>` : ''}</div></li>
         <li class="dl dl-route${anim ? ' pending' : ''}" id="dlRoute"><span class="dl-ic" aria-hidden="true">🌙</span><span>${routeText(L)}</span></li>
         ${L.caught ? `<li class="dl dl-caught${anim ? ' pending' : ''}" id="dlCaught"><span class="dl-ic" aria-hidden="true">${window.Mascot ? Mascot.head('cheer') : ''}</span><span>${rich('doneCaught', { town: B(L.caught.name) })}</span></li>` : ''}
       </ul>
@@ -779,20 +845,21 @@
     const town = last.fresh[last.fresh.length - 1];
     shareCard(last.caught ? { caught: last.caught } : town ? { stop: town } : { walk: last.walk });
   };
-  // "Proponer caminata": an invitation to the group for the next town on the date the screen shows for it (after Caimari, a walk
-  // of Caimari's km on the next Saturday). Its link is the app's, with your own town as a challenge, like every training card.
   async function inviteCard() {
-    const r = R(), w = walks(), g = Route.groupWalk(r, w, today());
-    if (!g) return null;
+    const day = plannedDay();
+    if (!day || FORCE_MARCH) return null;
     const app = await Kit.app().catch(() => ({}));
-    const url = retoLink(app.url || Kit.base, w), date = satWords(g.date), km = fmtKm(g.km);
-    const o = { title: g.stop ? t('invTitle', { town: g.stop.name }) : t('invTitleLast'), value: `${km} km`, label: date,
-      lines: [t('invPace'), t('eventLine')],
-      mascot: scene({ k: standAt(w), pose: 'walk', stamp: g.stop ? { stop: g.stop, state: 'off' } : null }), file: `cami-a-lluc-juntos-${g.date}.png` };
-    o.text = [g.stop ? t('invText', { date, town: g.stop.name, km }) : t('invTextLast', { date, km }), t('invPace'), t('shJoin', { url })].join('\n');
-    return Kit.share.open({ ...o, url, pose: 'walk', theme: 'light', colors: CARD });
+    const link = new URL(app.url || Kit.base, location.href);
+    link.searchParams.set('walk', day);
+    const title = t('invTitle'), date = cap(kindDate(day)), flexible = t('invFlexible');
+    return Kit.share.open({
+      title, value: date, lines: [flexible], url: link.href,
+      text: [title, date, flexible, t('invLink', { url: link.href })].join('\n'),
+      mascot: scene({ k: standAt(walks()), pose: 'walk' }), file: `cami-a-lluc-juntos-${day}.png`,
+      theme: 'light', colors: CARD,
+    });
   }
-  acts.propose = () => inviteCard();
+  acts.inviteWalk = () => inviteCard();
   acts.shareTown = (el) => { const s = R().stops.find((x) => x.id === el.dataset.id); if (s) shareCard({ stop: s }); };
 
   // ---------- the Pasagüell ----------

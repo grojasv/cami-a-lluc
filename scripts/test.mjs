@@ -765,17 +765,18 @@ test('route: a challenge is caught when the walks reach its town or pass it', ()
   assert.equal(Route.caught(route, 'nope', W(['2026-12-01', 40])), false);
   assert.equal(Route.caught(route, null, W(['2026-12-01', 40])), false);
 });
-test('route: a group walk is proposed to the next town on its date, a later Saturday once passed, never on the night', () => {
-  assert.deepEqual(Route.groupWalk(route, [], '2026-12-05'), { stop: route.stops[1], km: 4, date: '2026-12-19' });
-  assert.deepEqual(Route.groupWalk(route, W(['2026-12-01', 9]), '2026-12-05'), { stop: route.stops[3], km: 13, date: '2027-02-13' });
-  const late = Route.groupWalk(route, [], '2027-01-04'); // Pont d'Inca's Saturday has passed: the kind date
-  assert.equal(late.date, Route.targetDate(route, 'pontdinca', '2027-01-04'));
-  assert.equal(Route.weekday(late.date), 5);
-  const after = Route.groupWalk(route, W(['2027-06-01', 36]), '2027-06-02'); // after Caimari: its km, the next Saturday
-  assert.deepEqual(after, { stop: null, km: 35, date: '2027-06-05' });
-  assert.equal(Route.groupWalk(route, W(['2027-06-01', 36]), '2027-06-05').date, '2027-06-12', 'on a Saturday: the next one');
-  assert.equal(Route.groupWalk(route, W(['2027-06-01', 36]), '2027-08-01'), null, 'the next Saturday is the march');
-  assert.equal(Route.groupWalk(route, W(['2027-06-01', 33]), '2027-07-28'), null, 'the kind date would be the march');
+test('route: plans can be made from today until the day before the march', () => {
+  assert.equal(Route.planDay(route, '2026-12-05', '2026-12-05'), '2026-12-05');
+  assert.equal(Route.planDay(route, '2026-12-04', '2026-12-05'), null);
+  assert.equal(Route.planDay(route, '2027-02-29', '2026-12-05'), null);
+  assert.equal(Route.planDay(route, '2027-08-06', '2027-08-06'), '2027-08-06');
+  assert.equal(Route.planDay(route, '2027-08-07', '2027-08-06'), null);
+});
+test('route: weekly outings include each solo or group walk logged through today', () => {
+  const walks = W(['2026-12-06', 5], ['2026-12-07', 0.1], ['2026-12-07', 30], ['2026-12-09', 1]);
+  walks[2].g = 1;
+  assert.equal(Route.weekWalks(walks, '2026-12-08'), 2);
+  assert.equal(Route.weekWalks(walks, '2026-12-14'), 0);
 });
 test('route: days are local calendar days built from parts', () => {
   assert.equal(Route.isDay('2028-02-29'), true);

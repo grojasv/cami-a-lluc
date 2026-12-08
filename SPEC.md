@@ -1,12 +1,12 @@
 # Camí a Lluc: spec (v1)
 
-Decisions are made with Guille and dated; the code follows this page, not the other way round. All decisions below: 2026-12-05.
+Decisions are made with Guille and dated. Decisions without a date are from 2026-12-05.
 
 ## Goal
-1. **Get a group of friends to Lluc.** Each one trains alone for the *Des Güell a Lluc a peu* night walk (Palma to the Santuari de Lluc,
+1. **Get a group of friends to Lluc.** Friends train on their own or together for the *Des Güell a Lluc a peu* night walk (Palma to the Santuari de Lluc,
    about 45 km on asphalt, expected Saturday 7 August 2027, 23:00). The app makes progress visible, fun and easy to show.
 2. **Pull more people in.** Every walk and every town makes a good-looking card to send to the chat, with the link to the app.
-3. Stay tiny: log a walk, see where you are, share. No plan, no accounts, no advice.
+3. Stay tiny: pick a day, log a walk, see where you are, share. No accounts or prescribed training plan.
 
 The users are a mixed group, mostly beginners. A slow start must never read as failing: no red, no "late".
 
@@ -15,8 +15,7 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 - **Your longest single walk** is how far along the route you have got. Walk 13 km in one go, anywhere, and Llum has reached
   Santa Maria del Camí, because that is how far it is from the start. A town reached gives a **stamp** in the Pasagüell: the stamps are the only rewards.
 - Training stamps go up to Caimari (35 km). Coll de sa Batalla and Lluc are stamped only on the night, in march mode.
-- **The week:** every km of every walk adds to a weekly goal that grows with your town. A week won keeps the **streak**.
-- The two never mix on screen: **the route speaks in towns (yellow), the week is a bar that fills with no numbers (green).**
+- **The week:** Home counts each walk logged Monday through today. A solo walk and a group walk each add one outing. The Pasagüell still shows the distance-based streak.
 
 ## Decisions
 
@@ -30,9 +29,9 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 | Logging | Only the km of each walk (one decimal). Date is today, or a past day chosen. Walks can be deleted. |
 | Guidance | None. The app shows where you are, the next town and its target date. No training plan, no medical or nutrition advice. |
 | Behind | Kind. When a town's target date has passed, the date shown quietly becomes a later Saturday. Never "late", never red. |
-| First open | Straight in: Llum in Palma, the countdown and the button. No questions, no name. |
+| First open | Straight in: Llum in Palma, the countdown and the buttons to choose a day or log a walk. |
 | Sharing | Share cards (`Kit.share.open`) after any walk and at each town reached. **No name on the card.** The card carries the app's address. |
-| Short walks | Count for the week only. The screen says so in one line after logging. 2026-12-06: the result shows the km just saved and the week's bar filling from where it was to the new place (no numbers on the bar; at once with reduced motion). A past week won says only that week is won, never today's streak. |
+| Short walks | Every walk counts toward the week’s outings. The result shows the distance saved and the updated count, or the logged date if it was in an earlier week. |
 | Event line | 2026-12-06: at the foot of the route card, under the countdown, one line says what this is ("De Palma a Lluc a pie: 45 km de noche"), for a friend arriving from a shared card. Training only, while Llum is at Palma or Pont d'Inca (further on, the screen needs the room at 360×640). Inside the pill it crowded the Lluc label and covered Llum with large text. |
 | Catalan | 2026-12-06: Mallorcan throughout, UI and Llum alike ("Som a…", "Caminam", "Surt cap a Lluc!", "Guarda", "quasi"). |
 | Stamp inks | 2026-12-06: on screen an inked stamp takes `--ink-N` from the page: deep inks on the light (dawn) page, the bright ones at night. Share cards always use the bright ones. |
@@ -43,8 +42,9 @@ The users are a mixed group, mostly beginners. A slow start must never read as f
 | Rehearsal | 2026-12-06: `?march` outside the march window is a **rehearsal**: the pill says "Ensayo de la noche", the hint under the button says nothing is kept, and its stamps live in memory only (gone on reload), never in `marchLog`. Only stamps inside the window (the march date 18:00 to 14:00 the next day) count anywhere, so a rehearsal stamp kept by 0.1.x heals by itself. |
 | Night time | The total on the Lluc card runs from the first stamp of the night (the Plaça Güell unless it was forgotten) to the Lluc stamp, in minutes. |
 | After the night | With Lluc stamped: Home keeps the finished route at sunrise, the medal and a keepsake line with the date and the time taken (walking can still be logged). With stamps but no Lluc: the training look with one kind line saying how far the night went. With none: the training look; the pill says "¡Hasta la próxima marcha!", never a negative count. |
-| Challenge link | 2026-12-06: the link on every training card (walk, town, caught, invitation) carries the sender's town, `?reto=<stop id>` (Pont d'Inca to Caimari; nothing from Palma; no name, nothing else), through the kit's `url` option, so the card's footer shows it too. Opening it keeps the challenge in `reto` and takes the parameter off the address at once (`history.replaceState`): a reload or the installed app keeps it, and a link shared on never carries it by accident. Unknown ids are ignored; of several, only the furthest town is kept; one at or behind your own place is not kept. Home shows a faint second Llum (the same drawing, smaller, eyes still, not tappable) at that town, under Llum, and one line at the foot of the route card: "Alguien te espera en {town}". Not in march mode. A walk that reaches or passes the town celebrates it on the result (one line and a `caught` line of Llum's); Share there opens "¡Te he alcanzado en {town}!", whose link carries your own town, so it goes back round the chat. The challenge is then cleared: deleting walks never brings it back. No new reward: no stamp, no km. |
-| Group Saturdays | 2026-12-06: a quiet link **"Proponer caminata"** at the end of the next town's date line opens an invitation card: "Sábado 19 de diciembre: ¿vamos juntos a Pont d'Inca? 4 km", the date being the one the screen shows (`targetDate`). After Caimari it proposes a walk of Caimari's km on the next Saturday after today ("¿Caminamos juntos 35 km?"). Hidden when that date would be the march or later, and in march mode. Its link carries your own town, like every training card. The log sheet has one tick **"En grupo"** (off, never remembered): the walk is stored with `g: 1`, shows two little drawn boots in the Pasagüell, and its walk card says "Entrenando juntos". Nothing else changes: no stamp, no km, no streak effect. |
+| Challenge link | 2026-12-06: the link on walk, town and caught cards carries the sender's town, `?reto=<stop id>` (Pont d'Inca to Caimari; nothing from Palma; no name, nothing else), through the kit's `url` option, so the card's footer shows it too. Opening it keeps the challenge in `reto` and takes the parameter off the address at once (`history.replaceState`): a reload or the installed app keeps it, and a link shared on never carries it by accident. Unknown ids are ignored; of several, only the furthest town is kept; one at or behind your own place is not kept. Home shows a faint second Llum (the same drawing, smaller, eyes still, not tappable) at that town, under Llum, and one line at the foot of the route card: "Alguien te espera en {town}". Not in march mode. A walk that reaches or passes the town celebrates it on the result (one line and a `caught` line of Llum's); Share there opens "¡Te he alcanzado en {town}!", whose link carries your own town, so it goes back round the chat. The challenge is then cleared: deleting walks never brings it back. No new reward: no stamp, no km. |
+| Next walk | 2026-12-08: Pick today, tomorrow or a date before the march. The app keeps one upcoming day on the phone. Logging a walk for that day completes it. A past day expires quietly. The result offers a shortcut back to the planner. |
+| Invitations | 2026-12-08: Invite friends from a saved plan. A PNG card shows the date, Llum and the night route. Its link carries the date as `?walk=YYYY-MM-DD`. Friends can save that date, choose another or dismiss it. Opening the link preserves an existing plan until the friend chooses a day. The group tick still marks a completed group walk in the Pasagüell and on its walk card. |
 | Dropped | Strength exercises, the hikes list, fitness levels, steps, phases (all from the legacy app). |
 
 ## The route (`data/route.json`)
@@ -87,17 +87,14 @@ Stops 9 and 10 have `"march": true`: never reached by training.
 - `challengeStop(route, id)`: the training stop a `?reto=` names (Pont d'Inca to Caimari), else null. `challengeOf(route, walks)`: the
   one to send (the stop reached; null in Palma). `keepChallenge(route, kept, incoming, walks)`: the furthest of the two still ahead of
   the stop reached, else null. `caught(route, id, walks)`: the walks have reached that stop or passed it.
-- `groupWalk(route, walks, today)`: `{ stop, km, date }` for the next town on its `targetDate`; after Caimari `{ stop: null, km: 35 }`
-  on the next Saturday after today; null when the date is the march or later.
+- `planDay(route, day, today)` accepts valid calendar dates from today to the day before the march. `weekWalks(walks, day)` counts each outing from Monday through that day.
 
 ## Screens
 - **Home** (`#/`, tab "Camí"): the countdown pill; the route as a night profile with Llum on it (mood pose, tap to talk);
-  "Has llegado a {town}" and the next town with "una caminata de {km} km" and its date; the week bar (no numbers) with the streak;
-  the big button **He caminado hoy**. One screen at 360×640 with the button visible. With a friend's challenge: the faint second Llum at
-  its town and "Alguien te espera en {town}" at the foot of the route card. "Proponer caminata" at the end of the date line.
+  the weekly outing count and next-walk planner, then **He caminado hoy** and the next town’s distance and target date. The log button is visible at 360×640. With a friend’s challenge, a faint second Llum waits at that town.
 - **Log** (a sheet from the button): km field with big +/− and quick chips, optional other day, the tick "En grupo", Save. Then the **result**: Llum walks
   the stretch on the route with steps and sound (her bubble says she is on her way; the line for the arrival waits until she gets there, and
-  follows a language switch), arrives, and two lines say what happened to the week (with the km and the bar) and to the route; a new town shows its stamp thumping in. A tap anywhere (or **Saltar**, which takes the place of the buttons while she walks) ends the show at once, with the same end state. A **Share** button opens the card. Share and Done stay on screen above the bottom nav at 360×640, at any text size (sticky).
+  follows a language switch), arrives, and two lines say what happened to the week (with the km and the outing count) and to the route; a new town shows its stamp thumping in. A tap anywhere (or **Saltar**, which takes the place of the buttons while she walks) ends the show at once, with the same end state. A **Share** button opens the card and the next-walk link opens the planner. Share and Done stay on screen above the bottom nav at 360×640, at any text size (sticky).
 - **Pasagüell** (`#/pass`, tab): the stamps as a passport page (reached ones inked and dated, the others dashed with their km) first,
   on screen at 360×640; the night's stamps with their times once there are any; then the totals and the walks (newest first, deletable; a group walk with two little boots).
 - **March mode** (replaces Home while `phase` is `march`; `?march` forces it, on any host): the same route card, now for the night (all
@@ -136,6 +133,7 @@ Same number of lines per language; 12 words at most, no emoji, symbols or digits
 |---|---|
 | `lang`, `mute`, `newsSeen`, `lastVersion` | the shell's |
 | `walks` | `[{ "id": 1, "d": "2026-12-05", "km": 5.2 }]`, ids never reused; `"g": 1` on a walk logged "En grupo" |
+| `walkPlan` | The single planned walk date as `YYYY-MM-DD` |
 | `reto` | `"consell"`: a friend's challenge, the furthest town still ahead (cleared once caught) |
 | `stamps` | `{ "pontdinca": "2026-12-12" }`: the day each training stop was first reached (kept when a walk is deleted) |
 | `marchLog` | `{ "consell": "2027-08-08T02:10" }`: the stops tapped on the night, local time to the minute (the undo window lives in memory only). Entries outside the window are ignored and dropped on the next stamp. A rehearsal never writes here. |

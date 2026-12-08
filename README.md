@@ -15,17 +15,17 @@
 <p align="center"><img src="docs/phones.png" width="760" alt="Camí a Lluc on three phones: the night route from Palma with Llum on it and the next town, a walk being logged, and the Pasagüell with its inked stamps"></p>
 
 For a group of friends, mostly beginners, getting ready for the *Des Güell a Lluc a peu* night walk in Mallorca: 45 km from Palma
-to the Santuari de Lluc, in August 2027. Each one trains alone; the app makes the progress visible, fun and easy to show off.
+to the Santuari de Lluc, in August 2027. Friends can train on their own or together and see their progress along the route.
 
 ## What it does
 
 - **The real route, town by town:** your longest single walk is how far Llum has got. Walk 13 km anywhere and Llum is in
   Santa Maria del Camí, because that is how far it is from Palma.
 - **Stamps:** every town reached inks a stamp in the Pasagüell, the only reward: no points, no gear.
-- **A week that fills up:** every walk, even a short one, adds to a weekly bar; weeks won keep a streak. No numbers to chase, no red, never "late".
-- **Share cards:** each walk and each town makes a good-looking card for the group chat, with the app's address and no names.
+- **Your next walk:** pick a day and see how many walks you’ve done this week. Solo and group walks count equally.
+- **Share cards:** invite friends with a dated Llum card. They can save your day or pick their own. You can also share walks and town stamps.
 - **The night itself:** on the march night, a big button stamps each real stop with the time, all the way to sunrise at Lluc.
-- **Llum talks:** tap the moon for a line in ES, CA or EN, with a recorded voice. No plan, no accounts, no advice: everything stays on the phone.
+- **Llum talks:** tap the moon for a line in ES, CA or EN, with a recorded voice. Walks and chosen dates are saved on your phone.
 - **On the RV Labs kit:** install, offline, What's new, updates, a backup of your walks, seasonal costumes and a few secrets.
 
 ## Run it locally
