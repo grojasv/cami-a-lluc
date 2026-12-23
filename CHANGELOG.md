@@ -2,6 +2,11 @@
 
 All notable changes to Camí a Lluc. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/). New feature = minor, fix or content tweak = patch.
 
+## [0.4.1] - 2026-12-23
+### Fixed
+- Catalan: «Xit», not «Xxt», in the mascot's secret line.
+- Service worker cache `cami-a-lluc-0.4.1`.
+
 ## [0.4.0] - 2026-12-08
 ### Changed
 - Pick a day for your next walk, share a dated Llum invitation, and see how many outings you logged this week.
