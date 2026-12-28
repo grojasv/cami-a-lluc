@@ -475,13 +475,6 @@ button { font: inherit; color: inherit; }
   .foot { padding-top: 16px; }
 }
 @media (min-height: 701px) { .route-card { --pt: 12px; } } /* a little sky over Llum's head (and a hat) on taller phones */
-/* landscape phones: the route on the left, the rest on the right */
-@media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) {
-  body[data-route="home"] main { max-width: 920px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
-  body[data-route="home"] main > .hero { grid-row: 1 / span 5; }
-  body[data-route="home"] main > .week { margin-top: 0; }
-  body[data-route="home"] .chart { height: clamp(120px, 34dvh, 190px); }
-}
 
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }

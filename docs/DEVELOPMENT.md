@@ -32,8 +32,8 @@ node scripts/validate.mjs        # data, languages, spoken lines, version, servi
 node scripts/test.mjs            # the pure logic (mix.js) and the mascot
 node scripts/test-browser.mjs    # real Chrome: intro, languages, the lab, footer, updates, offline, costumes, backup, secrets, sizes
 ```
-Screen sizes: the floor is 360×640 in portrait and 640×360 in landscape (CONVENTIONS § 10, the smallest supported screen). The browser
-test checks every screen at 360×640, 390×844, 412×915, 640×360 and 844×390, light and dark, with text at 130 % on 360×640 and 160 % on
+Screen sizes: the floor is 360×640, upright (`kit/turn.js` asks to turn a phone on its side; CONVENTIONS § 10, the smallest supported screen). The browser
+test checks every screen at 360×640, 390×844, 412×915 and 1280×720, light and dark, with text at 130 % on 360×640 and 160 % on
 390×844, and that the main action shows without scrolling at 360×640. Nothing below the floor is tested.
 CI (`.github/workflows/test.yml`) runs the kit check and `npm test` on every push.
 

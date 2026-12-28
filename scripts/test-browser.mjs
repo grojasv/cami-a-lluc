@@ -3,8 +3,8 @@
 // Covers: the intro (plays, never flashes the hub, a tap skips it, no replay, ?intro, reduced motion), the language
 // switch, the screens (home with the route, the log sheet, the result and its skip, share cards, the Pasagüell, march mode), persistence, the footer,
 // What's new, mute and install help, the kit (costumes, backup, secrets, sound, share), the update flow and offline, and the
-// smallest supported screen (docs/CONVENTIONS.md § 10): nothing cut off at 360×640, 390×844, 412×915 and in landscape
-// 640×360 and 844×390, light and dark; the main action on screen without scrolling at 360×640; text at 130 % on 360×640
+// smallest supported screen (docs/CONVENTIONS.md § 10): nothing cut off at 360×640, 390×844, 412×915 and
+// 1280×720, light and dark; a phone on its side (kit/turn.js); the main action on screen without scrolling at 360×640; text at 130 % on 360×640
 // and 160 % on 390×844. Any page error fails the test.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -108,8 +108,8 @@ async function logWalk(page, km, { day, wait = true } = {}) {
 const MID = { walks: W(['2027-02-01', 5], ['2027-02-06', 14], ['2027-02-08', 6], ['2027-02-15', 7]), walkId: 4, stamps: { pontdinca: '2027-02-06', figueral: '2027-02-06', santamaria: '2027-02-06' } };
 
 // ---------- the smallest supported screen (docs/CONVENTIONS.md § 10) ----------
-// The floor is 360×640 in portrait and 640×360 in landscape; 390×844 and 412×915 are the common phones. Below the floor nothing is tested.
-const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
+// The floor is 360×640, upright (kit/turn.js); 390×844 and 412×915 are the common phones. Below the floor nothing is tested.
+const SIZES = [[360, 640], [390, 844], [412, 915], [1280, 720]];
 async function everyScreen(page) { // home, the log sheet, the result with new towns, the Pasagüell, What's new, changelog
   await hub(page, on());
   await fits(page, [...SHELL, '.hero', '.bubble', '.route-card', '.count-pill', '.walker', '.rl', '.where', '.where-title', '#planBtn', '.week', '.week-state', '#logBtn', '#installBtn'], 'home');
@@ -166,12 +166,16 @@ for (const lang of ['es', 'ca', 'en']) {
     await onScreen(page, '.week-state', 'home: the week');
   });
 }
-await test('landscape 640×360: home in two columns, the button reachable, nothing sideways', { width: 640, height: 360 }, async (page) => {
+await test('turn: on its side the phone shows Llum and one sentence (kit/turn.js); upright again, the same screen', { width: 360, height: 640 }, async (page) => {
   await hub(page, on());
-  const [hero, where] = await Promise.all([page.locator('.hero').boundingBox(), page.locator('.where').boundingBox()]);
-  assert.ok(where.x > hero.x + hero.width - 2, 'the route on the left, the rest on the right');
   await page.locator('#logBtn').click();
-  await page.locator('#kmIn').waitFor();
+  await page.locator('#kmIn').fill('7');
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.locator('.kit-turn[open] .kit-turn-mascot svg').waitFor();
+  assert.ok((await page.locator('.kit-turn p').innerText()).trim(), 'the sentence');
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.locator('.kit-turn').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('#kmIn').inputValue(), '7', 'what she typed is still there');
 });
 
 // ---------- the intro ----------
@@ -920,7 +924,7 @@ await test('costume: ?season= dresses Llum inside her own groups, follows a redr
   await page.waitForTimeout(100);
   assert.equal(await page.locator('.kit-costume').count(), 0, 'no costume when forced off');
 });
-for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [640, 360, 100], [390, 844, 160]]) for (const dark of [false, true]) {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160]]) for (const dark of [false, true]) {
   await test('backup sheet fits', { width, height, dark, text }, async (page) => {
     await hub(page);
     await page.locator('.kit-more-btn').click();
@@ -1361,7 +1365,7 @@ await test('share: where the phone can share files, Share sends the PNG through 
   assert.equal(text[0], 'text', 'no file sharing: the text and the link');
   assert.deepEqual([text[1].files, text[1].url], [[], 'https://lluc.rvlabs.app/']);
 });
-for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160], [640, 360, 100]]) for (const dark of [false, true]) {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844, 160]]) for (const dark of [false, true]) {
   await test('share sheet fits', { width, height, dark, text }, async (page) => {
     await hub(page, on());
     await logWalk(page, 13, { wait: false });
@@ -1376,10 +1380,10 @@ for (const [width, height, text] of [[360, 640, 100], [360, 640, 130], [390, 844
 // ---------- the polish of 0.1.4: hats clear of the bubble, one h1, 44 px taps, Llum's own icons ----------
 // A hat never covers a word: Llum stands high on the card at Caimari and at the Coll, and the hat adds to her height; the card
 // then takes more sky on top, so the highest drawn point of her (hat included) stays under the bubble. Every season with something
-// on her head, at the floor in both orientations and on the wider landscape phone.
+// on her head, at the floor, with bigger text too.
 const HIGH = { walks: W(['2027-07-03', 35]), walkId: 1 };
 const COLL = { marchLog: Object.fromEntries(Object.entries(FULL.marchLog).filter(([k]) => k !== 'lluc')) };
-for (const [width, height, text] of [[360, 640, 100], [640, 360, 100], [844, 390, 100], [360, 640, 130]]) {
+for (const [width, height, text] of [[360, 640, 100], [360, 640, 130]]) {
   await test('hats: in every season and pose Llum stays under the bubble, never over its words', { width, height, text, motion: 'reduce' }, async (page) => {
     for (const [where, seed, extra] of [['Caimari', HIGH, ''], ['the Coll at night', COLL, '&march'], ['Lluc at night', FULL, '&march'], ['Palma', {}, '']]) {
       for (const season of ['christmas', 'newyear', 'birthday', 'halloween', 'santjordi', 'none']) {
@@ -1424,7 +1428,7 @@ const UP_FRAMES = () => {
   const loop = () => { requestAnimationFrame(loop); setTimeout(sample, 0); }; // just after each frame is painted
   requestAnimationFrame(loop);
 };
-for (const [width, height] of [[360, 640], [640, 360]]) {
+for (const [width, height] of [[360, 640]]) {
   await test('arrival: the route card grows before Llum walks up, or gently, never with a jump, and her hat stays under the bubble', { width, height, setup: { walks: W(['2027-06-01', 20]), walkId: 1 } }, async (page) => {
     const check = async (where, from) => {
       const fr = (await page.evaluate(() => window.__frames)).slice(from);
